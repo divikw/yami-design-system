@@ -38,7 +38,7 @@ export function TabBar({ items, value, className, ...rest }: TabBarProps) {
         </>,
       };
       return item.href !== undefined
-        ? <a key={item.value} {...props} href={item.href} onClick={item.onClick} />
+        ? <a key={item.value} {...props} href={item.href} target={item.href.startsWith("#") ? "_self" : undefined} onClick={item.onClick} />
         : <button key={item.value} {...props} type="button" disabled={!item.onClick} onClick={item.onClick} />;
     })}
   </nav>;

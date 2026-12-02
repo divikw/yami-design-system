@@ -208,7 +208,7 @@ export function Header({
       >
         <div className={styles.mobileBar} data-slot="header-mobile-bar">
           {hasSideMenu && mobileMenuTrigger}
-          <a className={styles.mobileBrand} href={homeHref} data-slot="header-mobile-brand">
+          <a className={styles.mobileBrand} href={homeHref} target={homeHref?.startsWith('#') ? '_self' : undefined} data-slot="header-mobile-brand">
             <BrandLockup
               className={styles.mobileLogo}
               height={28}
@@ -334,7 +334,7 @@ export function Header({
 
       <div className={styles.utilityRow} data-slot="header-utility">
         <div className={styles.brandGroup} data-slot="header-brand-group">
-          <a className={styles.brand} href={homeHref} data-slot="header-brand">
+          <a className={styles.brand} href={homeHref} target={homeHref?.startsWith('#') ? '_self' : undefined} data-slot="header-brand">
             <BrandLockup
               className={styles.logo}
               height={52}

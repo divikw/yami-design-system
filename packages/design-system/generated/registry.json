@@ -252,7 +252,7 @@
       "status": "beta",
       "version": "0.3.0",
       "path": "registry-items/header.json",
-      "digest": "889d92518ce9d599746392b4c71d0f6441aa6c38973285fcf301f1461248cf9b"
+      "digest": "b5cce0c355a78b0d0156f32afb12bd636bc9dbd26e04f2ecbfb6247f7bad6d96"
     },
     {
       "name": "hero-banner",
@@ -486,7 +486,7 @@
       "status": "experimental",
       "version": "0.1.0",
       "path": "registry-items/tab-bar.json",
-      "digest": "06bcc9b71788bb7534d468047942bad4273b7ab19dc710acfc1379218da1d71a"
+      "digest": "5032ea0b3ba7c0f882fc2eb1adc4e1d82467ed5f4f3f2567035d7be7c01eea13"
     },
     {
       "name": "tabs",
