@@ -2,9 +2,10 @@
   "$schema": "../design-system/schema/copy-library-meta.json",
   "name": "yami-copy-library",
   "version": "0.1.0",
-  "description": "YAMI actual copy strings — i18n (CN + EN) for UI and marketing contexts",
-  "locales": ["en", "zh-CN"],
+  "description": "YAMI localized UI copy and commerce terminology for English, Simplified Chinese, Traditional Chinese, Japanese, and Korean",
+  "locales": ["en", "zh-CN", "zh-Hant", "ja", "ko"],
   "defaultLocale": "en",
+  "glossary": "glossary.md",
   "owners": ["content-team@yami.internal", "product-ops@yami.internal"],
   "categories": [
     {

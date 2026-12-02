@@ -1,6 +1,6 @@
 # YAMI Voice
 
-Tone derived from the brand's commerce-native, bilingual, spec-led positioning. YAMI speaks to Chinese-American consumers who value clarity over personality, speed over decoration.
+YAMI’s voice is direct and practical across its shopping experiences. Write Simplified and Traditional Chinese for Chinese American consumers and English for shoppers outside that audience. By default, write Japanese for Japanese American shoppers and Korean for Korean American shoppers. Adapt terminology and explanations to the audience while preserving the shopping terms in every version. [Locale guidance](./bilingual.md)
 
 ## Voice attributes
 
@@ -33,7 +33,7 @@ Tone derived from the brand's commerce-native, bilingual, spec-led positioning. 
 ## Writing for specific contexts
 
 See:
-- `bilingual.md` — CN + EN parity rules
+- `bilingual.md` — audiences, writing conventions for all five locales, and paired Chinese–English layouts
 - `casing-numerals.md` — Title Case, punctuation, GT Walsheim numerals
 - `writing-standards.md` — structural writing rules (summary / definition / rules layers)
 - `copy-patterns.md` — signature UI copy patterns (nav labels, error/empty states, badges)

@@ -3291,35 +3291,35 @@
       "sourceSha256": "5f6e0742798a6348a0c30fa284c6c48d3c1191068a64d6ecb5dae4f40696f9d5",
       "disposition": "migrated",
       "destination": "packages/design-system/content/bilingual.md",
-      "destinationSha256": "5f6e0742798a6348a0c30fa284c6c48d3c1191068a64d6ecb5dae4f40696f9d5"
+      "destinationSha256": "41ced041a96e53a136e9befd7782884d7aee06082cf0736ab0c2c10eba30b643"
     },
     {
       "source": "content/casing-numerals.md",
       "sourceSha256": "bed154f61b92d7c14533b553110ff7fd6c8300e347a00d351616402f2300ead3",
       "disposition": "migrated",
       "destination": "packages/design-system/content/casing-numerals.md",
-      "destinationSha256": "3796fa1536483518df8baf37e2e998620ab49acb29a6711cb89b49f2f0cf58ca"
+      "destinationSha256": "2f67aeaa086a68a6443aaa984ae1790026083683dbd8f6bcec51a99ac2b76602"
     },
     {
       "source": "content/content.meta.json",
       "sourceSha256": "c804bac0e6045378bae0ac44b39757be7283ce3bae23e86aeaf93455090ce8c5",
       "disposition": "migrated",
       "destination": "packages/design-system/content/content.meta.json",
-      "destinationSha256": "c804bac0e6045378bae0ac44b39757be7283ce3bae23e86aeaf93455090ce8c5"
+      "destinationSha256": "c325cecea916075f3146c87933caf79b74095fe0e3a5cc803de4496755c2a114"
     },
     {
       "source": "content/copy-patterns.md",
       "sourceSha256": "342b45013f990ee7ed8a48f359d51b7132373e2601cffcd6965eaacdfe106605",
       "disposition": "migrated",
       "destination": "packages/design-system/content/copy-patterns.md",
-      "destinationSha256": "70b7328fb762f162c74cb3712903788bfd2432cdba2e94e04af9dc4fcc1918c3"
+      "destinationSha256": "779230bd8e8c832600f30c7add2335c8e113cedefe249312d8a09b80cb4330da"
     },
     {
       "source": "content/voice.md",
       "sourceSha256": "e3db23f44e9c004a56390f7173948d1c7e98e997d1737368ac8a8666fedcc1c0",
       "disposition": "migrated",
       "destination": "packages/design-system/content/voice.md",
-      "destinationSha256": "e3db23f44e9c004a56390f7173948d1c7e98e997d1737368ac8a8666fedcc1c0"
+      "destinationSha256": "5aa468423af8e07586a19fc521758e84666c65d9dc7fd78e657fcb611347e0ac"
     },
     {
       "source": "content/writing-standards.md",
@@ -3333,42 +3333,42 @@
       "sourceSha256": "76f6c660a9e297f6c7567b3d70d7d17445fcd6985dd08d3eab9ff324d7904bb1",
       "disposition": "migrated",
       "destination": "packages/design-system/copy/copy-library.meta.json",
-      "destinationSha256": "76f6c660a9e297f6c7567b3d70d7d17445fcd6985dd08d3eab9ff324d7904bb1"
+      "destinationSha256": "fe3651764156770db3c253ec0b14e49317392a833d0200af08eaa9aaebe8a1a2"
     },
     {
       "source": "copy/ui/buttons.i18n.json",
       "sourceSha256": "c93b24450152ddaf284cf6609db6556de944099f534ef76eba6fdc5269b01848",
       "disposition": "migrated",
       "destination": "packages/design-system/copy/ui/buttons.i18n.json",
-      "destinationSha256": "c93b24450152ddaf284cf6609db6556de944099f534ef76eba6fdc5269b01848"
+      "destinationSha256": "23813e9eef8384a85486174e471b42d462a0aaeacfa83104937e61515a9e3ed1"
     },
     {
       "source": "copy/ui/empty-states.i18n.json",
       "sourceSha256": "08963681fb9fc78bf6b7f6978f87141baa8d1ee7caff98af729fe68f34ab4245",
       "disposition": "migrated",
       "destination": "packages/design-system/copy/ui/empty-states.i18n.json",
-      "destinationSha256": "08963681fb9fc78bf6b7f6978f87141baa8d1ee7caff98af729fe68f34ab4245"
+      "destinationSha256": "d456c0e9e260ee567c0898ed89254fa0c7fe2d379fad6c27a3b2388cb60d4b66"
     },
     {
       "source": "copy/ui/errors.i18n.json",
       "sourceSha256": "2a049d38fbe8969ed37d4ae7c0e4efa402b6168b6102909e0d585f952ef6b553",
       "disposition": "migrated",
       "destination": "packages/design-system/copy/ui/errors.i18n.json",
-      "destinationSha256": "2a049d38fbe8969ed37d4ae7c0e4efa402b6168b6102909e0d585f952ef6b553"
+      "destinationSha256": "f0da724abf3583e2f327a1a671eb652274ef5585c93ce7d9ee8098d4d0aca1ea"
     },
     {
       "source": "copy/ui/labels.i18n.json",
       "sourceSha256": "34f6577060ad9666645b9ca0c4127d02cb33f2814d94ef07ba209fd910f7920d",
       "disposition": "migrated",
       "destination": "packages/design-system/copy/ui/labels.i18n.json",
-      "destinationSha256": "34f6577060ad9666645b9ca0c4127d02cb33f2814d94ef07ba209fd910f7920d"
+      "destinationSha256": "d772cf7beb52a9a308f1c89a8d31421a9b1aa92702b559a8a0125abc841fdbca"
     },
     {
       "source": "copy/ui/notifications.i18n.json",
       "sourceSha256": "bb04bb905a5ae02bf0061121f6a605f97edd8885598b633d83f87c5de1c2e1e2",
       "disposition": "migrated",
       "destination": "packages/design-system/copy/ui/notifications.i18n.json",
-      "destinationSha256": "bb04bb905a5ae02bf0061121f6a605f97edd8885598b633d83f87c5de1c2e1e2"
+      "destinationSha256": "19f3ab1b37fafe4eca9f17bd1ba7ba3c354b7123f84d0f6f7668f4a6cac07791"
     },
     {
       "source": "decisions.md",

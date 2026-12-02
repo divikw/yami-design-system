@@ -1,0 +1,41 @@
+{
+  "$description": "Empty state copy. Pattern: current state (first line) + primary action (button). See copy-patterns.md. Each key has a 'title' plus optional 'subtitle' and 'action' — consumer components pick which to render.",
+
+  "emptyCart": {
+    "title":    { "en": "Your cart is empty",           "zh-CN": "购物车是空的", "zh-Hant": "購物車是空的", "ja": "カートは空です", "ko": "장바구니가 비어 있습니다" },
+    "subtitle": { "en": "Start shopping to fill it up.", "zh-CN": "开始购物添加商品。", "zh-Hant": "開始購物，把商品加入購物車。", "ja": "買い物を始めて、商品をカートに入れましょう。", "ko": "쇼핑을 시작하고 상품을 담아 보세요." },
+    "action":   { "en": "Start Shopping",                "zh-CN": "开始购物", "zh-Hant": "開始購物", "ja": "買い物を始める", "ko": "쇼핑 시작하기" }
+  },
+  "noOrders": {
+    "title":    { "en": "No orders yet",                 "zh-CN": "暂无订单", "zh-Hant": "目前沒有訂單", "ja": "注文はまだありません", "ko": "아직 주문이 없습니다" },
+    "subtitle": { "en": "After you place an order, you’ll see it here.", "zh-CN": "下单后，你可以在这里查看订单。", "zh-Hant": "下單後即可在這裡查看訂單。", "ja": "注文すると、ここに注文内容が表示されます。", "ko": "주문하면 여기에서 주문 내역을 확인할 수 있습니다." },
+    "action":   { "en": "Start Shopping",                "zh-CN": "开始购物", "zh-Hant": "開始購物", "ja": "買い物を始める", "ko": "쇼핑 시작하기" }
+  },
+  "noResults": {
+    "title":    { "en": "No results found",              "zh-CN": "未找到结果", "zh-Hant": "找不到結果", "ja": "検索結果がありません", "ko": "검색 결과가 없습니다" },
+    "subtitle": { "en": "Try a different keyword or browse categories.", "zh-CN": "尝试其他关键词或浏览分类。", "zh-Hant": "試試其他關鍵字，或依分類瀏覽。", "ja": "別のキーワードで検索するか、カテゴリーから商品を探してください。", "ko": "다른 검색어를 입력하거나 카테고리에서 상품을 찾아보세요." },
+    "action":   { "en": "Back to Home",                  "zh-CN": "返回首页", "zh-Hant": "返回首頁", "ja": "ホームに戻る", "ko": "홈으로 돌아가기" }
+  },
+  "noFavorites": {
+    "title":    { "en": "No favorites yet",              "zh-CN": "暂无收藏", "zh-Hant": "還沒有收藏商品", "ja": "お気に入りはまだありません", "ko": "아직 찜한 상품이 없습니다" },
+    "subtitle": { "en": "Tap the heart to save items for later.", "zh-CN": "点击心形图标收藏商品。", "zh-Hant": "點選愛心圖示即可收藏商品。", "ja": "ハートをタップすると商品をお気に入りに追加できます。", "ko": "하트 아이콘을 누르면 상품을 찜할 수 있습니다." },
+    "action":   { "en": "Browse Products",               "zh-CN": "浏览商品", "zh-Hant": "瀏覽商品", "ja": "商品を見る", "ko": "상품 둘러보기" }
+  },
+  "noAddresses": {
+    "title":    { "en": "No saved addresses",            "zh-CN": "暂无保存的地址", "zh-Hant": "還沒有儲存的地址", "ja": "住所が登録されていません", "ko": "저장된 주소가 없습니다" },
+    "subtitle": { "en": "Add an address to speed up checkout.", "zh-CN": "添加地址以加快结账。", "zh-Hant": "新增地址，結帳更快速。", "ja": "住所を登録すると、購入手続きがスムーズになります。", "ko": "주소를 추가하면 더 빠르게 주문할 수 있습니다." },
+    "action":   { "en": "Add Address",                   "zh-CN": "添加地址", "zh-Hant": "新增地址", "ja": "住所を追加", "ko": "주소 추가" }
+  },
+  "noCoupons": {
+    "title":    { "en": "No coupons available",          "zh-CN": "暂无可用优惠券", "zh-Hant": "目前沒有可用的優惠券", "ja": "使えるクーポンはありません", "ko": "사용할 수 있는 쿠폰이 없습니다" },
+    "subtitle": { "en": "Check back during sales and promotions.", "zh-CN": "促销期间回来查看。", "zh-Hant": "優惠活動期間可以再來看看。", "ja": "セールやキャンペーンの際に、もう一度ご確認ください。", "ko": "할인 행사 기간에 다시 확인해 주세요." }
+  },
+  "noNotifications": {
+    "title":    { "en": "You're all caught up",          "zh-CN": "消息已全部查看", "zh-Hant": "目前沒有新通知", "ja": "新しいお知らせはありません", "ko": "새 알림이 없습니다" },
+    "subtitle": { "en": "New notifications will appear here.", "zh-CN": "新消息会显示在此处。", "zh-Hant": "新通知會顯示在這裡。", "ja": "新しいお知らせはここに表示されます。", "ko": "새 알림은 여기에 표시됩니다." }
+  },
+  "noReviews": {
+    "title":    { "en": "No reviews yet",                "zh-CN": "暂无评价", "zh-Hant": "還沒有評價", "ja": "レビューはまだありません", "ko": "아직 리뷰가 없습니다" },
+    "subtitle": { "en": "Be the first to review this item.", "zh-CN": "成为第一位评价的顾客。", "zh-Hant": "成為第一位評價這項商品的顧客。", "ja": "この商品の最初のレビューを書いてみませんか。", "ko": "이 상품의 첫 리뷰를 작성해 보세요." }
+  }
+}

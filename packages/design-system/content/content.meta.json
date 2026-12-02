@@ -2,7 +2,7 @@
   "$schema": "../schema/content-meta.json",
   "name": "yami-content",
   "version": "0.1.0",
-  "description": "YAMI content writing standards — voice, bilingual parity, casing, writing structure, signature copy patterns",
+  "description": "YAMI content writing standards — voice, locale audiences and parity, casing, writing structure, signature copy patterns",
   "files": [
     {
       "path": "voice.md",
@@ -12,7 +12,7 @@
     {
       "path": "bilingual.md",
       "category": "localization",
-      "summary": "CN+EN parity on every surface. Inline (middle dot), stacked, or side-by-side pairing patterns."
+      "summary": "Audience and writing guidance for Simplified Chinese, Traditional Chinese, English, Japanese, and Korean, plus paired Chinese–English layouts."
     },
     {
       "path": "writing-standards.md",
@@ -30,9 +30,9 @@
       "summary": "Signature UI copy templates: navigation, section titles, errors, empty states, badges, product cards, checkout."
     }
   ],
-  "relatedSkill": "yami-content",
+  "relatedSkill": "ux-writing",
   "crossLink": {
-    "copyLibrary": "../../copy-library/",
+    "copyLibrary": "../copy/",
     "rationale": "Content spec (this dir) defines HOW to write. Copy library stores WHAT is written."
   }
 }
