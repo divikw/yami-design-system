@@ -20,6 +20,8 @@ Figma `4559:214925`, with a horizontal delivery icon and postal code beside the
 with `zipcode.href` and `locale.href`. Search uses the text field, and the
 inbox and visual-search controls are omitted in this layout.
 
+For single-row H5 navigation with the storefront side menu, pass `mobileVariant="h5-menu"`. Pass the button that opens your side navigation as `mobileMenuTrigger` and the search destination as `mobileSearchHref`.
+
 For Product Detail, pass `mobileVariant="pdp"`. Below 1024px it uses the H5 PDP
 navigation from Figma `2786:18423`: one 56px row with the 84 × 32 English
 mobile lockup, deliver-to, search, and cart. The separate search row is hidden.

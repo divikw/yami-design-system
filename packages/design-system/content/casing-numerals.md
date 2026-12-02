@@ -15,6 +15,7 @@ Mechanical rules for the surface layer of copy.
   - Helper text / captions
 - **ALL CAPS** reserved for:
   - Very short badges (`NEW`, `SALE`)
+  - The product badge that signals a purchase is blocked uses `OUT OF STOCK`. Use the shared `Out of Stock` label for a regular inventory status.
   - Hero banner emphasis word (rare, use sparingly)
 - **Never**:
   - ~~camelCase~~ or ~~snake_case~~ in user-facing copy

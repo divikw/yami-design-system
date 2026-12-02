@@ -225,6 +225,7 @@ const common: Record<string, Copy> = {
   socialLabel: ["社交链接区域的无障碍名称。", "Accessible name of the social-links region."],
   legalLabel: ["法律信息导航的无障碍名称。", "Accessible name of the legal navigation."],
   paymentLabel: ["支付方式区域的无障碍名称。", "Accessible name of the payment-method region."],
+  mobileMenuTrigger: ["h5-menu 版式中用于打开侧边导航的控件。", "Control that opens the side navigation in the h5-menu layout."],
   mobileVariant: ["移动端页头布局变体。", "Mobile header layout variant."],
   logo: ["桌面浅色主题使用的品牌 Logo。", "Brand logo for the desktop light theme."],
   mobileLogo: ["移动端浅色主题使用的品牌 Logo。", "Brand logo for the mobile light theme."],

@@ -5123,10 +5123,15 @@
         "composes": [],
         "props": {
           "mobileVariant": {
-            "type": "'default' | 'h5-home' | 'pdp'",
+            "type": "'default' | 'h5-home' | 'h5-menu' | 'pdp'",
             "required": false,
             "default": "default",
-            "description": "Mobile navigation below 1024px. h5-home lays out postal code and language side by side. pdp renders the single-row, top-sticky H5 PDP header."
+            "description": "Mobile navigation below 1024px. h5-home lays out postal code and language side by side. h5-menu shows the side menu, brand, postal code and search icon in one row. pdp renders the single-row, top-sticky H5 PDP header."
+          },
+          "mobileMenuTrigger": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Leading menu trigger in h5-menu. Supply the control that opens the host’s side navigation."
           },
           "logo": {
             "type": "HeaderImage",
@@ -10042,7 +10047,7 @@
           "items": {
             "type": "readonly TabBarItem[]",
             "required": true,
-            "description": "Unique value, label, decorative icon, optional badgeCount and either href or onClick. Empty arrays render nothing."
+            "description": "Unique value, label, decorative icon, optional badgeCount and optional href or onClick. Items without either render as disabled buttons. Empty arrays render nothing."
           },
           "value": {
             "type": "string",

@@ -13,6 +13,7 @@
     "node": "~24"
   },
   "scripts": {
+    "pack:ux-writing": "python3 tooling/distribution/pack-ux-writing.py",
     "pack:yami-design-cli": "node tooling/distribution/pack-cli.mjs",
     "verify:yami-design-cli": "node tooling/distribution/verify.mjs --cli",
     "test:yami-design-cli": "pnpm --filter yami-design-cli test",

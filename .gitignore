@@ -12,3 +12,4 @@ dist
 .vercel
 .topic-generator/
 *.tsbuildinfo
+.DS_Store

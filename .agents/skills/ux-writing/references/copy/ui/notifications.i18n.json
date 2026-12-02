@@ -1,0 +1,129 @@
+{
+  "$description": "Toast and system-message copy. Pattern from copy-patterns.md: result first, optional next-steps. Kept short so toasts render on one line in most viewports. %{placeholders} substituted at call time.",
+
+  "orderPlaced": {
+    "en": "Order placed · #%{orderId}",
+    "zh-CN": "订单已提交 · #%{orderId}",
+    "zh-Hant": "訂單已送出 · #%{orderId}",
+    "ja": "注文を受け付けました（#%{orderId}）",
+    "ko": "주문이 접수되었습니다 · #%{orderId}"
+  },
+  "orderConfirmed": {
+    "en": "Order confirmed.",
+    "zh-CN": "订单已确认。",
+    "zh-Hant": "訂單已確認。",
+    "ja": "注文が確定しました。",
+    "ko": "주문이 확정되었습니다."
+  },
+  "orderCancelled": {
+    "en": "Order cancelled.",
+    "zh-CN": "订单已取消。",
+    "zh-Hant": "訂單已取消。",
+    "ja": "注文をキャンセルしました。",
+    "ko": "주문이 취소되었습니다."
+  },
+
+  "addedToCart": {
+    "en": "Added to cart",
+    "zh-CN": "已加入购物车",
+    "zh-Hant": "已加入購物車",
+    "ja": "カートに入れました",
+    "ko": "장바구니에 담았습니다"
+  },
+  "removedFromCart": {
+    "en": "Removed from cart",
+    "zh-CN": "已从购物车移除",
+    "zh-Hant": "已從購物車移除",
+    "ja": "カートから削除しました",
+    "ko": "장바구니에서 뺐습니다"
+  },
+  "quantityUpdated": {
+    "en": "Quantity updated",
+    "zh-CN": "数量已更新",
+    "zh-Hant": "數量已更新",
+    "ja": "数量を更新しました",
+    "ko": "수량이 변경되었습니다"
+  },
+
+  "savedToFavorites": {
+    "en": "Saved to favorites",
+    "zh-CN": "已收藏",
+    "zh-Hant": "已加入收藏",
+    "ja": "お気に入りに追加しました",
+    "ko": "상품을 찜했습니다"
+  },
+  "removedFromFavorites": {
+    "en": "Removed from favorites",
+    "zh-CN": "已取消收藏",
+    "zh-Hant": "已取消收藏",
+    "ja": "お気に入りから外しました",
+    "ko": "찜 목록에서 삭제했습니다"
+  },
+
+  "addressAdded": {
+    "en": "Address saved",
+    "zh-CN": "地址已保存",
+    "zh-Hant": "已儲存地址",
+    "ja": "住所を保存しました",
+    "ko": "주소가 저장되었습니다"
+  },
+  "addressDeleted": {
+    "en": "Address deleted",
+    "zh-CN": "地址已删除",
+    "zh-Hant": "已刪除地址",
+    "ja": "住所を削除しました",
+    "ko": "주소가 삭제되었습니다"
+  },
+  "paymentAdded": {
+    "en": "Payment method added",
+    "zh-CN": "支付方式已添加",
+    "zh-Hant": "已新增付款方式",
+    "ja": "支払い方法を追加しました",
+    "ko": "결제 수단이 추가되었습니다"
+  },
+
+  "couponApplied": {
+    "en": "Coupon applied · save $%{amount}",
+    "zh-CN": "优惠券已使用 · 减 $%{amount}",
+    "zh-Hant": "已套用優惠券，折抵 $%{amount}",
+    "ja": "クーポンを適用しました。$%{amount}割引",
+    "ko": "쿠폰이 적용되어 $%{amount} 할인되었습니다"
+  },
+  "couponRemoved": {
+    "en": "Coupon removed",
+    "zh-CN": "优惠券已移除",
+    "zh-Hant": "已取消套用優惠券",
+    "ja": "クーポンの適用を取り消しました",
+    "ko": "쿠폰 적용이 취소되었습니다"
+  },
+
+  "passwordChanged": {
+    "en": "Password changed",
+    "zh-CN": "密码已修改",
+    "zh-Hant": "密碼已變更",
+    "ja": "パスワードを変更しました",
+    "ko": "비밀번호가 변경되었습니다"
+  },
+  "profileUpdated": {
+    "en": "Profile updated",
+    "zh-CN": "资料已更新",
+    "zh-Hant": "個人資料已更新",
+    "ja": "プロフィールを更新しました",
+    "ko": "프로필이 업데이트되었습니다"
+  },
+
+  "copiedToClipboard": {
+    "en": "Copied to clipboard",
+    "zh-CN": "已复制",
+    "zh-Hant": "已複製到剪貼簿",
+    "ja": "クリップボードにコピーしました",
+    "ko": "클립보드에 복사했습니다"
+  },
+  "linkShared": {
+    "en": "Link copied — paste anywhere to share.",
+    "zh-CN": "链接已复制，可粘贴分享。",
+    "zh-Hant": "已複製連結，可貼上分享。",
+    "ja": "リンクをコピーしました。貼り付けて共有できます。",
+    "ko": "링크가 복사되었습니다. 붙여넣어 공유할 수 있습니다."
+  }
+}

@@ -63,6 +63,21 @@ test("opens each workbench design at its matching interactive Storybook entry", 
   }
 });
 
+test("keeps Reco, category and home navigation inside the Storybook preview", async ({ page }) => {
+  await page.goto("http://localhost:6006/?path=/story/yami-design-new-shopper-reco--h5");
+  const preview = page.frameLocator("#storybook-preview-iframe");
+  const reco = preview.getByRole("link", { name: "Reco", exact: true });
+  await reco.click();
+  await expect(reco).toHaveAttribute("aria-current", "page");
+  await preview.getByRole("button", { name: "Open navigation menu" }).click();
+  await preview.getByRole("link", { name: "Shop by Categories" }).click();
+  await expect(preview.locator('[data-slot="search-results-page"]')).toBeVisible();
+  await preview.locator('[data-slot="search-results-mobile-back"]').click();
+  await expect(reco).toHaveAttribute("aria-current", "page");
+  await preview.locator('[data-slot="header-mobile-brand"]').click();
+  await expect(preview.locator('[data-slot="ecommerce-home"]')).toBeVisible();
+});
+
 test("browses categories and returns to V1 in both hosts", async ({ page, context }) => {
   await page.goto("/design?story=yami-design-global-navigation--h5-v1&locale=zh&viewport=402");
   const popup = context.waitForEvent("page");

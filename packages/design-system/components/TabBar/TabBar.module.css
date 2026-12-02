@@ -32,7 +32,8 @@
 }
 .item[aria-current="page"] { color: var(--text-emphasis); font-weight: var(--font-weight-emphasize); }
 .item:focus-visible { outline: var(--stroke-thick) solid var(--focus-ring); outline-offset: calc(var(--stroke-thick) * -1); }
-.item:active { background: var(--surface-secondary); }
+.item:disabled { cursor: default; }
+.item:active:not(:disabled) { background: var(--surface-secondary); }
 .icon { position: relative; display: block; flex: none; width: var(--space-300); height: var(--space-300); }
 .label { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .root .icon .count[data-slot="badge"] {

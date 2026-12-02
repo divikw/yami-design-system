@@ -1,4 +1,4 @@
-import type { ComponentProps, RefObject } from 'react'
+import type { ComponentProps, ReactNode, RefObject } from 'react'
 import type { ImageLoadingStrategy, ImageSource } from '../image.types'
 
 /** An image slot. Category artwork, the brand lockup, and the locale flag are all images. */
@@ -146,7 +146,9 @@ export interface HeaderSearchPanel {
 
 export interface HeaderProps extends Omit<ComponentProps<'header'>, 'children'> {
   /** Mobile chrome anatomy below 1024px. `h5-home` shows the postal code and language in one row. */
-  mobileVariant?: 'default' | 'h5-home' | 'pdp'
+  mobileVariant?: 'default' | 'h5-home' | 'h5-menu' | 'pdp'
+  /** Leading side menu trigger for h5-menu. The host owns the drawer and its destinations. */
+  mobileMenuTrigger?: ReactNode
   /** Brand lockup — `assets/logos/yami-ui-<lang>-pc-fill.svg`, rendered 48px tall at PC with its intrinsic aspect ratio. */
   logo: HeaderImage
   /**

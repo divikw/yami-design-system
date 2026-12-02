@@ -1,0 +1,40 @@
+{
+  "$description": "Button labels for en, zh-CN, zh-Hant, ja, and ko. Store each locale separately. See ../../content/bilingual.md for audience and pairing guidance.",
+
+  "addToCart":      { "en": "Add to Cart",       "zh-CN": "加入购物车", "zh-Hant": "加入購物車", "ja": "カートに入れる", "ko": "장바구니에 담기" },
+  "buyNow":         { "en": "Buy Now",           "zh-CN": "立即购买", "zh-Hant": "立即購買", "ja": "今すぐ購入", "ko": "바로 구매" },
+  "checkout":       { "en": "Checkout",          "zh-CN": "结账", "zh-Hant": "結帳", "ja": "購入手続きへ", "ko": "주문서로 이동" },
+  "placeOrder":     { "en": "Place Order",       "zh-CN": "提交订单", "zh-Hant": "送出訂單", "ja": "注文を確定する", "ko": "주문 확정하기" },
+  "continueShopping": { "en": "Continue Shopping", "zh-CN": "继续购物", "zh-Hant": "繼續購物", "ja": "買い物を続ける", "ko": "쇼핑 계속하기" },
+  "startShopping":  { "en": "Start Shopping",    "zh-CN": "开始购物", "zh-Hant": "開始購物", "ja": "買い物を始める", "ko": "쇼핑 시작하기" },
+  "backToHome":     { "en": "Back to Home",      "zh-CN": "返回首页", "zh-Hant": "返回首頁", "ja": "ホームに戻る", "ko": "홈으로 돌아가기" },
+
+  "save":           { "en": "Save",              "zh-CN": "保存", "zh-Hant": "儲存", "ja": "保存", "ko": "저장" },
+  "cancel":         { "en": "Cancel",            "zh-CN": "取消", "zh-Hant": "取消", "ja": "キャンセル", "ko": "취소" },
+  "confirm":        { "en": "Confirm",           "zh-CN": "确认", "zh-Hant": "確認", "ja": "確認", "ko": "확인" },
+  "submit":         { "en": "Submit",            "zh-CN": "提交", "zh-Hant": "送出", "ja": "送信", "ko": "제출" },
+  "delete":         { "en": "Delete",            "zh-CN": "删除", "zh-Hant": "刪除", "ja": "削除", "ko": "삭제" },
+  "remove":         { "en": "Remove",            "zh-CN": "移除", "zh-Hant": "移除", "ja": "外す", "ko": "제거" },
+  "edit":           { "en": "Edit",              "zh-CN": "编辑", "zh-Hant": "編輯", "ja": "編集", "ko": "수정" },
+  "share":          { "en": "Share",             "zh-CN": "分享", "zh-Hant": "分享", "ja": "共有", "ko": "공유" },
+  "apply":          { "en": "Apply",             "zh-CN": "应用", "zh-Hant": "套用", "ja": "適用", "ko": "적용" },
+  "retry":          { "en": "Retry",             "zh-CN": "重试", "zh-Hant": "重試", "ja": "再試行", "ko": "다시 시도" },
+
+  "viewDetails":    { "en": "View Details",      "zh-CN": "查看详情", "zh-Hant": "查看詳情", "ja": "詳細を見る", "ko": "자세히 보기" },
+  "viewAll":        { "en": "View All",          "zh-CN": "查看全部", "zh-Hant": "查看全部", "ja": "すべて見る", "ko": "전체 보기" },
+  "viewOrder":      { "en": "View Order",        "zh-CN": "查看订单", "zh-Hant": "查看訂單", "ja": "注文内容を見る", "ko": "주문 상세 보기" },
+  "loadMore":       { "en": "Load More",         "zh-CN": "加载更多", "zh-Hant": "載入更多", "ja": "さらに読み込む", "ko": "더 보기" },
+  "back":           { "en": "Back",              "zh-CN": "返回", "zh-Hant": "返回", "ja": "戻る", "ko": "뒤로" },
+  "next":           { "en": "Next",              "zh-CN": "下一步", "zh-Hant": "下一步", "ja": "次へ", "ko": "다음" },
+  "done":           { "en": "Done",              "zh-CN": "完成", "zh-Hant": "完成", "ja": "完了", "ko": "완료" },
+  "close":          { "en": "Close",             "zh-CN": "关闭", "zh-Hant": "關閉", "ja": "閉じる", "ko": "닫기" },
+
+  "addAddress":     { "en": "Add Address",       "zh-CN": "添加地址", "zh-Hant": "新增地址", "ja": "住所を追加", "ko": "주소 추가" },
+  "addPayment":     { "en": "Add Payment Method", "zh-CN": "添加支付方式", "zh-Hant": "新增付款方式", "ja": "支払い方法を追加", "ko": "결제 수단 추가" },
+  "applyCoupon":    { "en": "Apply Coupon",      "zh-CN": "使用优惠券", "zh-Hant": "套用優惠券", "ja": "クーポンを適用", "ko": "쿠폰 적용" },
+  "trackOrder":     { "en": "Track Order",       "zh-CN": "跟踪订单", "zh-Hant": "追蹤訂單", "ja": "注文状況を確認", "ko": "주문 상태 확인" },
+
+  "signIn":         { "en": "Sign In",           "zh-CN": "登录", "zh-Hant": "登入", "ja": "ログイン", "ko": "로그인" },
+  "signUp":         { "en": "Sign Up",           "zh-CN": "注册", "zh-Hant": "註冊", "ja": "新規登録", "ko": "회원가입" },
+  "signOut":        { "en": "Sign Out",          "zh-CN": "退出登录", "zh-Hant": "登出", "ja": "ログアウト", "ko": "로그아웃" }
+}

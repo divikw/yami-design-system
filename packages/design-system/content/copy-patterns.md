@@ -30,7 +30,7 @@ Reusable copy templates across the YAMI product. Each pattern has rationale + ca
 ## Collection FAQ descriptions
 
 Place one sentence below the FAQ heading. Use the brand and product category or the collection’s
-shopping topic for `{subject}`. Keep the canonical brand name and casing in both locales, and
+shopping topic for `{subject}`. Keep the canonical brand name and casing in each requested locale, and
 localize the category or shopping topic. Match the subject to the questions in the section.
 In Chinese, insert a space before a subject that starts with a Latin letter or digit.
 
@@ -38,16 +38,13 @@ In Chinese, insert a space before a subject that starts with a Latin letter or d
 |---|---|---|
 | EN | We answer everything you want to know about shopping for {subject} online. | We answer everything you want to know about shopping for ANUA skincare online. |
 | 简体中文 | 关于在线选购{subject}，你想知道的，我们都为你解答。 | 关于在线选购 ANUA 护肤品，你想知道的，我们都为你解答。 |
+| 繁體中文 | 線上選購{subject}的常見問題，我們在這裡為你解答。 | 線上選購 ANUA 保養品的常見問題，我們在這裡為你解答。 |
+| 日本語 | {subject}をオンラインで購入する際のよくある質問にお答えします。 | ANUAのスキンケア商品をオンラインで購入する際のよくある質問にお答えします。 |
+| 한국어 | {subject} 온라인 구매에 관해 자주 묻는 질문에 답해 드립니다. | ANUA 스킨케어 제품 온라인 구매에 관해 자주 묻는 질문에 답해 드립니다. |
 
 ## Error states
 
 **Pattern**: "what happened" + "what to do", in one or two short sentences.
-
-```
-暂无订单 · No orders yet
-Start shopping to see your orders here.
-开始购物查看订单。
-```
 
 ```
 商品已下架 · Item no longer available
@@ -60,6 +57,12 @@ Try one of these similar items:
 ## Empty states
 
 **Pattern**: current state + primary action.
+
+```
+暂无订单 · No orders yet
+After you place an order, you’ll see it here.
+下单后，你可以在这里查看订单。
+```
 
 ```
 购物车是空的 · Your cart is empty
@@ -142,7 +145,8 @@ Never: "Let's get you checked out!", "Almost there!", progress bar with "You're 
 
 ## Copy library mapping
 
-Actual i18n strings live in `../../copy-library/ui/*.i18n.json`:
+Check the [commerce glossary](../copy/glossary.md) for shipping, free-shipping and refund terminology. Find existing strings for each locale in the [UI copy library](../copy/ui/).
+
 - `buttons.i18n.json` — all button labels
 - `empty-states.i18n.json` — all empty states
 - `errors.i18n.json` — all error messages
@@ -152,4 +156,4 @@ Actual i18n strings live in `../../copy-library/ui/*.i18n.json`:
 When writing new UI:
 1. Check existing keys in copy-library before inventing new copy
 2. Match the pattern in this file
-3. Add new key via `get_copy` MCP tool workflow (Phase 5+)
+3. When asked to implement a new string, add the key and requested translations to the consuming product’s localization files. For the YAMI design-system library, edit the matching UI JSON catalog and include all five locales. Use the copy bundled with an installed skill as a reference.

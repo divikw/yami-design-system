@@ -62,6 +62,16 @@ for the current scope and follow-up order: main-branch verification, AI task
 evaluation, an authorized business-project pilot, evidence-driven coverage
 expansion, and a separate delivery decision. Packages remain unpublished.
 
+## 可独立安装的 UX Writing Skill
+
+在仓库根目录运行 `pnpm pack:ux-writing`，即可从设计系统的文案规范和五语词库生成 `dist/ux-writing.zip`。将 ZIP 发给同事后，对方可以在 Codex 中说「请将下载目录里的 ux-writing.zip 安装到我的个人 skills 目录」。在新对话输入 `$ux-writing`，即可撰写或评审产品文案。
+
+同事也可以直接在 Codex 对话里粘贴这一行，安装已发布的版本。
+
+```text
+$skill-installer 请从 https://github.com/divikw/yami-design-system/tree/ux-writing-v0.1.0/.agents/skills/ux-writing 安装 UX Writing 到我的个人 skills 目录。
+```
+
 ## AI workflow
 
 For multi-page project delivery, use the PROTOTYPE workbench's project and variant

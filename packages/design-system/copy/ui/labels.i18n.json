@@ -2,68 +2,68 @@
   "$description": "Form field labels + section/heading titles. Form-label pattern: noun + optional (unit). Section-title pattern: lead with action verb. See copy-patterns.md. Form labels don't include the required '*' marker — that's a rendering concern applied to the label component.",
 
   "form": {
-    "phone":          { "en": "Phone",           "zh-CN": "电话" },
-    "email":          { "en": "Email",           "zh-CN": "邮箱" },
-    "password":       { "en": "Password",        "zh-CN": "密码" },
-    "confirmPassword":{ "en": "Confirm Password","zh-CN": "确认密码" },
-    "firstName":      { "en": "First Name",      "zh-CN": "名" },
-    "lastName":       { "en": "Last Name",       "zh-CN": "姓" },
-    "fullName":       { "en": "Full Name",       "zh-CN": "姓名" },
+    "phone":          { "en": "Phone",           "zh-CN": "电话", "zh-Hant": "電話", "ja": "電話番号", "ko": "전화번호" },
+    "email":          { "en": "Email",           "zh-CN": "邮箱", "zh-Hant": "電子郵件", "ja": "メールアドレス", "ko": "이메일" },
+    "password":       { "en": "Password",        "zh-CN": "密码", "zh-Hant": "密碼", "ja": "パスワード", "ko": "비밀번호" },
+    "confirmPassword":{ "en": "Confirm Password","zh-CN": "确认密码", "zh-Hant": "確認密碼", "ja": "パスワードの確認", "ko": "비밀번호 확인" },
+    "firstName":      { "en": "First Name",      "zh-CN": "名", "zh-Hant": "名", "ja": "名", "ko": "이름" },
+    "lastName":       { "en": "Last Name",       "zh-CN": "姓", "zh-Hant": "姓", "ja": "姓", "ko": "성" },
+    "fullName":       { "en": "Full Name",       "zh-CN": "姓名", "zh-Hant": "姓名", "ja": "氏名", "ko": "성명" },
 
-    "address":        { "en": "Address",         "zh-CN": "地址" },
-    "address2":       { "en": "Apt, Suite, etc.", "zh-CN": "门牌号等" },
-    "city":           { "en": "City",            "zh-CN": "城市" },
-    "state":          { "en": "State",           "zh-CN": "州/省" },
-    "zip":            { "en": "ZIP",             "zh-CN": "邮编" },
-    "country":        { "en": "Country",         "zh-CN": "国家/地区" },
+    "address":        { "en": "Address",         "zh-CN": "地址", "zh-Hant": "地址", "ja": "住所", "ko": "주소" },
+    "address2":       { "en": "Apt, Suite, etc.", "zh-CN": "公寓号、套间号等", "zh-Hant": "公寓、套房等單位號碼", "ja": "部屋番号・スイート番号など", "ko": "아파트·사무실 호수 등" },
+    "city":           { "en": "City",            "zh-CN": "城市", "zh-Hant": "城市", "ja": "都市名", "ko": "도시" },
+    "state":          { "en": "State",           "zh-CN": "州/省", "zh-Hant": "州／省", "ja": "州・省", "ko": "주/도" },
+    "zip":            { "en": "ZIP",             "zh-CN": "邮编", "zh-Hant": "郵遞區號", "ja": "郵便番号", "ko": "우편번호" },
+    "country":        { "en": "Country",         "zh-CN": "国家/地区", "zh-Hant": "國家／地區", "ja": "国・地域", "ko": "국가/지역" },
 
-    "deliveryNotes":  { "en": "Delivery Notes",  "zh-CN": "配送备注" },
-    "promoCode":      { "en": "Promo Code",      "zh-CN": "优惠码" },
-    "quantity":       { "en": "Quantity",        "zh-CN": "数量" },
+    "deliveryNotes":  { "en": "Delivery Notes",  "zh-CN": "配送备注", "zh-Hant": "配送備註", "ja": "配送時の連絡事項", "ko": "배송 요청 사항" },
+    "promoCode":      { "en": "Promo Code",      "zh-CN": "优惠码", "zh-Hant": "優惠碼", "ja": "プロモーションコード", "ko": "프로모션 코드" },
+    "quantity":       { "en": "Quantity",        "zh-CN": "数量", "zh-Hant": "數量", "ja": "数量", "ko": "수량" },
 
-    "optional":       { "en": "Optional",        "zh-CN": "选填" },
-    "required":       { "en": "Required",        "zh-CN": "必填" }
+    "optional":       { "en": "Optional",        "zh-CN": "选填", "zh-Hant": "選填", "ja": "任意", "ko": "선택" },
+    "required":       { "en": "Required",        "zh-CN": "必填", "zh-Hant": "必填", "ja": "必須", "ko": "필수" }
   },
 
   "section": {
-    "featuredProducts":  { "en": "Featured Products",    "zh-CN": "精选商品" },
-    "justForYou":        { "en": "Just for You",         "zh-CN": "为你推荐" },
-    "todaysDeals":       { "en": "Today's Deals",        "zh-CN": "今日特惠" },
-    "shopByCategory":    { "en": "Shop by Category",     "zh-CN": "按分类购物" },
-    "newArrivals":       { "en": "New Arrivals",         "zh-CN": "新品上架" },
-    "bestSellers":       { "en": "Best Sellers",         "zh-CN": "畅销商品" },
-    "recentlyViewed":    { "en": "Recently Viewed",      "zh-CN": "最近浏览" },
+    "featuredProducts":  { "en": "Featured Products",    "zh-CN": "精选商品", "zh-Hant": "精選商品", "ja": "おすすめ商品", "ko": "추천 상품" },
+    "justForYou":        { "en": "Just for You",         "zh-CN": "为你推荐", "zh-Hant": "為你推薦", "ja": "あなたへのおすすめ", "ko": "맞춤 추천" },
+    "todaysDeals":       { "en": "Today's Deals",        "zh-CN": "今日特惠", "zh-Hant": "今日優惠", "ja": "本日のお買い得", "ko": "오늘의 특가" },
+    "shopByCategory":    { "en": "Shop by Category",     "zh-CN": "按分类购物", "zh-Hant": "依分類選購", "ja": "カテゴリーから探す", "ko": "카테고리별 쇼핑" },
+    "newArrivals":       { "en": "New Arrivals",         "zh-CN": "新品上架", "zh-Hant": "新品上架", "ja": "新着商品", "ko": "신상품" },
+    "bestSellers":       { "en": "Best Sellers",         "zh-CN": "畅销商品", "zh-Hant": "暢銷商品", "ja": "売れ筋商品", "ko": "베스트셀러" },
+    "recentlyViewed":    { "en": "Recently Viewed",      "zh-CN": "最近浏览", "zh-Hant": "最近瀏覽", "ja": "最近見た商品", "ko": "최근 본 상품" },
 
-    "cart":              { "en": "Cart",                 "zh-CN": "购物车" },
-    "shipping":          { "en": "Shipping",             "zh-CN": "配送地址" },
-    "payment":           { "en": "Payment",              "zh-CN": "付款方式" },
-    "review":            { "en": "Review",               "zh-CN": "确认订单" },
-    "orderSummary":      { "en": "Order Summary",        "zh-CN": "订单汇总" },
+    "cart":              { "en": "Cart",                 "zh-CN": "购物车", "zh-Hant": "購物車", "ja": "カート", "ko": "장바구니" },
+    "shipping":          { "en": "Shipping",             "zh-CN": "配送地址", "zh-Hant": "配送地址", "ja": "お届け先", "ko": "배송지" },
+    "payment":           { "en": "Payment",              "zh-CN": "付款方式", "zh-Hant": "付款方式", "ja": "支払い方法", "ko": "결제 수단" },
+    "review":            { "en": "Review",               "zh-CN": "确认订单", "zh-Hant": "確認訂單內容", "ja": "注文内容の確認", "ko": "주문 내용 확인" },
+    "orderSummary":      { "en": "Order Summary",        "zh-CN": "订单汇总", "zh-Hant": "訂單摘要", "ja": "注文概要", "ko": "주문 요약" },
 
-    "myOrders":          { "en": "My Orders",            "zh-CN": "我的订单" },
-    "myFavorites":       { "en": "My Favorites",         "zh-CN": "我的收藏" },
-    "myAccount":         { "en": "My Account",           "zh-CN": "我的账户" },
-    "myAddresses":       { "en": "My Addresses",         "zh-CN": "我的地址" },
-    "myCoupons":         { "en": "My Coupons",           "zh-CN": "我的优惠券" }
+    "myOrders":          { "en": "My Orders",            "zh-CN": "我的订单", "zh-Hant": "我的訂單", "ja": "注文履歴", "ko": "내 주문" },
+    "myFavorites":       { "en": "My Favorites",         "zh-CN": "我的收藏", "zh-Hant": "我的收藏", "ja": "お気に入り", "ko": "찜한 상품" },
+    "myAccount":         { "en": "My Account",           "zh-CN": "我的账户", "zh-Hant": "我的帳戶", "ja": "マイアカウント", "ko": "내 계정" },
+    "myAddresses":       { "en": "My Addresses",         "zh-CN": "我的地址", "zh-Hant": "我的地址", "ja": "登録住所", "ko": "내 주소" },
+    "myCoupons":         { "en": "My Coupons",           "zh-CN": "我的优惠券", "zh-Hant": "我的優惠券", "ja": "マイクーポン", "ko": "내 쿠폰" }
   },
 
   "nav": {
-    "home":     { "en": "Home",     "zh-CN": "首页" },
-    "category": { "en": "Category", "zh-CN": "分类" },
-    "cart":     { "en": "Cart",     "zh-CN": "购物车" },
-    "me":       { "en": "Me",       "zh-CN": "我的" },
-    "search":   { "en": "Search",   "zh-CN": "搜索" },
-    "deals":    { "en": "Deals",    "zh-CN": "优惠" }
+    "home":     { "en": "Home",     "zh-CN": "首页", "zh-Hant": "首頁", "ja": "ホーム", "ko": "홈" },
+    "category": { "en": "Category", "zh-CN": "分类", "zh-Hant": "分類", "ja": "カテゴリー", "ko": "카테고리" },
+    "cart":     { "en": "Cart",     "zh-CN": "购物车", "zh-Hant": "購物車", "ja": "カート", "ko": "장바구니" },
+    "me":       { "en": "Me",       "zh-CN": "我的", "zh-Hant": "我的", "ja": "マイページ", "ko": "마이페이지" },
+    "search":   { "en": "Search",   "zh-CN": "搜索", "zh-Hant": "搜尋", "ja": "検索", "ko": "검색" },
+    "deals":    { "en": "Deals",    "zh-CN": "优惠", "zh-Hant": "優惠", "ja": "セール", "ko": "할인" }
   },
 
   "meta": {
-    "inStock":      { "en": "In Stock",       "zh-CN": "有货" },
-    "lowStock":     { "en": "Low Stock",      "zh-CN": "库存紧张" },
-    "outOfStock":   { "en": "Out of Stock",   "zh-CN": "已售罄" },
-    "freeShipping": { "en": "Free Shipping",  "zh-CN": "免运费" },
-    "new":          { "en": "New",            "zh-CN": "新品" },
-    "sale":         { "en": "Sale",           "zh-CN": "促销" },
-    "limited":      { "en": "Limited",        "zh-CN": "限时" },
-    "bestseller":   { "en": "Bestseller",     "zh-CN": "畅销" }
+    "inStock":      { "en": "In Stock",       "zh-CN": "有货", "zh-Hant": "有貨", "ja": "在庫あり", "ko": "재고 있음" },
+    "lowStock":     { "en": "Low Stock",      "zh-CN": "库存紧张", "zh-Hant": "庫存不多", "ja": "残りわずか", "ko": "소량 남음" },
+    "outOfStock":   { "en": "Out of Stock",   "zh-CN": "已售罄", "zh-Hant": "已售罄", "ja": "在庫切れ", "ko": "품절" },
+    "freeShipping": { "en": "Free Shipping",  "zh-CN": "免运费", "zh-Hant": "免運費", "ja": "送料無料", "ko": "무료 배송" },
+    "new":          { "en": "New",            "zh-CN": "新品", "zh-Hant": "新品", "ja": "新着", "ko": "신상품" },
+    "sale":         { "en": "Sale",           "zh-CN": "促销", "zh-Hant": "特價", "ja": "セール", "ko": "할인" },
+    "limited":      { "en": "Limited",        "zh-CN": "限时", "zh-Hant": "限時", "ja": "期間限定", "ko": "기간 한정" },
+    "bestseller":   { "en": "Bestseller",     "zh-CN": "畅销", "zh-Hant": "暢銷", "ja": "売れ筋", "ko": "베스트셀러" }
   }
 }

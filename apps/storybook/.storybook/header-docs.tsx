@@ -20,8 +20,8 @@ export function HeaderDocsPage({ locale }: { locale: DocsLocale }) {
   cart={cart}
 />`}
     usageNote={zh
-      ? "1024px 起显示桌面工具栏和分类轨道。App 首页使用默认移动版式，并可通过 mobileSearchHref 接入独立搜索页。H5 首页传入 h5-home，商品详情页传入 pdp；活动页使用 ActivityPageHeader。Properties 中可按设备试用。"
-      : "At 1024px and above, Header shows a desktop utility bar and category rail. Use the default mobile layout for App Home and set mobileSearchHref for a dedicated search page. Use h5-home for H5 Home and pdp for Product Detail. Activity pages use ActivityPageHeader. Open Properties to try each device."}
+      ? "1024px 起显示桌面工具栏和分类轨道。App 首页使用默认移动版式，并可通过 mobileSearchHref 接入独立搜索页。H5 首页传入 h5-home，单行侧边导航传入 h5-menu，商品详情页传入 pdp；活动页使用 ActivityPageHeader。Properties 中可按设备试用。"
+      : "At 1024px and above, Header shows a desktop utility bar and category rail. Use the default mobile layout for App Home and set mobileSearchHref for a dedicated search page. Use h5-home for H5 Home, h5-menu for single-row side navigation, and pdp for Product Detail. Activity pages use ActivityPageHeader. Open Properties to try each device."}
     composition={zh ? [
       ["PC", "品牌、配送、语言、搜索、账号和购物车位于首行，分类在第二行。商城切换用于英文站。"],
       ["App 首页", "移动品牌、配送、消息和搜索。"],
@@ -49,7 +49,7 @@ export function HeaderDocsPage({ locale }: { locale: DocsLocale }) {
     apiNote={zh ? "HeaderProps 还支持原生 header 属性与各入口的可访问名称。" : "HeaderProps also accepts native header attributes and accessible names for the entry points."}
     api={[
       ["logo · categories · account · locale · cart", zh ? "必填的品牌及导航数据。" : "Required brand and navigation data."],
-      ["mobileVariant", '"default" | "h5-home" | "pdp"'],
+      ["mobileVariant", '"default" | "h5-home" | "h5-menu" | "pdp"'],
       ["mobileLogo · darkLogo · darkMobileLogo", zh ? "移动或深色表面的标识资源。" : "Brand assets for mobile or dark surfaces."],
       ["halls · hallId · onHallChange", zh ? "桌面商城切换及受控状态。" : "Desktop storefront switcher and controlled selection."],
       ["zipcode · inbox", zh ? "可选配送和消息入口，显示位置由版式决定。" : "Optional delivery and inbox entries, placed by layout."],

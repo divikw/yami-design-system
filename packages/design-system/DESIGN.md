@@ -474,7 +474,7 @@ PC-only numbered pagination, shown from 1024px and hidden below it. / 仅 PC 使
 
 App destination navigation extracted from the cart footer. / 从购物车底部导航抽取的共享 App 导航。
 
-- `items` supply labels, decorative icons, native links or action callbacks and optional quantity badges; `value` identifies the current destination with `aria-current="page"`.
+- `items` supply labels, decorative icons, optional native links or action callbacks and optional quantity badges. Items without either destination or action are disabled; `value` identifies the current destination with `aria-current="page"`.
 - Preserves the 49px bar, 48px targets, 24px icons, app-tabbar-label typography, semantic surfaces and count Badge. Counts above 99 display 99+ while accessible names retain the full quantity.
 - Host pages own routes, fixed positioning, breakpoint visibility and state updates. The component owns safe-area padding and blue keyboard focus; system chrome remains preview-owned.
 - No independently verified Figma component mapping. See [usage](./components/TabBar/usage.md) and the Showcase, Playground and Interaction stories.
