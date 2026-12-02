@@ -3,7 +3,7 @@
 
 用于 App 的主要目的地导航，抽取自购物车底部导航。页内内容切换使用 Tabs。
 
-传入 `items`、受控的当前项 `value` 和导航名称 `aria-label`。每项包含唯一 `value`、短文字 `label`、24px 装饰图标 `icon`，以及导航链接 `href` 或操作回调 `onClick`。组件不自动更改当前项，也不处理路由、数据请求或页面滚动。
+传入 `items`、受控的当前项 `value` 和导航名称 `aria-label`。每项包含唯一 `value`、短文字 `label`、24px 装饰图标 `icon`，以及导航链接 `href` 或操作回调 `onClick`。同时省略链接和回调时，该项显示为禁用按钮并跳过键盘焦点。组件不自动更改当前项，也不处理路由、数据请求或页面滚动。
 
 `badgeCount` 不传时隐藏角标，0 仍显示，超过 99 显示 99+；读屏名称保留完整数量。当前项使用 `aria-current="page"`。图标与角标不重复朗读，Tab 键依次访问项目，链接支持 Enter，按钮支持 Enter 和空格。
 
@@ -25,7 +25,7 @@ import { TabBar } from "@yami/design-system";
 
 App destination navigation extracted from the cart footer. Use Tabs for switching content panels within a page.
 
-Supply `items`, the controlled current destination `value`, and an `aria-label`. Each item has a unique `value`, short `label`, decorative 24px `icon`, and either a navigation `href` or an action `onClick`. The host owns state updates, routing, data and scrolling.
+Supply `items`, the controlled current destination `value`, and an `aria-label`. Each item has a unique `value`, short `label`, decorative 24px `icon`, and either a navigation `href` or an action `onClick`. Omit both to display a disabled item outside the tab order. The host owns state updates, routing, data and scrolling.
 
 Omit `badgeCount` to hide the badge. Zero is displayed; counts above 99 display 99+ while the accessible name retains the full number. The current item has `aria-current="page"`. Tab visits each item; links activate with Enter and buttons with Enter or Space.
 

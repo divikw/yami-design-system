@@ -12,9 +12,9 @@ const meta = {
   parameters: { layout: "fullscreen", docs: { playground: "Playground", showStories: false,
     translations: {
       zh: { description: "从购物车抽取的底部导航，APP 和 H5 预览共用图标、标签、当前项和数量角标。页面负责路由、底部固定位置及响应式显示。",
-        argDescriptions: { items: "导航项目：唯一值、标签、装饰图标、可选数量，以及链接或操作回调。", value: "由页面控制的当前目的地。", "aria-label": "导航区域的可访问名称。" } },
+        argDescriptions: { items: "导航项目：唯一值、标签、装饰图标、可选数量，以及可选的链接或操作回调；两者均省略时禁用该项。", value: "由页面控制的当前目的地。", "aria-label": "导航区域的可访问名称。" } },
       en: { description: "Bottom navigation extracted from the cart. The APP and H5 previews share the icons, labels, current destination and count badges. The host owns routing, fixed positioning and responsive visibility.",
-        argDescriptions: { items: "Destinations with unique values, labels, decorative icons, optional counts and links or callbacks.", value: "Current destination controlled by the host.", "aria-label": "Accessible name for the navigation region." } },
+        argDescriptions: { items: "Destinations with unique values, labels, decorative icons, optional counts and optional links or callbacks. Items without either are disabled.", value: "Current destination controlled by the host.", "aria-label": "Accessible name for the navigation region." } },
     },
   } },
   args: { items: tabBarExampleItems(), value: "cart", "aria-label": "App navigation" },

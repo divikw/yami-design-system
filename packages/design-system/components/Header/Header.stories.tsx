@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { ActivityPageHeader } from '../ActivityPageHeader'
+import { StorefrontMenu } from '../../storybook/StorefrontMenu'
 import { Header } from './Header'
 import { HeaderCategoryRail } from './HeaderCategoryRail'
 import { HeaderSearch } from './HeaderSearch'
@@ -42,7 +43,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-function createH5HeaderProps(locale: HeaderLocale, mobileVariant: 'h5-home' | 'pdp' = 'h5-home'): HeaderProps {
+function createH5HeaderProps(locale: HeaderLocale, mobileVariant: 'h5-home' | 'h5-menu' | 'pdp' = 'h5-home'): HeaderProps {
   return { ...createHeaderProps(locale), mobileVariant, inbox: undefined, scanLabel: '' }
 }
 
@@ -817,7 +818,7 @@ export const AppPreview: Story = {
   play: undefined,
 };
 
-export const MobilePreview: StoryObj<{ mobileVariant: 'default' | 'pdp' | 'activity' }> = {
+export const MobilePreview: StoryObj<{ mobileVariant: 'default' | 'pdp' | 'h5-menu' | 'activity' }> = {
   name: "H5",
   tags: ["component-device", "dev", "autodocs", "!test"],
   globals: { viewport: { value: "yamiMobileLg", isRotated: false } },
@@ -825,10 +826,10 @@ export const MobilePreview: StoryObj<{ mobileVariant: 'default' | 'pdp' | 'activ
   argTypes: {
     mobileVariant: {
       name: 'H5 layout',
-      options: ['default', 'pdp', 'activity'],
+      options: ['default', 'h5-menu', 'pdp', 'activity'],
       control: {
         type: 'inline-radio',
-        labels: { default: 'Home', pdp: 'PDP', activity: 'Activity Page' },
+        labels: { default: 'Home', 'h5-menu': 'Side menu', pdp: 'PDP', activity: 'Activity Page' },
       },
     },
   },
@@ -836,6 +837,8 @@ export const MobilePreview: StoryObj<{ mobileVariant: 'default' | 'pdp' | 'activ
   render: ({ mobileVariant }, { globals }) => {
     const locale = localeFromGlobals(globals.locale)
     if (mobileVariant === 'activity') return renderActivityHeader(locale)
-    return <Header {...createH5HeaderProps(locale, mobileVariant === 'pdp' ? 'pdp' : 'h5-home')} />
+    return <Header {...createH5HeaderProps(locale, mobileVariant === 'default' ? 'h5-home' : mobileVariant)}
+      mobileMenuTrigger={<StorefrontMenu locale={locale} />}
+      mobileSearchHref={mobileVariant === 'h5-menu' ? `./iframe.html?id=yami-pages-search--mobile-discovery&viewMode=story&globals=locale%3A${locale}` : undefined} />
   },
 };

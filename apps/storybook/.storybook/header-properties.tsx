@@ -1,4 +1,5 @@
 import { Header, type HeaderProps } from "@yami/design-system/components/Header";
+import { StorefrontMenu } from "../../../packages/design-system/storybook/StorefrontMenu";
 import { headerStorefront } from "../../../packages/design-system/components/Header/fixtures";
 import { jsxExample, type PropertiesDefinition } from "./component-properties";
 import type { DocsLocale } from "./component-docs-template";
@@ -6,7 +7,7 @@ import styles from "./header-example.module.css";
 
 type HeaderValues = {
   appLayout: "default" | "pdp";
-  h5Layout: "h5-home" | "pdp";
+  h5Layout: "h5-home" | "h5-menu" | "pdp";
   zipcode: string;
   searchPlaceholder: string;
   accountState: "signed-out" | "signed-in";
@@ -44,7 +45,10 @@ export function headerExample(locale: DocsLocale, values: HeaderValues, device?:
     props.mobileVariant = values.appLayout;
     props.mobileSearchHref = `./iframe.html?id=yami-pages-search--mobile-discovery&viewMode=story&globals=locale%3A${locale}`;
   }
-  if (device === "H5") props.mobileVariant = values.h5Layout;
+  if (device === "H5") {
+    props.mobileVariant = values.h5Layout;
+    if (values.h5Layout === "h5-menu") props.mobileSearchHref = `./iframe.html?id=yami-pages-search--mobile-discovery&viewMode=story&globals=locale%3A${locale}`;
+  }
   if (device !== "H5") props.inbox = { label: site.inbox };
   if (values.categoryMenu && (!device || device === "PC")) {
     props.categoryMenu = {
@@ -61,7 +65,8 @@ export function headerExample(locale: DocsLocale, values: HeaderValues, device?:
   const attributes = Object.entries(props).map(([name, value]) =>
     `  ${name}={${JSON.stringify(value, null, 2).replaceAll("\n", "\n  ")}}`,
   );
-  const preview = <Header {...props} />;
+  if (props.mobileVariant === "h5-menu") attributes.push("  mobileMenuTrigger={sideMenuTrigger}");
+  const preview = <Header {...props} mobileMenuTrigger={<StorefrontMenu locale={locale} />} />;
   return jsxExample("Header", `<Header\n${attributes.join("\n")}\n/>`,
     props.categoryMenu ? <div className={styles.menuPreview}>{preview}</div> : preview);
 }
@@ -82,7 +87,7 @@ export const headerProperties: PropertiesDefinition<HeaderValues> = {
   },
   fields(values, locale, device) {
     const zh = locale === "zh";
-    const pdp = (device === "App" && values.appLayout === "pdp") || (device === "H5" && values.h5Layout === "pdp");
+    const singleRow = (device === "App" && values.appLayout === "pdp") || (device === "H5" && values.h5Layout !== "h5-home");
     return [
       ...(device === "App" ? [{
         key: "appLayout", name: "mobileVariant", label: zh ? "App 版式" : "App layout", kind: "select",
@@ -90,10 +95,10 @@ export const headerProperties: PropertiesDefinition<HeaderValues> = {
       } as const] : []),
       ...(device === "H5" ? [{
         key: "h5Layout", name: "mobileVariant", label: zh ? "H5 版式" : "H5 layout", kind: "select",
-        options: ["h5-home", "pdp"], description: zh ? "切换 H5 首页和商品详情页页头。" : "Switch between H5 Home and Product Detail.",
+        options: ["h5-home", "h5-menu", "pdp"], description: zh ? "选择首页、单行侧边导航或商品详情页页头。" : "Choose Home, single-row side navigation, or Product Detail.",
       } as const] : []),
       { key: "zipcode", name: "zipcode.code", label: zh ? "配送邮编" : "Delivery ZIP code", kind: "text", description: zh ? "配送入口显示的邮编。" : "Postal code shown in the delivery entry." },
-      ...(!pdp ? [{
+      ...(!singleRow ? [{
         key: "searchPlaceholder", label: zh ? "搜索提示" : "Search placeholder", kind: "text",
         description: zh ? "搜索框提示，或 App 搜索入口的显示文案。" : "Hint shown in the search field or the App search entry.",
       } as const] : []),

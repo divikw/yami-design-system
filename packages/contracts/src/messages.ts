@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const canvasPaths = ["/", "/products", "/categories", "/search", "/cart", "/brands", "/account"] as const;
+export const canvasPaths = ["/", "/products", "/categories", "/search", "/cart", "/brands", "/account", "/reco"] as const;
 
 export const PreviewNavigateMessageSchema = z.object({
   type: z.literal("yami-design-system:v1:navigate"),

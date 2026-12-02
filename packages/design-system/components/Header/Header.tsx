@@ -98,6 +98,7 @@ function ChevronDownIcon() {
 
 export function Header({
   mobileVariant = 'default',
+  mobileMenuTrigger,
   logo,
   mobileLogo,
   darkLogo,
@@ -133,6 +134,8 @@ export function Header({
   ref: forwardedRef,
   ...rest
 }: HeaderProps) {
+  const hasSideMenu = mobileVariant === 'h5-menu'
+  const singleRow = hasSideMenu || mobileVariant === 'pdp'
   const isH5Home = mobileVariant === 'h5-home'
   const [uncontrolledHallId, setUncontrolledHallId] = useState(() => halls[0]?.id)
   const isHallControlled = hallId !== undefined
@@ -190,7 +193,7 @@ export function Header({
       ref={headerRef}
       className={cx(
         styles.root,
-        mobileVariant === 'pdp' && styles.rootPdpMobile,
+        singleRow && styles.rootPdpMobile,
         className,
       )}
       data-slot="header"
@@ -199,11 +202,12 @@ export function Header({
       style={style}
     >
       <div
-        className={cx(styles.mobileBand, mobileVariant === 'pdp' && styles.mobileBandPdp)}
+        className={cx(styles.mobileBand, singleRow && styles.mobileBandPdp)}
         data-slot="header-mobile"
         data-mobile-variant={mobileVariant}
       >
         <div className={styles.mobileBar} data-slot="header-mobile-bar">
+          {hasSideMenu && mobileMenuTrigger}
           <a className={styles.mobileBrand} href={homeHref} data-slot="header-mobile-brand">
             <BrandLockup
               className={styles.mobileLogo}
@@ -264,7 +268,7 @@ export function Header({
             )}
           </div>
 
-          {mobileVariant === 'pdp' && (
+          {singleRow && (
             <div
               className={cx(styles.mobileActions, styles.mobilePdpActions)}
               data-slot="header-mobile-pdp-actions"
@@ -296,17 +300,19 @@ export function Header({
                   aria-hidden="true"
                 />
               </a>
-              <a
-                className={styles.mobileAction}
-                href={cart.href}
-                data-slot="header-mobile-cart"
-                aria-label={`${cart.label}, ${cart.count ?? 0}`}
-              >
-                <span
-                  className={styles.mobileActionIcon}
-                  aria-hidden="true"
-                />
-              </a>
+              {!hasSideMenu && (
+                <a
+                  className={styles.mobileAction}
+                  href={cart.href}
+                  data-slot="header-mobile-cart"
+                  aria-label={`${cart.label}, ${cart.count ?? 0}`}
+                >
+                  <span
+                    className={styles.mobileActionIcon}
+                    aria-hidden="true"
+                  />
+                </a>
+              )}
             </div>
           )}
         </div>

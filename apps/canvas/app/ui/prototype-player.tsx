@@ -148,7 +148,7 @@ function PrototypeExperience({ project, variant }: { project: PrototypeProject; 
   }
 
   let content;
-  if (path === project.pages[0]?.value) content = <variant.Preview locale={locale} theme={theme} hrefFor={hrefFor}
+  if (project.pages.some((page) => page.value === path)) content = <variant.Preview path={path} locale={locale} theme={theme} hrefFor={hrefFor}
     home={{ ...bind(fixtures.home), header: header(fixtures.home.header) }} />;
   else if (path === "/brands/anua" || path === "/brands/11712") content = <TopicLandingPage {...bind(fixtures.topic)} header={header(fixtures.topic.header)} />;
   else if (path.startsWith("/search/") || path.startsWith("/categories/")) {

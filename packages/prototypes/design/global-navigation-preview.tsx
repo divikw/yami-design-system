@@ -15,13 +15,17 @@ function subscribeToHash(notify: () => void) {
   return () => window.removeEventListener("hashchange", notify);
 }
 
+export function CategoryResultsPreview({ locale, backHref }: Pick<DesignPreviewProps, "locale"> & { backHref: string }) {
+  const results = createSearchResultsFixture(locale);
+  return <SearchResultsPage {...results} query="" resultCount={results.products.length}
+    header={{ ...results.header, homeHref: "#/" }} mobileBackHref={backHref} />;
+}
+
 export function GlobalNavigationPreview({ homeHeader, locale, home, hrefFor }: DesignPreviewProps & { homeHeader: "v1" | "v2" }) {
   const desktop = useDesktopViewport();
   const categoriesOpen = useSyncExternalStore(subscribeToHash, () => window.location.hash === `#${categoriesPath}`, () => false);
   if (!hrefFor && homeHeader === "v1" && categoriesOpen) {
-    const results = createSearchResultsFixture(locale);
-    return <SearchResultsPage {...results} query="" resultCount={results.products.length}
-      header={{ ...results.header, homeHref: "#/" }} mobileBackHref="#/" />;
+    return <CategoryResultsPreview locale={locale} backHref="#/" />;
   }
   if (desktop) return <EcommerceHomeTemplate {...(home ?? createEcommerceHomeFixture(locale))} />;
   return <MobileHomePreview platform="H5" locale={locale} home={home} hrefFor={hrefFor}

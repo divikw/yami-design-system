@@ -1,5 +1,4 @@
 {
-  "$schema": "../design-system/schema/copy-library-meta.json",
   "name": "yami-copy-library",
   "version": "0.1.0",
   "description": "YAMI localized UI copy and commerce terminology for English, Simplified Chinese, Traditional Chinese, Japanese, and Korean",

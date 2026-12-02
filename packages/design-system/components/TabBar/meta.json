@@ -31,7 +31,7 @@
     "items": {
       "type": "readonly TabBarItem[]",
       "required": true,
-      "description": "Unique value, label, decorative icon, optional badgeCount and either href or onClick. Empty arrays render nothing."
+      "description": "Unique value, label, decorative icon, optional badgeCount and optional href or onClick. Items without either render as disabled buttons. Empty arrays render nothing."
     },
     "value": {
       "type": "string",

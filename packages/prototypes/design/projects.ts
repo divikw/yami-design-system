@@ -6,6 +6,7 @@ import { designTitle } from "./title";
 export interface DesignPreviewProps {
   locale: EcommerceHomeLocale;
   theme?: "light" | "dark";
+  path?: string;
   home?: EcommerceHomeProps;
   hrefFor?: (path: string) => string;
 }

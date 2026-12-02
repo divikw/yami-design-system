@@ -1,5 +1,4 @@
 {
-  "$schema": "../schema/content-meta.json",
   "name": "yami-content",
   "version": "0.1.0",
   "description": "YAMI content writing standards — voice, locale audiences and parity, casing, writing structure, signature copy patterns",

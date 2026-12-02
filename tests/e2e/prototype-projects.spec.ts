@@ -27,6 +27,49 @@ test("redirects old workbench links with their preview settings", async ({ page 
   await expect(page.frameLocator("#canvas-preview").locator('[data-slot="ecommerce-home"]')).toBeVisible();
 });
 
+test("opens the blank New Shopper Reco page from the third H5 tab", async ({ page }) => {
+  await page.goto("/design?project=new-shopper-reco&variant=h5&viewport=402");
+  const preview = page.frameLocator("#canvas-preview");
+  const nav = preview.getByRole("navigation", { name: "H5 navigation" });
+  const reco = nav.getByRole("link", { name: "Reco", exact: true });
+  await expect(nav.getByRole("link")).toHaveText(["YAMI", "Reco"]);
+  await expect(nav.locator(":scope > :nth-child(3)")).toHaveText("Reco");
+  for (const name of ["Shop", "Cart", "Account"]) {
+    await expect(nav.getByRole("button", { name, exact: true })).toBeDisabled();
+  }
+  await nav.getByRole("link", { name: "YAMI" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(reco).toBeFocused();
+  await reco.click();
+  await expect(page.getByRole("combobox", { name: "页面", exact: true })).toHaveText("New Shopper Reco");
+  await expect(reco).toHaveAttribute("aria-current", "page");
+  const statusBar = page.locator("[data-phone-preview-status]");
+  const header = preview.getByRole("banner");
+  await expect(statusBar).toBeVisible();
+  const search = header.getByRole("link", { name: "Search", exact: true });
+  await expect(search).toBeVisible();
+  await expect(header.locator('[data-slot="header-mobile-cart"]')).toHaveCount(0);
+  await expect(header.locator('[data-slot="header-mobile-search-row"]')).toBeHidden();
+  await expect(header.locator('[data-slot="header-mobile-locale"]')).toHaveCount(0);
+  await header.getByRole("button", { name: "Open navigation menu" }).click();
+  const menu = preview.getByRole("dialog", { name: "Navigation menu" });
+  await expect(menu.getByRole("link", { name: "Shop by Categories" })).toBeVisible();
+  await menu.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect.poll(async () => {
+    const status = await statusBar.boundingBox();
+    const bar = await header.boundingBox();
+    return status && bar ? Math.round(bar.y - status.y - status.height) : null;
+  }).toBe(0);
+  await expect(preview.getByRole("main", { name: "New Shopper Reco" })).toBeEmpty();
+  await expect(nav.locator("button:disabled")).toHaveCount(3);
+  await expect(nav.getByRole("button", { name: "Cart", exact: true })).toHaveText("Cart");
+  await page.reload();
+  await expect(reco).toHaveAttribute("aria-current", "page");
+  await nav.getByRole("link", { name: "YAMI" }).click();
+  await expect(preview.locator('[data-slot="ecommerce-home"]')).toBeVisible();
+});
+
 test("keeps device selection in sync with typed widths and drag boundaries", async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.goto("/design?project=global-navigation&variant=h5-v2&viewport=806");

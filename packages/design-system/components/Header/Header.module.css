@@ -1063,6 +1063,10 @@
     padding-left: var(--space-100);
   }
 
+  .mobileBand[data-mobile-variant='h5-menu'] .mobileBrand {
+    padding-left: 0;
+  }
+
   .mobileBandPdp .mobileDefaultActions,
   .mobileBandPdp .mobileSearchRow {
     display: none;

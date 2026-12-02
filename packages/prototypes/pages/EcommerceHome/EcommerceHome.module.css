@@ -10,10 +10,25 @@
 
 .storyNavigation {
   display: none;
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 20;
+  background: var(--surface-primary);
+}
+
+.mobileStory[data-reco-preview] {
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding-block-end: calc(var(--space-600) + var(--stroke-default) + env(safe-area-inset-bottom));
+  background: var(--background-secondary);
+}
+
+.mobileStory[data-reco-preview] .storyNavigation {
+  display: block;
 }
 
 @media (max-width: 767px) {
-  :global(html:not([data-prototype-preview-mode="h5"])) .mobileStory,
+  :global(html:not([data-prototype-preview-mode="h5"])) .mobileStory:not([data-reco-preview]),
   .mobileStory[data-h5-home-draft] {
     padding-block-end: calc(var(--space-600) + var(--stroke-default) + env(safe-area-inset-bottom));
     background: var(--background-primary);
@@ -22,10 +37,6 @@
   :global(html:not([data-prototype-preview-mode="h5"])) .storyNavigation,
   .mobileStory[data-h5-home-draft] .storyNavigation {
     display: block;
-    position: fixed;
-    inset: auto 0 0;
-    z-index: 20;
-    background: var(--surface-primary);
   }
 
   :global(html[data-phone-preview-content]:not([data-prototype-preview-mode="h5"])) .storyNavigation > :global([data-slot="tab-bar"]) {
