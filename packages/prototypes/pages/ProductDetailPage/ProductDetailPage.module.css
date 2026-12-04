@@ -1001,6 +1001,13 @@
   .desktopNutrition {
     display: none;
   }
+  .desktopOnlyDetails {
+    display: none;
+  }
+  /* VVIP price and the promotion list (gift card, coupons, code, gifts) are PC-only. */
+  .productPricing > :not(:first-child) {
+    display: none;
+  }
 
   .mobileNutrition {
     display: block;
@@ -1362,4 +1369,30 @@
     margin-top: 0;
   }
 
+}
+
+/* Mobile-only "About This Item" module. */
+.mobileDescription {
+  display: none;
+}
+
+@media (max-width: 1023.98px) {
+  /* Same mobile card as the detail disclosures it replaces. */
+  .mobileDescription {
+    display: grid;
+    box-sizing: border-box;
+    width: calc(100% - var(--space-200));
+    order: 2;
+    margin-inline: auto;
+    padding: var(--space-050) var(--space-150);
+    border-radius: var(--radius-surface-default);
+    background: var(--surface-primary);
+  }
+}
+
+@media (max-width: 1023.98px) {
+  /* Tags and Region are covered by the About This Item module on Mobile. */
+  .purchaseMetadataGroup.desktopOnlyMetadata {
+    display: none;
+  }
 }

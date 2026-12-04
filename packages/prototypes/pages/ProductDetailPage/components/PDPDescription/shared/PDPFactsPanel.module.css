@@ -1,0 +1,152 @@
+/* PDP facts panel — shared by PC and Mobile. Fluid width; text wraps, never truncates. */
+
+.panel {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--space-200);
+  border: var(--stroke-default) solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--surface-primary);
+  color: var(--text-primary);
+  font-family: var(--font-family-ios);
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-body-md);
+  overflow-wrap: anywhere;
+}
+
+.title {
+  margin: 0 0 var(--space-100);
+  font-size: var(--font-size-heading-3xl);
+  font-weight: var(--font-weight-emphasize);
+  line-height: var(--line-height-heading-3xl);
+}
+
+.subtitle {
+  margin-bottom: var(--space-100);
+}
+
+/* ---------- Rules ---------- */
+
+.rule { background: var(--divider-emphasis); }
+.rule-thin { height: var(--stroke-default); }
+.rule-medium { height: var(--stroke-thick); }
+.rule-thick { height: var(--space-050); }
+.rule-heavy { height: var(--space-100); }
+
+/* ---------- Rows ---------- */
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-200);
+}
+
+.servings {
+  padding-top: var(--space-100);
+}
+
+.servingSize {
+  padding-bottom: var(--space-050);
+  font-size: var(--font-size-heading-md);
+  font-weight: var(--font-weight-emphasize);
+  line-height: var(--line-height-heading-md);
+}
+
+.amountPerServing {
+  padding-top: var(--space-100);
+  font-weight: var(--font-weight-emphasize);
+}
+
+.calories {
+  padding-bottom: var(--space-050);
+  font-size: var(--font-size-heading-2xl);
+  font-weight: var(--font-weight-emphasize);
+  line-height: var(--line-height-heading-2xl);
+}
+
+/* ---------- Tables ---------- */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  /* Compact rows: 3px top and bottom (no 3px token, derived from 4px and 2px). */
+  padding-block: calc((var(--space-050) + var(--space-025)) / 2);
+  font-weight: var(--font-weight-normal);
+  text-align: right;
+  vertical-align: top;
+}
+
+.table th[scope="row"],
+.table thead th:first-child {
+  padding-right: var(--space-200);
+  text-align: left;
+}
+
+.table strong,
+.table .strong {
+  font-weight: var(--font-weight-emphasize);
+}
+
+.table thead th {
+  font-weight: var(--font-weight-emphasize);
+}
+
+.table tbody tr + tr > *,
+.table thead + tbody tr:first-child > * {
+  border-top: var(--stroke-default) solid var(--divider-emphasis);
+}
+
+.noHeadRule thead + tbody tr:first-child > * {
+  border-top: 0;
+}
+
+.threeColumns td + td,
+.threeColumns th + th {
+  width: 1%;
+  padding-left: var(--space-300);
+  white-space: nowrap;
+}
+
+.table thead th.dvHeader {
+  padding-right: 0;
+  font-weight: var(--font-weight-emphasize);
+  text-align: right;
+}
+
+.indent-0 { padding-left: 0; }
+.indent-1 { padding-left: var(--space-200) !important; }
+.indent-2 { padding-left: var(--space-400) !important; }
+
+.footnote {
+  margin: 0;
+  padding-top: var(--space-100);
+}
+
+.footnoteRuled {
+  border-top: var(--stroke-default) solid var(--divider-emphasis);
+}
+
+/* ---------- Drug Facts ---------- */
+
+.drugSection {
+  display: grid;
+  gap: var(--space-025);
+  padding-top: var(--space-100);
+  padding-bottom: calc(var(--space-100) - var(--space-025));
+}
+
+.drugTitle {
+  margin: 0;
+  font-size: var(--font-size-heading-sm);
+  font-weight: var(--font-weight-emphasize);
+  line-height: var(--line-height-heading-sm);
+}
+
+.drugBody {
+  margin: 0;
+}
