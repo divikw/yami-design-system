@@ -142,16 +142,17 @@ const verifyFoodPage: Story["play"] = async ({ canvasElement, globals }) => {
   await userEvent.keyboard("{Escape}");
   await expect(canvas.queryByRole("dialog")).toBeNull();
 
-  const disclosure = canvas.getByRole("button", { name: fixture.copy.specifications, exact: true });
-  await userEvent.click(disclosure);
   if (mobile) {
-    await expect(disclosure).toHaveAttribute("aria-haspopup", "dialog");
-    const body = within(canvasElement.ownerDocument.body);
-    await expect(body.getByRole("dialog", { name: fixture.copy.specifications })).toBeVisible();
-    await userEvent.keyboard("{Escape}");
-    await expect(body.queryByRole("dialog", { name: fixture.copy.specifications })).toBeNull();
-    await expect(disclosure).toHaveFocus();
+    const mobileDescription = canvasElement.querySelector<HTMLElement>('[data-slot="pdp-mobile-description"]')!;
+    await expect(within(mobileDescription).getByRole("heading", { name: fixture.mobileDescription!.title })).toBeVisible();
+    const disclosure = within(mobileDescription).getByRole("button", { name: fixture.copy.specifications, exact: true });
+    await expect(disclosure).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(disclosure);
+    await expect(disclosure).toHaveAttribute("aria-expanded", "true");
   } else {
+    const desktopDetails = canvasElement.querySelector<HTMLElement>('[data-slot="product-detail-details"]')!;
+    const disclosure = within(desktopDetails).getByRole("button", { name: fixture.copy.specifications, exact: true });
+    await userEvent.click(disclosure);
     await expect(disclosure).toHaveAttribute("aria-expanded", "false");
     await userEvent.click(disclosure);
     await expect(disclosure).toHaveAttribute("aria-expanded", "true");
