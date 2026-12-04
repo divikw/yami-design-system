@@ -2,6 +2,7 @@ import type { ProductListItem } from "@yami/design-system";
 
 import { createProductDetailPageFixture, type ProductDetailPageLocale } from "./fixtures";
 import type { ProductDetailPageProps } from "./ProductDetailPage.types";
+import { createFoodMobileDescription } from "./food-mobile-description";
 
 export const foodProductSource = {
   url: "https://www.yami.com/us/en/p/soluble-and-unsweetened-matcha-40g/1020065241",
@@ -140,7 +141,7 @@ export function createFoodProductDetailPageFixture(
     addButtonAriaLabel: zh ? `将${product[locale]}加入购物车` : `Add ${product[locale]} to cart`,
   }));
 
-  return {
+  const fixture: ProductDetailPageProps = {
     lang: locale,
     contentMaxWidth: 1920,
     header,
@@ -287,4 +288,5 @@ export function createFoodProductDetailPageFixture(
         : "Packaging, specifications and prices may change. Read the pack for ingredients, nutrition, allergen information and preparation instructions before consuming.",
     },
   };
+  return { ...fixture, mobileDescription: createFoodMobileDescription(locale, fixture) };
 }

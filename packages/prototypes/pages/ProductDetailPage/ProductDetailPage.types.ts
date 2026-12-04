@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import type { PDPMobileDescriptionData } from "./components/PDPDescription/mobile/PDPMobileDescription.types";
 
 import type {
   FooterProps,
@@ -159,6 +160,8 @@ export interface ProductDetailPageProps
   /** Existing label translations available to the Mobile nutrition sheet. */
   nutritionTranslations?: Partial<Record<"en" | "zh", ProductDetailNutrition>>;
   ingredients?: ProductDetailIngredients;
+  /** Mobile "About This Item" module. When set, it replaces the detail disclosures on Mobile. */
+  mobileDescription?: PDPMobileDescriptionData;
   serviceDetailsHref?: string;
   purchaseTags?: readonly string[];
   region?: ProductDetailRegion;

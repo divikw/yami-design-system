@@ -25,6 +25,7 @@ import { ProductStickyPurchaseBar } from "./components/ProductStickyPurchaseBar"
 import type { ProductDetailPageProps } from "./ProductDetailPage.types";
 import { ProductNutritionSheet } from "./ProductNutritionSheet";
 import { ProductDetailSheet } from "./ProductDetailSheet";
+import { PDPMobileDescription } from "./components/PDPDescription/mobile/PDPMobileDescription";
 import { ProductNutritionTable } from "./ProductNutritionTable";
 
 const heartIcon = new URL(
@@ -214,6 +215,7 @@ export function ProductDetailPage({
   nutrition,
   nutritionTranslations,
   ingredients,
+  mobileDescription,
   serviceDetailsHref,
   purchaseTags = [],
   region,
@@ -523,6 +525,7 @@ export function ProductDetailPage({
                     </div>
 
                     <ProductPricing
+                      className={styles.productPricing}
                       regular={{
                         currentPrice: priceCurrent,
                         originalPrice: priceOriginal,
@@ -636,8 +639,11 @@ export function ProductDetailPage({
                     </div>}
                   </section>
 
+                  {mobileDescription ? (
+                    <PDPMobileDescription className={styles.mobileDescription} data={mobileDescription} />
+                  ) : null}
                   <section
-                    className={styles.details}
+                    className={cx(styles.details, mobileDescription && styles.desktopOnlyDetails)}
                     aria-labelledby="product-highlights"
                     data-slot="product-detail-details"
                   >
@@ -928,7 +934,7 @@ export function ProductDetailPage({
                       </div>
                       {purchaseTags.length > 0 || region ? (
                         <div
-                          className={styles.purchaseMetadataGroup}
+                          className={cx(styles.purchaseMetadataGroup, mobileDescription && styles.desktopOnlyMetadata)}
                           data-slot="product-detail-purchase-metadata"
                         >
                           {purchaseTags.length > 0 ? (

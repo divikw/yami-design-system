@@ -63,6 +63,8 @@ import { popoverApi } from "./popover-docs-api";
 import { localizeArgTypes, type DescriptionTranslations } from "./arg-descriptions";
 import styles from "./component-docs.module.css";
 import templateStyles from "./component-docs-template.module.css";
+import { PDPDescriptionMobileDocsPage } from "./pdp-description-mobile-docs";
+import { PDPFactsPanelDocsPage } from "./pdp-facts-panel-docs";
 
 const usageModules = import.meta.glob(
   "../../../packages/design-system/components/*/usage.md",
@@ -82,6 +84,8 @@ customDocsPages.productcard = ProductCardDocsPage;
 customDocsPages.productlist = ProductListDocsPage;
 customDocsPages.appdownload = UserReviewsDocsPage;
 customDocsPages.servicecommitment = ServiceCommitmentDocsPage;
+customDocsPages.pdpdescriptionmobile = PDPDescriptionMobileDocsPage;
+customDocsPages.pdpfactspanel = PDPFactsPanelDocsPage;
 
 function componentNameFromUsagePath(filePath: string) {
   return filePath.match(/\/components\/([^/]+)\/usage\.md$/)?.[1];

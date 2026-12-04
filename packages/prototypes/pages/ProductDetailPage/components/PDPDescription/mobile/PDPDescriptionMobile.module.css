@@ -1,0 +1,348 @@
+/* PDP description — mobile. 378px base width, fits 320–430px. Text always wraps, never truncates. */
+
+.reset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.bodyText {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-family-ios);
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-body-md);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Chevrons ---------- */
+
+.chevron,
+.chevronRight {
+  flex: 0 0 auto;
+  background-color: currentColor;
+  -webkit-mask: var(--chevron-icon) center / contain no-repeat;
+  mask: var(--chevron-icon) center / contain no-repeat;
+}
+
+.chevron {
+  width: var(--space-200);
+  height: var(--space-200);
+  color: var(--text-primary);
+}
+
+.chevron {
+  --chevron-icon: url("../../../../../../design-system/assets/icons/system/arrow-down.svg");
+  transition: transform var(--duration-medium, 200ms) var(--ease-default, ease-out);
+}
+
+.chevronUp { transform: rotate(180deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron { transition: none; }
+}
+
+.chevronRight {
+  --chevron-icon: url("../../../../../../design-system/assets/icons/system/arrow-right.svg");
+  display: inline-block;
+  width: var(--space-150);
+  height: var(--space-150);
+  margin-left: var(--space-050);
+  color: var(--text-disabled);
+  vertical-align: -1px;
+}
+
+/* ---------- A / Attribute row ---------- */
+
+.attributeRow {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--space-200);
+  padding-block: var(--space-100);
+  font-family: var(--font-family-ios);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+}
+
+.attributeLabel {
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.attributeValue {
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- B / Text Block ---------- */
+
+.textBlock {
+  display: grid;
+  gap: var(--space-050);
+}
+
+.textBlockTitle {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-family-ios);
+  font-size: var(--font-size-heading-sm);
+  font-weight: var(--font-weight-emphasize);
+  line-height: var(--line-height-heading-sm);
+}
+
+/* ---------- C / Bullet List ---------- */
+
+.bulletList {
+  display: grid;
+  gap: var(--space-050);
+  margin: 0;
+  padding-left: var(--space-250);
+}
+
+.bulletList li::marker {
+  color: var(--text-primary);
+}
+
+/* ---------- D / Icon Highlight ---------- */
+
+.iconHighlight {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-100);
+}
+
+.highlightIcon {
+  display: inline-flex;
+  width: var(--space-400);
+  height: var(--space-400);
+  flex: 0 0 auto;
+  color: var(--text-primary);
+}
+
+.highlightIcon > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.highlightCopy {
+  display: grid;
+  min-width: 0;
+}
+
+.highlightCaption {
+  color: var(--text-secondary);
+  font-family: var(--font-family-ios);
+  font-size: var(--font-size-caption-sm);
+  line-height: var(--line-height-caption-sm);
+  overflow-wrap: anywhere;
+}
+
+.highlightValue {
+  color: var(--text-primary);
+  font-family: var(--font-family-ios);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  overflow-wrap: anywhere;
+}
+
+.highlightValueEmphasis {
+  font-weight: var(--font-weight-emphasize);
+}
+
+/* ---------- E / Metric Card ---------- */
+
+.metric {
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  align-content: start;
+  text-align: center;
+}
+
+.metricCard {
+  padding: var(--space-100) var(--space-150);
+  border-radius: var(--radius-md);
+  background: var(--fill-tertiary);
+}
+
+.metricValue {
+  color: var(--text-primary);
+  font-family: var(--font-family-ios);
+  font-size: var(--font-size-heading-sm);
+  font-weight: var(--font-weight-emphasize);
+  line-height: var(--line-height-heading-sm);
+  white-space: nowrap;
+}
+
+.metricLabel {
+  color: var(--text-secondary);
+  font-family: var(--font-family-ios);
+  font-size: var(--font-size-caption-sm);
+  line-height: var(--line-height-caption-sm);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- F / Step ---------- */
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-150);
+}
+
+.stepIndex {
+  display: inline-flex;
+  width: var(--space-300);
+  height: var(--space-300);
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--fill-tertiary);
+  color: var(--text-primary);
+  font-family: var(--font-family-ios);
+  font-size: var(--font-size-caption-sm);
+  font-weight: var(--font-weight-emphasize);
+  line-height: var(--line-height-caption-sm);
+}
+
+.stepCopy {
+  display: grid;
+  min-width: 0;
+  min-height: var(--space-300);
+  align-content: center;
+  gap: var(--space-025);
+}
+
+/* ---------- Shared title ---------- */
+
+.sectionTitle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-100);
+  padding-block: var(--space-150);
+}
+
+.sectionTitleText {
+  color: var(--text-primary);
+  font-family: var(--font-family-ios);
+  font-size: var(--font-size-heading-sm);
+  font-weight: var(--font-weight-emphasize);
+  line-height: var(--line-height-heading-sm);
+}
+
+/* ---------- 01 / Key-Value Table ---------- */
+
+.keyValueTable {
+  display: grid;
+  padding: var(--space-050) var(--space-150);
+  border-radius: var(--radius-lg);
+  background: var(--fill-tertiary);
+}
+
+/* ---------- 02 / Key-Value Text ---------- */
+
+.keyValueText {
+  color: var(--text-primary);
+  font-family: var(--font-family-ios);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  overflow-wrap: anywhere;
+}
+
+.keyValueTextLabel {
+  font-weight: var(--font-weight-emphasize);
+}
+
+/* ---------- 03 / Icon + Text ---------- */
+
+.iconText {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-200) var(--space-150);
+  align-items: center;
+}
+
+/* ---------- 04 / Key Numbers ---------- */
+
+.keyNumbers {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-100) var(--space-150);
+  border-radius: var(--radius-md);
+  background: var(--fill-tertiary);
+}
+
+.keyNumbers > .metric {
+  padding-inline: var(--space-050);
+}
+
+/* ---------- 05 / Rich Media ---------- */
+
+.richMedia {
+  display: grid;
+  gap: var(--space-150);
+}
+
+.richMediaImage {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 3;
+  border-radius: var(--radius-lg);
+  object-fit: cover;
+}
+
+/* ---------- 06 / Step-by-Step ---------- */
+
+.stepByStep {
+  display: grid;
+  gap: var(--space-150);
+}
+
+.stepList {
+  display: grid;
+  gap: var(--space-150);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- 07 / Safety Notice ---------- */
+
+.safetyNotice {
+  display: grid;
+  gap: var(--space-200);
+  padding: var(--space-200);
+  border-radius: var(--radius-lg);
+}
+
+.safety-neutral { background: var(--fill-tertiary); }
+.safety-caution { background: var(--fill-warning-secondary); }
+.safety-warning { background: var(--fill-error-secondary); }
+
+/* ---------- 08 / Tags ---------- */
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-100);
+}
+
+.tag {
+  padding: var(--space-050) var(--space-150);
+  border: var(--stroke-default) solid var(--border-default);
+  border-radius: var(--radius-full);
+  color: var(--text-primary);
+  font-family: var(--font-family-ios);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+}
