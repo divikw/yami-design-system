@@ -17,3 +17,5 @@ export const CNNutrition: Story = { name: "CN / Nutrition", args: factsPanelFixt
 export const EUNutrition: Story = { name: "EU / Nutrition", args: factsPanelFixtures.euNutrition };
 export const USSupplement: Story = { name: "US / Supplement", args: factsPanelFixtures.usSupplement };
 export const USDrug: Story = { name: "US / Drug", args: factsPanelFixtures.usDrug };
+export const CANutrition: Story = { name: "CA / Nutrition", args: factsPanelFixtures.caNutrition };
+export const NutritionFallback: Story = { name: "Nutrition / Fallback", args: factsPanelFixtures.nutritionFallback };

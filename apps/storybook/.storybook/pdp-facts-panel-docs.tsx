@@ -90,6 +90,41 @@ const sections: { storySuffix: string; title: Text; description: Text; note: Tex
   ]}
 />`,
   },
+  {
+    storySuffix: "ca-nutrition",
+    title: { zh: "CA / Nutrition", en: "CA / Nutrition" },
+    description: { zh: "加拿大英法双语营养成分表：Nutrition Facts / Valeur nutritive。", en: "Canadian bilingual Nutrition Facts / Valeur nutritive." },
+    note: { zh: "加拿大市场食品；英法双语并列，共享同一 % 每日值", en: "Food sold in Canada; English and French side by side, sharing one % Daily Value" },
+    code: `<PDPFactsPanel
+  variant="ca-nutrition"
+  serving={["Per 1/3 cup (30 g)", "pour 1/3 tasse (30 g)"]}
+  calories={{ value: "120" }}
+  nutrients={[
+    [
+      { lines: [{ label: "Fat / Lipides", amount: "3 g", emphasize: true }], dailyValue: "4 %" },
+      { lines: [{ label: "Saturated / saturés", amount: "0.5 g" }, { label: "+ Trans / trans", amount: "0 g" }], dailyValue: "3 %", indent: true },
+    ],
+    // …
+  ]}
+  micronutrients={[{ lines: [{ label: "Potassium", amount: "90 mg" }], dailyValue: "3 %" }, /* … */]}
+  footnote={[/* EN line */, /* FR line */]}
+/>`,
+  },
+  {
+    storySuffix: "nutrition-fallback",
+    title: { zh: "Nutrition / Fallback", en: "Nutrition / Fallback" },
+    description: { zh: "通用营养表：无法匹配地区标准格式时使用。", en: "Generic nutrition table, used when no regional format applies." },
+    note: { zh: "标签格式未知或数据不完整时使用；只展示已获取的数值", en: "Use when the label format is unknown or data is incomplete; show only the values available" },
+    code: `<PDPFactsPanel
+  variant="nutrition-fallback"
+  serving="Per serving (44 g)"
+  rows={[
+    { label: "Calories", amount: "60" },
+    { label: "Total Fat", amount: "0 g", reference: "0%" },
+    // …
+  ]}
+/>`,
+  },
 ];
 
 export function PDPFactsPanelDocsPage({ locale }: { locale: DocsLocale }) {
@@ -98,8 +133,8 @@ export function PDPFactsPanelDocsPage({ locale }: { locale: DocsLocale }) {
   const zh = locale === "zh";
   const name = zh ? "PDP 标准化信息" : "PDP Facts Panel";
   const intro = zh
-    ? "PDP 标准化信息表，PC 与 Mobile 通用，宽度随容器自适应。5 个变体：US / Nutrition、CN / Nutrition、EU / Nutrition、US / Supplement、US / Drug。"
-    : "Standardized PDP facts panels shared by PC and Mobile; width follows the container. Five variants: US / Nutrition, CN / Nutrition, EU / Nutrition, US / Supplement and US / Drug.";
+    ? "PDP 标准化信息表，PC 与 Mobile 通用，宽度随容器自适应。7 个变体：US / Nutrition、CN / Nutrition、EU / Nutrition、CA / Nutrition、Nutrition / Fallback、US / Supplement、US / Drug。"
+    : "Standardized PDP facts panels shared by PC and Mobile; width follows the container. Seven variants: US / Nutrition, CN / Nutrition, EU / Nutrition, CA / Nutrition, Nutrition / Fallback, US / Supplement and US / Drug.";
   const codeFor = (code: string) => `${imports}\n\n${code}`;
   return (
     <ComponentDocsTemplate name={name} slug="pdpfactspanel" intro={intro} locale={locale}>

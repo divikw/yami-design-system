@@ -87,4 +87,45 @@ export const factsPanelFixtures = {
       { title: "Questions?", body: ["Insert the manufacturer’s contact details."] },
     ],
   },
+  caNutrition: {
+    variant: "ca-nutrition",
+    serving: ["Per 1/3 cup (30 g)", "pour 1/3 tasse (30 g)"],
+    calories: { value: "120" },
+    nutrients: [
+      [
+        { lines: [{ label: "Fat / Lipides", amount: "3 g", emphasize: true }], dailyValue: "4 %" },
+        { lines: [{ label: "Saturated / saturés", amount: "0.5 g" }, { label: "+ Trans / trans", amount: "0 g" }], dailyValue: "3 %", indent: true },
+      ],
+      [
+        { lines: [{ label: "Carbohydrate / Glucides", amount: "20 g", emphasize: true }] },
+        { lines: [{ label: "Fibre / Fibres", amount: "2 g" }], dailyValue: "7 %", indent: true },
+        { lines: [{ label: "Sugars / Sucres", amount: "6 g" }], dailyValue: "6 %", indent: true },
+      ],
+      [{ lines: [{ label: "Protein / Protéines", amount: "3 g", emphasize: true }] }],
+      [{ lines: [{ label: "Cholesterol / Cholestérol", amount: "0 mg", emphasize: true }] }],
+      [{ lines: [{ label: "Sodium", amount: "60 mg", emphasize: true }], dailyValue: "3 %" }],
+    ],
+    micronutrients: [
+      { lines: [{ label: "Potassium", amount: "90 mg" }], dailyValue: "3 %" },
+      { lines: [{ label: "Calcium", amount: "20 mg" }], dailyValue: "2 %" },
+      { lines: [{ label: "Iron / Fer", amount: "1 mg" }], dailyValue: "6 %" },
+    ],
+    footnote: [
+      <>* 5 % or less is <strong>a little,</strong> 15 % or more is <strong>a lot</strong></>,
+      <>* 5 % ou moins c’est <strong>peu,</strong> 15 % ou plus c’est <strong>beaucoup</strong></>,
+    ],
+  },
+  nutritionFallback: {
+    variant: "nutrition-fallback",
+    serving: "Per serving (44 g)",
+    rows: [
+      { label: "Calories", amount: "60" },
+      { label: "Total Fat", amount: "0 g", reference: "0%" },
+      { label: "Sodium", amount: "0 mg", reference: "0%" },
+      { label: "Total Carbohydrate", amount: "15 g", reference: "5%" },
+      { label: "Total Sugars", amount: "15 g" },
+      { label: "Added Sugars", amount: "15 g", reference: "30%" },
+      { label: "Protein", amount: "0 g" },
+    ],
+  },
 } satisfies Record<string, PDPFactsPanelData>;

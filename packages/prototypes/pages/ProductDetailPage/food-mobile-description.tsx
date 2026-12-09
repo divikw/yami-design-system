@@ -31,9 +31,9 @@ export function createFoodMobileDescription(
       ],
       attributes: [{ label: zh ? "口味" : "Flavor", value: zh ? "原味" : "Original Flavor" }],
     },
-    highlights: { title: page.copy.productHighlights, items: page.highlights },
+    highlights: { title: zh ? page.copy.productHighlights : "Product Highlights", items: page.highlights },
     labelInfo: {
-      title: zh ? "标签信息" : "Label Information",
+      title: zh ? "标签信息" : "Label Info",
       allergens: {
         title: zh ? "过敏原" : "Allergens",
         body: zh ? "不含主要过敏原。" : "Contains no major allergens.",
@@ -73,6 +73,11 @@ export function createFoodMobileDescription(
           ],
           footnote: "* The % Daily Value (DV) tells you how much a nutrient in a serving of food contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.",
         },
+        note: zh
+          ? "* 营养信息依据商品包装整理，包装及标签内容可能有所变动，请以实际商品标签为准。"
+          : "* Nutrition information is based on the product packaging. Packaging and label details may vary. Please refer to the actual product label.",
+        // The last gallery image is the Nutrition Facts label (see food-fixtures images).
+        originalLabel: { label: zh ? "查看原始标签" : "View Original Label", imageId: "tsujiri-9" },
       },
       ingredients: {
         title: zh ? "配料" : "Ingredients",

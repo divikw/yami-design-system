@@ -30,6 +30,10 @@ export interface PDPMobileDescriptionData {
       /** Up to 5 items; hidden when fewer than 3. */
       summary: readonly { value: string; label: string }[];
       facts: PDPFactsPanelData;
+      /** Small print under the facts panel. */
+      note?: string;
+      /** Opens the gallery preview at the original label image. */
+      originalLabel?: { label: string; imageId: string };
     };
     ingredients?: PDPMobileDescriptionTextBlock;
   };

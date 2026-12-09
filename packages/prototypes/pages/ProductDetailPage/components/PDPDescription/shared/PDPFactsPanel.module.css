@@ -150,3 +150,111 @@
 .drugBody {
   margin: 0;
 }
+
+/* ---------- CA / Nutrition (bilingual) ---------- */
+.caTitle {
+  margin: 0 0 var(--space-150);
+  font-size: var(--font-size-heading-xl);
+  font-weight: var(--font-weight-emphasize);
+  line-height: var(--line-height-heading-xl);
+}
+.caServing {
+  padding-bottom: var(--space-100);
+}
+.caCaloriesRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-200);
+  padding-top: var(--space-100);
+}
+.caCalories {
+  display: grid;
+  flex: 0 0 60%;
+  gap: var(--space-050);
+  padding-top: var(--space-050);
+  font-size: var(--font-size-heading-xl);
+  line-height: var(--line-height-heading-xl);
+}
+.caCalories strong {
+  font-weight: var(--font-weight-emphasize);
+}
+.caCaloriesRule {
+  height: var(--space-050);
+  background: var(--divider-emphasis);
+}
+.caDv {
+  font-size: var(--font-size-caption-sm);
+  line-height: var(--line-height-caption-sm);
+  text-align: right;
+}
+.caGroup {
+  padding-block: calc((var(--space-050) + var(--space-025)) / 2);
+}
+.caGroup + .caGroup {
+  border-top: var(--stroke-default) solid var(--divider-emphasis);
+}
+.caEntry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-200);
+  padding-block: calc((var(--space-050) + var(--space-025)) / 2);
+}
+.caEntry strong {
+  font-weight: var(--font-weight-emphasize);
+}
+.caIndent {
+  padding-left: var(--space-200);
+}
+.caLines {
+  min-width: 0;
+}
+.caValue {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.caFootnote {
+  padding-top: var(--space-100);
+  font-size: var(--font-size-caption-sm);
+  line-height: var(--line-height-caption-sm);
+}
+.caFootnote strong {
+  font-weight: var(--font-weight-emphasize);
+}
+
+/* ---------- Nutrition / Fallback ---------- */
+.panelFlush {
+  padding: 0;
+  overflow: hidden;
+}
+.fallback {
+  width: 100%;
+  border-collapse: collapse;
+}
+.fallbackCaption {
+  padding: var(--space-150) var(--space-200);
+  border-bottom: var(--stroke-default) solid var(--border-default);
+  text-align: left;
+  font-weight: var(--font-weight-emphasize);
+}
+.fallback th,
+.fallback td {
+  padding: var(--space-150) var(--space-200);
+  font-weight: var(--font-weight-normal);
+  text-align: left;
+  vertical-align: top;
+}
+.fallback tr > * + * {
+  border-left: var(--stroke-default) solid var(--border-default);
+}
+.fallback tbody tr > * {
+  border-top: var(--stroke-default) solid var(--border-default);
+}
+.fallback thead th {
+  background: var(--fill-tertiary);
+  font-weight: var(--font-weight-emphasize);
+}
+.fallback th:first-child {
+  width: 46%;
+}
