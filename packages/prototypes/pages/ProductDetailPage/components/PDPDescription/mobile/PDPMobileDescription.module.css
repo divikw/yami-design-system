@@ -147,3 +147,30 @@
   text-decoration: underline;
   text-underline-offset: var(--space-050);
 }
+
+/* Note and original label link under the nutrition facts panel */
+.labelNote {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-100);
+}
+
+.noteText {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+}
+
+.textLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  text-decoration: underline;
+  text-underline-offset: var(--space-050);
+}

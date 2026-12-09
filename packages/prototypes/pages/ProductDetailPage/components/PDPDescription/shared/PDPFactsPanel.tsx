@@ -1,4 +1,7 @@
 import type {
+  PDPCANutritionEntry,
+  PDPCANutritionPanel,
+  PDPNutritionFallbackPanel,
   PDPCNNutritionPanel,
   PDPEUNutritionPanel,
   PDPFactsPanelProps,
@@ -149,6 +152,69 @@ function USDrug(p: PDPUSDrugPanel) {
   );
 }
 
+function CAEntry({ entry }: { entry: PDPCANutritionEntry }) {
+  return (
+    <div className={cx(styles.caEntry, entry.indent && styles.caIndent)}>
+      <div className={styles.caLines}>
+        {entry.lines.map((line, i) => (
+          <div key={i}>
+            {line.emphasize ? <strong>{line.label}</strong> : line.label}
+            {line.amount ? <> {line.amount}</> : null}
+          </div>
+        ))}
+      </div>
+      {entry.dailyValue ? <strong className={styles.caValue}>{entry.dailyValue}</strong> : null}
+    </div>
+  );
+}
+
+function CANutrition(p: PDPCANutritionPanel) {
+  const [en, fr] = p.title ?? ["Nutrition Facts", "Valeur nutritive"];
+  const [dvEn, dvFr] = p.dailyValueLabel ?? ["% Daily Value*", "% valeur quotidienne*"];
+  return (
+    <>
+      <h3 className={styles.caTitle}>{en}<br />{fr}</h3>
+      <div className={styles.caServing}>{p.serving.map((line, i) => <div key={i}>{line}</div>)}</div>
+      <Rule weight="medium" />
+      <div className={styles.caCaloriesRow}>
+        <div className={styles.caCalories}>
+          <span><strong>{p.calories.label ?? "Calories"}</strong> {p.calories.value}</span>
+          <div className={styles.caCaloriesRule} aria-hidden="true" />
+        </div>
+        <div className={styles.caDv}>{dvEn}<br />{dvFr}</div>
+      </div>
+      {p.nutrients.map((group, i) => (
+        <div key={i} className={styles.caGroup}>
+          {group.map((entry, j) => <CAEntry key={j} entry={entry} />)}
+        </div>
+      ))}
+      <Rule weight="thick" />
+      {p.micronutrients.map((entry, i) => (
+        <div key={i} className={styles.caGroup}><CAEntry entry={entry} /></div>
+      ))}
+      <Rule weight="thick" />
+      {p.footnote ? <div className={styles.caFootnote}>{p.footnote.map((line, i) => <div key={i}>{line}</div>)}</div> : null}
+    </>
+  );
+}
+
+function NutritionFallback(p: PDPNutritionFallbackPanel) {
+  const [nutrient, amount, reference] = p.columns ?? ["Nutrient", "Amount", "Reference %"];
+  return (
+    <table className={styles.fallback}>
+      <caption className={styles.fallbackCaption}>{p.serving}</caption>
+      <thead>
+        <tr><th scope="col">{nutrient}</th><th scope="col">{amount}</th><th scope="col">{reference}</th></tr>
+      </thead>
+      <tbody>
+        {p.rows.map((row, i) => (
+          <tr key={i}><th scope="row">{row.label}</th><td>{row.amount}</td><td>{row.reference}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 /** PDP standardized facts panel, shared by PC and Mobile. */
 export function PDPFactsPanel(props: PDPFactsPanelProps) {
   const { className, ...rest } = props;
@@ -159,12 +225,14 @@ export function PDPFactsPanel(props: PDPFactsPanelProps) {
     if (/^(aria-|data-)/.test(key) || key === "id" || key === "style" || key === "role") dom[key] = value;
   }
   return (
-    <section className={cx(styles.panel, className)} data-facts-variant={variant} {...dom}>
+    <section className={cx(styles.panel, variant === "nutrition-fallback" && styles.panelFlush, className)} data-facts-variant={variant} {...dom}>
       {variant === "us-nutrition" ? <USNutrition {...props} />
         : variant === "cn-nutrition" ? <CNNutrition {...props} />
           : variant === "eu-nutrition" ? <EUNutrition {...props} />
             : variant === "us-supplement" ? <USSupplement {...props} />
-              : <USDrug {...props} />}
+              : variant === "us-drug" ? <USDrug {...props} />
+                : variant === "ca-nutrition" ? <CANutrition {...props} />
+                  : <NutritionFallback {...props} />}
     </section>
   );
 }

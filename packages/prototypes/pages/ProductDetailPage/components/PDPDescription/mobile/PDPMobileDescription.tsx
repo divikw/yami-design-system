@@ -90,7 +90,12 @@ function Collections({ data }: { data: NonNullable<PDPMobileDescriptionData["col
 }
 
 /** Mobile PDP "About This Item": Key Info, Highlights, Label Info, Specifications, Usage & Care, Collections, legal links. */
-export function PDPMobileDescription({ data, className }: { data: PDPMobileDescriptionData; className?: string }) {
+export function PDPMobileDescription({ data, className, onOpenImage }: {
+  data: PDPMobileDescriptionData;
+  className?: string;
+  /** Opens the product image preview; used by View Original Label. */
+  onOpenImage?: (imageId: string) => void;
+}) {
   const [legalOpen, setLegalOpen] = useState<string>();
   const { keyInfo, highlights, labelInfo, specifications, usageCare, collections, legal = [] } = data;
   const sectionProps = (title: string) => ({ title, viewMoreLabel: data.viewMoreLabel, closeLabel: data.closeLabel(title) });
@@ -120,6 +125,16 @@ export function PDPMobileDescription({ data, className }: { data: PDPMobileDescr
               <PDPTextBlock title={nutrition.title} body={nutrition.basis} />
               {nutrition.summary.length >= 3 ? <PDPKeyNumbers items={nutrition.summary.slice(0, 5)} /> : null}
               <PDPFactsPanel {...nutrition.facts} />
+              {nutrition.note || (nutrition.originalLabel && onOpenImage) ? (
+                <div className={styles.labelNote}>
+                  {nutrition.note ? <p className={styles.noteText}>{nutrition.note}</p> : null}
+                  {nutrition.originalLabel && onOpenImage ? (
+                    <button type="button" className={styles.textLink} aria-haspopup="dialog" onClick={() => onOpenImage(nutrition.originalLabel!.imageId)}>
+                      {nutrition.originalLabel.label}
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
           ) : null}
           {labelInfo.ingredients ? <PDPTextBlock title={labelInfo.ingredients.title} body={labelInfo.ingredients.body} /> : null}

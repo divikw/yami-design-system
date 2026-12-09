@@ -640,7 +640,7 @@ export function ProductDetailPage({
                   </section>
 
                   {mobileDescription ? (
-                    <PDPMobileDescription className={styles.mobileDescription} data={mobileDescription} />
+                    <PDPMobileDescription className={styles.mobileDescription} data={mobileDescription} onOpenImage={(imageId) => { galleryRef.current?.openPreview(imageId); }} />
                   ) : null}
                   <section
                     className={cx(styles.details, mobileDescription && styles.desktopOnlyDetails)}

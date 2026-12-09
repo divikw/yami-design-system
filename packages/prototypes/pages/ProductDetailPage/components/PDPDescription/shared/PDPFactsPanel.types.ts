@@ -68,12 +68,51 @@ export interface PDPUSDrugPanel {
   sections: readonly PDPUSDrugSection[];
 }
 
+/** One label line, e.g. "Fat / Lipides 3 g". The label is bold when `emphasize` is set. */
+export interface PDPCANutritionLine {
+  label: ReactNode;
+  amount?: ReactNode;
+  emphasize?: boolean;
+}
+
+/** One or more lines that share a single % Daily Value (e.g. Saturated + Trans). */
+export interface PDPCANutritionEntry {
+  lines: readonly PDPCANutritionLine[];
+  dailyValue?: ReactNode;
+  indent?: boolean;
+}
+
+/** Canada bilingual Nutrition Facts / Valeur nutritive. */
+export interface PDPCANutritionPanel {
+  variant: "ca-nutrition";
+  title?: readonly [ReactNode, ReactNode];
+  /** Serving lines, English then French. */
+  serving: readonly ReactNode[];
+  calories: { label?: ReactNode; value: ReactNode };
+  dailyValueLabel?: readonly [ReactNode, ReactNode];
+  /** Groups are separated by a thin rule; entries inside a group are not. */
+  nutrients: readonly (readonly PDPCANutritionEntry[])[];
+  /** Below the thick rule; each entry is separated by a thin rule. */
+  micronutrients: readonly PDPCANutritionEntry[];
+  footnote?: readonly ReactNode[];
+}
+
+/** Fallback table when the regional format is unknown. */
+export interface PDPNutritionFallbackPanel {
+  variant: "nutrition-fallback";
+  serving: ReactNode;
+  columns?: readonly [ReactNode, ReactNode, ReactNode];
+  rows: readonly { label: ReactNode; amount: ReactNode; reference?: ReactNode }[];
+}
+
 export type PDPFactsPanelData =
   | PDPUSNutritionPanel
   | PDPCNNutritionPanel
   | PDPEUNutritionPanel
   | PDPUSSupplementPanel
-  | PDPUSDrugPanel;
+  | PDPUSDrugPanel
+  | PDPCANutritionPanel
+  | PDPNutritionFallbackPanel;
 
 export type PDPFactsPanelVariant = PDPFactsPanelData["variant"];
 
