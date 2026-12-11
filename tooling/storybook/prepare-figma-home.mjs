@@ -6,12 +6,24 @@ export async function prepareFigmaHome(figma, frameId, source) {
   const texts = nodes.filter((node) => node.type === "TEXT" && node.characters.length);
   const touched = new Set();
   const collections = new Map();
-  for (const node of [root, ...nodes]) {
-    for (const id of Object.keys(node.explicitVariableModes)) {
+  async function discover(ids) {
+    for (const id of ids) {
       if (collections.has(id)) continue;
       const collection = await figma.variables.getVariableCollectionByIdAsync(id);
       const mode = collection?.modes.find((m) => m.name.toLowerCase() === "mobile");
-      collections.set(id, mode && /^(typography|layout)$/i.test(collection.name) ? { collection, mode } : null);
+      if (mode && /^(typography|layout)$/i.test(collection.name)) collections.set(id, { collection, mode });
+    }
+  }
+  await discover(new Set([root, ...nodes].flatMap((n) => Object.keys(n.explicitVariableModes))));
+  // Some fresh captures contain only literal CSS values. Resolve the mobile
+  // collections used in this destination without introducing new variables.
+  if (!collections.size) {
+    const local = await figma.variables.getLocalVariableCollectionsAsync();
+    await discover(local.map((c) => c.id));
+    const references = root.parent.children.filter((n) => n.id !== root.id && n.type === "FRAME" && /\bH5\b/i.test(n.name));
+    for (const ref of references.reverse()) {
+      await discover(Object.keys(ref.resolvedVariableModes));
+      if (collections.size) break;
     }
   }
   const fonts = new Map();
@@ -133,5 +145,5 @@ export async function prepareFigmaHome(figma, frameId, source) {
     fillChain(grid);
     touched.add(grid.id);
   }
-  return { overridesCleared, reflowed: texts.length, mutatedNodeIds: [...touched] };
+  return { mobileCollections: [...collections.values()].map(({ collection }) => collection.name), overridesCleared, reflowed: texts.length, mutatedNodeIds: [...touched] };
 }
