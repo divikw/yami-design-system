@@ -37,13 +37,27 @@ try {
     params.set("figmaendpoint", endpoint.href);
     params.set("figmaselector", '[data-figma-export="ready"]');
     url.hash = params.toString();
-    const [response] = await Promise.all([
-      page.waitForResponse((r) => r.url() === endpoint.href && r.request().method() === "POST", { timeout: 120000 }),
+    const [request] = await Promise.all([
+      page.waitForRequest((r) => r.url() === endpoint.href && r.method() === "POST", { timeout: 120000 }),
       page.goto(url.href),
     ]);
-    if (!response.ok()) throw new Error(`Figma capture submission failed (${response.status()}).`);
-    await response.finished();
-    console.log("Capture submitted at 3× density. Poll the capture ID in Figma.");
+    // Variable binding can continue on Figma after the upload. Use the same
+    // capture ID to resolve a slow acknowledgement instead of submitting twice.
+    let timer;
+    try {
+      const response = await Promise.race([
+        request.response(),
+        new Promise((resolve) => { timer = setTimeout(() => resolve(undefined), 120000); }),
+      ]);
+      if (response === undefined) {
+        console.log("Upload started; acknowledgement is pending. Poll this capture ID in Figma before retrying.");
+      } else {
+        if (!response?.ok()) throw new Error(`Figma capture upload failed (${response?.status() ?? "network error"}). Poll this capture ID before retrying.`);
+        console.log("Capture submitted at 3× density. Poll the capture ID in Figma.");
+      }
+    } finally {
+      clearTimeout(timer);
+    }
   } else {
     await page.goto(url.href, { waitUntil: "domcontentloaded" });
     const root = page.locator('[data-figma-export="ready"], [data-figma-export="error"]');
