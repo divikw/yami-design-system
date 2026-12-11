@@ -133,6 +133,15 @@ Request a capture from the official Figma MCP for the destination file and
 node. Open the preview URL with the returned capture fragment at the reported
 viewport. The export preview loads the official capture script once
 `[data-figma-export="ready"]` is set. Poll the capture ID for the result.
+The command also prints a `fitPrices` JavaScript string. Substitute the new
+homepage frame ID for `CAPTURED_FRAME_ID` and execute that string with the
+official MCP's `use_figma` tool. It matches source price rows and sets their
+individual amount wrappers to Hug contents. Verify a discounted price on a
+temporary copy: add a digit, check that the original price moves with the
+same gap and both amounts fit, then remove the copy. Inspect the Best Sellers
+arrow for editable vector paths and compare heading and price text family,
+weight and size with the browser. Report missing fonts or image-only icons.
+
 Compare the exported frame to the preview, check the section order, images
 and last action, and confirm that text is individually editable. Return the
 frame link. The export uses editable page layers.

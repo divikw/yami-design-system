@@ -20,13 +20,13 @@ function prepareIcons(container: HTMLElement) {
       }
     }
     if (!svg.hasAttribute("fill")) svg.setAttribute("fill", color);
-    const image = document.createElement("img");
-    image.alt = "";
-    image.style.cssText = "display:block;width:100%;height:100%;object-fit:contain";
-    image.src = "data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+    svg.setAttribute("width", "100%");
+    svg.setAttribute("height", "100%");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("style", "display:block");
     icon.style.maskImage = "none";
     icon.style.backgroundColor = "transparent";
-    icon.append(image);
+    icon.append(document.importNode(svg, true));
   }
 }
 
