@@ -1,4 +1,5 @@
 import { parseArgs } from "node:util";
+import { fitProductPrices } from "./fit-figma-prices.mjs";
 import { chromium } from "@playwright/test";
 
 const { values } = parseArgs({ options: {
@@ -41,9 +42,16 @@ try {
     if (!image?.naturalWidth || !sections.length || !loadMore?.textContent.trim()) {
       throw new Error("Missing hero image, homepage sections, or load-more control.");
     }
-    return { height: container.offsetHeight, hero: image.alt, sections, loadMore: loadMore.textContent.trim() };
+    const rows = Array.from(container.querySelectorAll('[data-slot="product-card-price"]'))
+      .filter((row) => row.getBoundingClientRect().width > 0)
+      .map((row) => Array.from(row.children, (price) => price.textContent.trim()));
+    if (!rows.length) throw new Error("Missing product price rows.");
+    const priceRows = [...new Set(rows.map((row) => JSON.stringify(row)))].map((row) => JSON.parse(row));
+    return { priceRows, height: container.offsetHeight, hero: image.alt, sections, loadMore: loadMore.textContent.trim() };
   });
-  console.log(JSON.stringify({ url: url.href, viewport: page.viewportSize(), ...result }, null, 2));
+  const { priceRows, ...preview } = result;
+  const fitPrices = `return await (${fitProductPrices.toString()})(figma, "CAPTURED_FRAME_ID", ${JSON.stringify(priceRows)})`;
+  console.log(JSON.stringify({ url: url.href, viewport: page.viewportSize(), ...preview, fitPrices }, null, 2));
 } finally {
   await browser.close();
 }
