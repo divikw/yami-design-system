@@ -18,7 +18,7 @@
       "status": "alpha",
       "version": "0.1.0",
       "path": "registry-items/yami-design-system.json",
-      "digest": "fe6443b71588ccc1b613f3b7474237ac27d1b24c4e22aec8d28ec8846f2f6956"
+      "digest": "02a980d087eec234f7dcdffebcb3d76696b2d912f00b09d84ee2c60c05ebc219"
     },
     {
       "name": "accordion",
@@ -81,7 +81,7 @@
       "status": "stable",
       "version": "0.5.0",
       "path": "registry-items/badge.json",
-      "digest": "02b3fb0e8636daed9b52f6a1a173038aeef31083226a7f677edf0be4f7838213"
+      "digest": "460ec66dc7535d46445d9c2404e40a8afce969fe0cdd24d5855d8548d5387cc5"
     },
     {
       "name": "billboard",

@@ -216,7 +216,7 @@ When the user asks for a YAMI page or component:
 | [`DESIGN.compact.md`](./DESIGN.compact.md) | 30-second brand entry (designer / PM / stakeholder) |
 | [`decisions.md`](./decisions.md) | "Why" behind every rule / decision |
 | [`CHANGELOG.md`](./CHANGELOG.md) | Version history (tokens / components / documentation) |
-| [`content/`](./content/) | Voice, bilingual rules, copy patterns |
+| [Product copy standard (draft)](./content/product-copy.md) | Voice, formatting, commerce, accessibility and copy review |
 | [`motion/`](./motion/) | Motion patterns / durations / easings |
 | [`generated/tokens.css`](./generated/tokens.css) | Auto-generated CSS Custom Properties (source: `tokens/*.tokens.json` DTCG JSON) |
 | [`principles/`](./principles/) | AST validators + sync checks |

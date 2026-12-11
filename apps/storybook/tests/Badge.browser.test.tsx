@@ -66,7 +66,7 @@ test("yellow never renders a solid treatment, including explicit and type overri
   try {
     flushSync(() => root.render(<>{([undefined, "primary", "secondary"] as const).flatMap((emphasis) => [
       <Badge key={`color-${emphasis}`} color="yellow" emphasis={emphasis}>Limited</Badge>,
-      <Badge key={`type-${emphasis}`} type="best-sellers" emphasis={emphasis}>Best Sellers</Badge>,
+      <Badge key={`type-${emphasis}`} type="best-sellers" emphasis={emphasis}>Best Seller</Badge>,
       <Badge key={`override-${emphasis}`} type="sale" color="yellow" emphasis={emphasis}>Sale</Badge>,
     ])}</>));
     const badges = [...container.querySelectorAll<HTMLElement>('[data-slot="badge"]')];

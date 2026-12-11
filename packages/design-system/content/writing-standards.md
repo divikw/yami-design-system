@@ -1,6 +1,6 @@
 # Writing Standards
 
-Structural rules for YAMI content writing. All copy must follow these patterns regardless of surface (web, app, email, support).
+Use these patterns to author guidance and help text. For customer-facing copy on YAMI App, H5 and PC, follow the [product copy draft](./product-copy.md) and the applicable approved rules.
 
 ## Three layers of writing
 
@@ -35,9 +35,11 @@ Right: "1. Enter the code in the Promo Code field. 2. Click Apply. 3. The discou
 - **Summary answers "what does it do"**
 - **Definition answers "what it covers / what it doesn't"**
 - **Rules answer "exactly how"**
-- **Use 必须 / 不得 / 可以** in zh-CN, "must / must not / may" in en-US
-  - Not: "尽量", "建议", "最好" — these leave interpretation to the reader
-  - Not: "should", "recommended", "preferred" — same problem
+- Use **须、必须、不得** for requirements, **应、优先、默认** for defaults that permit a justified exception, and **可、按需** for options.
+
+## Reviewing product copy
+
+Cite the relevant section, identify the impact on the shopper and give a replacement. Classify findings as violations of an approved rule, optional improvements or items awaiting verification. Check critical amounts, eligibility, transaction state and action results before release. Record missing business evidence or untested behavior explicitly. Verify accessible names, field errors and dynamic feedback in the actual interface.
 
 ## Verb discipline
 
@@ -48,17 +50,11 @@ Right: "1. Enter the code in the Promo Code field. 2. Click Apply. 3. The discou
 ## Length discipline
 
 - **Buttons / labels**: 1-4 words
-- **Empty states**: 1 sentence what happened + 1 sentence next action
-- **Error messages**: 1 sentence what went wrong + 1 sentence what to do
+- **Empty states**: Explain why the state is empty. Include a next action when one is available and useful.
+- **Error messages**: identify the issue and give a corrective action when available
 - **Confirmations**: 1 sentence result + optional 1 sentence next steps
 
-If you can't say it in the above, the content design is wrong, not the copy.
-
-## Reading level
-
-Target **6th grade reading level** in both English and Chinese. Simple sentences, concrete nouns, everyday verbs.
-
-The goal: a 60-year-old grandmother shopping for her grandchildren should be able to read every label without stopping to think.
+Keep labels brief while preserving any information needed to make the decision. Use short sentences, concrete nouns and familiar verbs. Explain a necessary term when the audience may not know it.
 
 ## Anti-patterns
 

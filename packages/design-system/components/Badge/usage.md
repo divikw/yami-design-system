@@ -2,7 +2,7 @@
 
 ## When to use
 
-- **Product status** — NEW, BESTSELLER, OUT OF STOCK
+- **Product status** — NEW, Best Seller, OUT OF STOCK
 - **Promotion/sale** — SALE, –30%, FLASH DEAL, 限时 Limited
 - **Counts** — notification counts on icons, cart quantity
 
@@ -21,10 +21,10 @@ Map to semantic meaning, not decoration. **Red is reserved for promotion/urgency
 | Color | Primary use | Example |
 |---|---|---|
 | `red` | Promotion, sale, urgency | `SALE`, `–30%`, `限时 Limited` |
-| `blue` | Information, neutral tag | `NEW`, `BESTSELLER`, `Official` |
+| `blue` | Information, neutral tag | `NEW`, `Official` |
 | `green` | Success, positive state | `IN STOCK`, `AUTHENTIC`, `FAST SHIP` |
 | `purple` | Premium, featured | `PREMIUM`, `EDITOR'S PICK` |
-| `yellow` | Warning, attention; use `emphasis="secondary"` | `LOW STOCK`, `ENDING SOON` |
+| `yellow` | Attention, including top products; use `emphasis="secondary"` | `LOW STOCK`, `ENDING SOON`, `Best Seller` |
 | `neutral` | Default tag, category | `Snacks`, `Beauty`, category pills |
 
 ### ⚠️ `red-usage` rule
@@ -106,7 +106,7 @@ The plain tinted shortcuts `sale`, `low-price`, `discount`, `new`, and `hot` use
 | `hot` | purple · secondary | `Type=Hot` | HOT |
 | `exclusive` | purple · secondary | `Type=Exclusive` | Exclusive · auto-renders purple flag prefix from [`assets/badges/flag-cap-purple.svg`](../../assets/badges/flag-cap-purple.svg) |
 | `choice` | blue · secondary | `Type=Choice` | Choice · auto-renders blue flag prefix from [`assets/badges/flag-cap-blue.svg`](../../assets/badges/flag-cap-blue.svg) |
-| `best-sellers` | yellow · secondary | `Type=Best Sellers` | Best Sellers |
+| `best-sellers` | yellow · secondary | `Type=Best Sellers` | Best Seller |
 
 ```tsx
 <Badge type="sale">SALE</Badge>                  {/* same as color="red" emphasis="secondary" */}

@@ -44,7 +44,7 @@ export const LimitedBadge = () => (
 
 export const BestsellerBadge = () => (
   <section data-example="BestsellerBadge">
-    <Badge color="purple">BESTSELLER</Badge>
+    <Badge type="best-sellers">Best Seller</Badge>
   </section>
 )
 

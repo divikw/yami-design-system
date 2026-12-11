@@ -61,7 +61,7 @@ const TYPES: { type: BadgeType; label: string }[] = [
   { type: "hot", label: "Hot" },
   { type: "exclusive", label: "Exclusive" },
   { type: "choice", label: "Choice" },
-  { type: "best-sellers", label: "Best Sellers" },
+  { type: "best-sellers", label: "Best Seller" },
   { type: "price", label: "$9.99" },
 ]
 
@@ -287,9 +287,10 @@ export const Discount: Story = {
   args: { type: "discount", children: "-30% OFF" },
 }
 
-/** Best Sellers — yellow-tinted top-product badge. */
+/** Best Seller — yellow-tinted top-product badge. */
 export const BestSellers: Story = {
-  args: { type: "best-sellers", children: "Best Sellers" },
+  name: "Best Seller",
+  args: { type: "best-sellers", children: "Best Seller" },
 }
 
 /** Solid primary — full-bleed background for max attention. */

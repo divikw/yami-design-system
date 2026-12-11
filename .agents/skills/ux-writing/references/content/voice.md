@@ -2,33 +2,18 @@
 
 YAMI’s voice is direct and practical across its shopping experiences. Write Simplified and Traditional Chinese for Chinese American consumers and English for shoppers outside that audience. By default, write Japanese for Japanese American shoppers and Korean for Korean American shoppers. Adapt terminology and explanations to the audience while preserving the shopping terms in every version. [Locale guidance](./bilingual.md)
 
-## Voice attributes
+## Writing principles
 
-- **Direct, action-oriented, commerce-native**
-  - Calls to action are verbs first: 立即购买 / Buy Now, 加入购物车 / Add to Cart, 提交订单 / Submit
-  - Never: "Click here to proceed to checkout when you're ready"
-  - Always: "立即结算 · Checkout"
+Use familiar words and explain necessary terms. Keep names consistent across pages and parallel items. When shoppers choose, describe the conditions and consequences of each option. Put essential information in words that also make sense in translation or through a screen reader.
 
-- **Low cuteness, zero emoji**
-  - Product UI contains no emoji
-  - No "friendly" mascot language ("Oops!", "Hooray!")
-  - Error messages are factual: "库存不足 · Out of stock", not "😢 We're so sorry..."
+## Tone by context
 
-- **Spec-led**
-  - Use "必须 / 不得 / 可以" (must / must not / may)
-  - Avoid softeners: "尽量 / 建议 / 最好"
-  - Every content decision has a functional reason; no copy for "atmosphere"
-
-- **Semantic before decorative**
-  - Copy must have a functional purpose
-  - Delete any sentence that doesn't answer "what / when / why / how"
-
-## Voice is NOT
-
-- Playful (that's a different brand)
-- Aspirational-luxury (reserve "discover / curated / thoughtfully-crafted" language)
-- Apologetic ("sorry, we couldn't...")
-- Pedagogical ("here's what you need to know about...")
+| Context | How to write |
+| --- | --- |
+| Everyday actions | Confirm the result briefly, e.g. “Address saved”. Add a next step when one is needed. |
+| Checkout and payment | State the amount and conditions before payment. Use “Checkout” to enter checkout and “Place Order” to create the order. After payment, describe only the confirmed transaction state. |
+| Errors | Identify the problem calmly and give an available next step. Use factual language and avoid blame, emoji and mascot interjections. |
+| After-sales support | Lead with the current progress. Explain who acts next, whether the shopper needs to act and what is still awaiting confirmation. |
 
 ## Writing for specific contexts
 

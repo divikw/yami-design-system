@@ -11,38 +11,26 @@ Mechanical rules for the surface layer of copy.
   - Badge labels ("Best Seller", "Limited Time")
 - **Sentence case** for:
   - Body paragraphs
-  - Error / empty state messages
+  - Errors and empty states, including status headings such as “Your cart is empty”
   - Helper text / captions
 - **ALL CAPS** reserved for:
   - Very short badges (`NEW`, `SALE`)
   - The product badge that signals a purchase is blocked uses `OUT OF STOCK`. Use the shared `Out of Stock` label for a regular inventory status.
   - Hero banner emphasis word (rare, use sparingly)
-- **Never**:
-  - ~~camelCase~~ or ~~snake_case~~ in user-facing copy
-  - First-letter-only ("Add to cart." vs "Add to Cart")
 
-## Chinese casing
+Capitalize the first and last words and the principal words. In the middle of a title, lowercase articles, coordinating conjunctions and prepositions of four letters or fewer. Capitalize a particle in a phrasal verb. The button reads “Sign In to YAMI”. In prose, write “Sign in to YAMI to view your orders.” When quoting the button, preserve the label in full.
 
-- Chinese doesn't have case, but analogous emphasis uses:
-  - 全角字号加大 for headings (instead of caps)
-  - Separate line for emphasis (instead of bold-case)
+Use US English and official spellings such as “Apple Pay” and “FedEx”. In US address labels and sentences, write “ZIP Code” with one space, uppercase ZIP and a capital C, as in “Enter a valid ZIP Code.” See [the product copy draft](./product-copy.md) for examples.
 
-## Punctuation
+Use “Best Seller” on a single product badge and “Best Sellers” as the module heading. In running text, use the lowercase noun phrase, e.g. “This item is a best seller.”
 
-### English
-- **Sentence end**: period (.), exclamation only for celebratory contexts ("Order placed!")
-- **Lists**: no trailing period in bullet points under 4 words; use period for complete-sentence bullets
-- **Quotes**: curly double quotes `"..."` in copy, straight `"..."` in code
-- **Apostrophes**: curly `'`, never straight
-- **Em dash**: unspaced — used for interruptions (not en dash, not hyphen pair `--`)
+## Punctuation and spacing
 
-### Chinese
-- **Full-width punctuation**: 。 ， ！ ？ ： ； "" '' 、 —— （）
-- **Never mix half-width in CN context**: ~~"新春,优惠"~~ is wrong; use ~~"新春，优惠"~~
+Use the punctuation of the sentence language. Buttons, headings, navigation and field labels usually omit the final period. Complete instructions take sentence punctuation. Keep question marks on questions, including dialog titles such as “从购物车移除此商品？” and “Remove this item from your cart?”
 
-### Bilingual pairings (middle dot)
-- Use center dot ` · ` (U+00B7) — not hyphen, not em dash
-- Surrounded by single half-width spaces: `Coupon · 优惠券`
+By default use one half-width space between Chinese text and an English word, abbreviation or brand, e.g. “使用 Apple Pay 付款”. Place Chinese punctuation immediately after the word, as in “请输入 ZIP Code。” See [paired layouts](./bilingual.md) when displaying two localized labels together.
+
+In English copy, use typographic quotation marks and apostrophes, and set em dashes without surrounding spaces. Use sentence punctuation on complete list items. Reserve exclamation marks for a celebratory context. Keep implementation identifiers such as camelCase keys out of customer-visible labels.
 
 ## Numerals
 
@@ -55,7 +43,7 @@ Implementation note: CSS uses the `--font-family-ios` stack so numerals resolve 
 
 ## Prices
 
-Format: `$12.99` (USD symbol first, no space).
+Use `$12.99` when the currency is clear and `USD 12.99` when it needs to be explicit. Preserve transaction precision and the charging unit, e.g. `$2.00 per item`. Use the configured currency across translations.
 
 Strike-through original follows:
 - Inline: `$12.99  $19.99` (current red, strike grey, two spaces between)
@@ -67,7 +55,7 @@ Use `--text-emphasis` color on the current price.
 
 - **English**: `Apr 20, 2026` or `April 20, 2026` (never `4/20/2026` — ambiguous for non-US users)
 - **Chinese**: `2026年4月20日`
-- **Times**: 12-hour format with `a.m.` / `p.m.` for en, 24-hour for zh-CN context
+- **Times**: 12-hour format with `a.m.` / `p.m.` for en, 24-hour for zh-CN context. Give the date, time and time zone for an offer deadline, e.g. “Ends at 9:00 p.m. PT on April 20, 2026.”
 
 ## Phone numbers
 
