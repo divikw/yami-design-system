@@ -1,8 +1,10 @@
 import { parseArgs } from "node:util";
 import { fitProductPrices } from "./fit-figma-prices.mjs";
+import { prepareFigmaHome } from "./prepare-figma-home.mjs";
 import { chromium } from "@playwright/test";
 
 const { values } = parseArgs({ options: {
+  "capture-fragment": { type: "string" },
   story: { type: "string", default: "yami-pages-ecommerce-home--h-5" },
   url: { type: "string", default: "http://localhost:6006/" },
   width: { type: "string", default: "390" },
@@ -22,36 +24,83 @@ url.search = new URLSearchParams({
 
 const browser = await chromium.launch();
 try {
-  const page = await browser.newPage({ viewport: { width, height: 844 } });
-  await page.goto(url.href, { waitUntil: "domcontentloaded" });
-  const root = page.locator('[data-figma-export="ready"], [data-figma-export="error"]');
-  await root.waitFor({ timeout: 90000 });
-  const error = await root.getAttribute("data-export-error");
-  if (error) throw new Error(error);
-  const result = await root.evaluate((container) => {
-    const sections = Array.from(container.querySelectorAll('[data-slot="ecommerce-home-section"]')).map((section) => {
-      if (getComputedStyle(section).opacity === "0" || !section.getBoundingClientRect().height) {
-        throw new Error(`Hidden section: ${section.dataset.kind}`);
-      }
-      const heading = Array.from(section.querySelectorAll("h2, h3")).find((node) => node.innerText.trim());
-      return { kind: section.dataset.kind, title: heading?.innerText.trim() || section.querySelector("a")?.getAttribute("aria-label") };
-    });
-    const hero = container.querySelector('[data-slot="hero-banner-item"]');
-    const image = hero?.querySelector("img");
-    const loadMore = container.querySelector('[data-slot="product-list-load-more"]');
-    if (!image?.naturalWidth || !sections.length || !loadMore?.textContent.trim()) {
-      throw new Error("Missing hero image, homepage sections, or load-more control.");
+  const deviceScaleFactor = 3;
+  const page = await browser.newPage({ viewport: { width, height: 844 }, deviceScaleFactor });
+  if (values["capture-fragment"]) {
+    const params = new URLSearchParams(values["capture-fragment"].replace(/^#/, ""));
+    const id = params.get("figmacapture");
+    const endpoint = params.get("figmaendpoint");
+    if (!/^[a-f0-9-]{36}$/i.test(id ?? "") || endpoint !== `https://mcp.figma.com/mcp/capture/${id}/submit`) {
+      throw new Error("Expected an official Figma capture fragment.");
     }
-    const rows = Array.from(container.querySelectorAll('[data-slot="product-card-price"]'))
-      .filter((row) => row.getBoundingClientRect().width > 0)
-      .map((row) => Array.from(row.children, (price) => price.textContent.trim()));
-    if (!rows.length) throw new Error("Missing product price rows.");
-    const priceRows = [...new Set(rows.map((row) => JSON.stringify(row)))].map((row) => JSON.parse(row));
-    return { priceRows, height: container.offsetHeight, hero: image.alt, sections, loadMore: loadMore.textContent.trim() };
-  });
-  const { priceRows, ...preview } = result;
-  const fitPrices = `return await (${fitProductPrices.toString()})(figma, "CAPTURED_FRAME_ID", ${JSON.stringify(priceRows)})`;
-  console.log(JSON.stringify({ url: url.href, viewport: page.viewportSize(), ...preview, fitPrices }, null, 2));
+    params.set("figmaselector", '[data-figma-export="ready"]');
+    url.hash = params.toString();
+    const [response] = await Promise.all([
+      page.waitForResponse((r) => r.url() === endpoint && r.request().method() === "POST", { timeout: 120000 }),
+      page.goto(url.href),
+    ]);
+    if (!response.ok()) throw new Error(`Figma capture submission failed (${response.status()}).`);
+    await response.finished();
+    console.log("Capture submitted at 3× density. Poll the capture ID in Figma.");
+  } else {
+    await page.goto(url.href, { waitUntil: "domcontentloaded" });
+    const root = page.locator('[data-figma-export="ready"], [data-figma-export="error"]');
+    await root.waitFor({ timeout: 90000 });
+    const error = await root.getAttribute("data-export-error");
+    if (error) throw new Error(error);
+    const result = await root.evaluate((container) => {
+      const sections = Array.from(container.querySelectorAll('[data-slot="ecommerce-home-section"]')).map((section) => {
+        if (getComputedStyle(section).opacity === "0" || !section.getBoundingClientRect().height) {
+          throw new Error(`Hidden section: ${section.dataset.kind}`);
+        }
+        const heading = Array.from(section.querySelectorAll("h2, h3")).find((node) => node.innerText.trim());
+        return { kind: section.dataset.kind, title: heading?.innerText.trim() || section.querySelector("a")?.getAttribute("aria-label") };
+      });
+      const hero = container.querySelector('[data-slot="hero-banner-item"]');
+      const image = hero?.querySelector("img");
+      const loadMore = container.querySelector('[data-slot="product-list-load-more"]');
+      if (!image?.naturalWidth || !sections.length || !loadMore?.textContent.trim()) {
+        throw new Error("Missing hero image, homepage sections, or load-more control.");
+      }
+      const rows = Array.from(container.querySelectorAll('[data-slot="product-card-price"]'))
+        .filter((row) => row.getBoundingClientRect().width > 0)
+        .map((row) => Array.from(row.children, (price) => price.textContent.trim()));
+      if (!rows.length) throw new Error("Missing product price rows.");
+      const priceRows = [...new Set(rows.map((row) => JSON.stringify(row)))].map((row) => JSON.parse(row));
+      const shortcuts = Array.from(container.querySelectorAll('[data-slot="shortcut-rail-label"]'), (e) => e.textContent.trim());
+      const titles = Array.from(container.querySelectorAll('[data-slot="product-card-title-link"]'), (e) => {
+        const label = e.querySelector("span") ?? e;
+        return [e.textContent.trim(), Number.parseInt(getComputedStyle(label).webkitLineClamp) || 0];
+      });
+      const grid = Array.from(container.querySelectorAll('[data-slot="product-list-items"]')).find((e) => getComputedStyle(e).display === "grid");
+      if (!grid) throw new Error("Missing product grid.");
+      // Measure which single-line wrappers follow their content. The preflight
+      // runs in a separate page from capture; restore each probe immediately.
+      const intrinsic = new Map();
+      for (const e of container.querySelectorAll("span, p, a, button, h2, h3")) {
+        if (e.childNodes.length !== 1 || e.firstChild.nodeType !== Node.TEXT_NODE) continue;
+        const node = e.firstChild;
+        const value = node.textContent;
+        const w = e.getBoundingClientRect().width;
+        if (!w || !value.trim()) continue;
+        try {
+          node.textContent = "·";
+          if (e.getBoundingClientRect().width + 1 < w) {
+            const widths = intrinsic.get(value.trim()) ?? new Set();
+            widths.add(w);
+            intrinsic.set(value.trim(), widths);
+          }
+        } finally { node.textContent = value; }
+      }
+      const layout = { shortcuts, headings: sections.map((section) => section.title), titles: [...new Map(titles)], intrinsic: Array.from(intrinsic, ([k,v]) => [k,[...v]]),
+        productColumns: getComputedStyle(grid).gridTemplateColumns.split(" ").length, loadMoreMaxWidth: 480, loadMore: loadMore.textContent.trim() };
+      return { layout, priceRows, height: container.offsetHeight, hero: image.alt, sections, loadMore: loadMore.textContent.trim() };
+    });
+    const { layout, priceRows, ...preview } = result;
+    const fitPrices = `return await (${fitProductPrices.toString()})(figma, "CAPTURED_FRAME_ID", ${JSON.stringify(priceRows)})`;
+    const prepareLayout = `return await (${prepareFigmaHome.toString()})(figma, "CAPTURED_FRAME_ID", ${JSON.stringify(layout)})`;
+    console.log(JSON.stringify({ deviceScaleFactor, prepareLayout, url: url.href, viewport: page.viewportSize(), ...preview, fitPrices }, null, 2));
+  }
 } finally {
   await browser.close();
 }

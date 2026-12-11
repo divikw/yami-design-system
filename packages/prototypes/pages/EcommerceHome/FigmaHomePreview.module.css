@@ -34,3 +34,28 @@
 .page [data-slot="product-list"][data-appearance="atmospheric"] [data-slot="product-list-container"] {
   background-image: var(--product-list-background-image-mobile);
 }
+
+/* The single-column shortcut grid is equivalent to this stack. Capturing the
+   stack lets Figma grow the label vertically when a designer edits its copy. */
+.page [data-slot="shortcut-rail-link"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Express the card gutter as padding so the capture can stretch the rail. */
+.page [data-slot="shortcut-rail"][data-surface="card"] {
+  width: 100%;
+  max-width: none;
+  padding-inline: var(--layout-page-margin-card);
+  margin-inline: 0;
+}
+
+.page [data-slot="shortcut-rail-container"] {
+  padding-inline: 0;
+}
+
+.page [data-slot="shortcut-rail-body"] {
+  width: 100%;
+  margin-inline: 0;
+}

@@ -1,0 +1,137 @@
+// Runs inside use_figma, scoped to the newly captured homepage.
+export async function prepareFigmaHome(figma, frameId, source) {
+  const root = await figma.getNodeByIdAsync(frameId);
+  if (root?.type !== "FRAME") throw new Error("Expected the new homepage frame.");
+  const nodes = root.findAllWithCriteria({ types: ["FRAME", "TEXT"] });
+  const texts = nodes.filter((node) => node.type === "TEXT" && node.characters.length);
+  const touched = new Set();
+  const collections = new Map();
+  for (const node of [root, ...nodes]) {
+    for (const id of Object.keys(node.explicitVariableModes)) {
+      if (collections.has(id)) continue;
+      const collection = await figma.variables.getVariableCollectionByIdAsync(id);
+      const mode = collection?.modes.find((m) => m.name.toLowerCase() === "mobile");
+      collections.set(id, mode && /^(typography|layout)$/i.test(collection.name) ? { collection, mode } : null);
+    }
+  }
+  const fonts = new Map();
+  for (const text of texts) {
+    for (const font of text.getRangeAllFontNames(0, text.characters.length)) fonts.set(JSON.stringify(font), font);
+  }
+  await Promise.all([...fonts.values()].map((font) => figma.loadFontAsync(font)));
+  const metrics = texts.map((text) => text.getStyledTextSegments(["fontName", "fontSize", "lineHeight", "letterSpacing"]));
+  let overridesCleared = 0;
+  for (const [id, mobile] of collections) {
+    if (!mobile) continue;
+    root.setExplicitVariableModeForCollection(mobile.collection, mobile.mode.modeId);
+    touched.add(root.id);
+    for (const node of nodes) {
+      if (!node.explicitVariableModes[id]) continue;
+      node.clearExplicitVariableModeForCollection(mobile.collection);
+      touched.add(node.id);
+      overridesCleared++;
+    }
+  }
+  // A capture may report the correct font yet retain fallback glyph metrics.
+  // Use a reversible text edit to force shaping without replacing styled ranges.
+  for (const [index, text] of texts.entries()) {
+    for (const run of metrics[index]) {
+      const { start, end } = run;
+      if (text.getRangeFontSize(start, end) !== run.fontSize) {
+        text.setRangeBoundVariable(start, end, "fontSize", null);
+        text.setRangeFontSize(start, end, run.fontSize);
+      }
+      if (JSON.stringify(text.getRangeLineHeight(start, end)) !== JSON.stringify(run.lineHeight)) {
+        text.setRangeBoundVariable(start, end, "lineHeight", null);
+        text.setRangeLineHeight(start, end, run.lineHeight);
+      }
+      if (JSON.stringify(text.getRangeLetterSpacing(start, end)) !== JSON.stringify(run.letterSpacing)) {
+        text.setRangeBoundVariable(start, end, "letterSpacing", null);
+        text.setRangeLetterSpacing(start, end, run.letterSpacing);
+      }
+      if (JSON.stringify(text.getRangeFontName(start, end)) !== JSON.stringify(run.fontName)) {
+        text.setRangeFontName(start, end, run.fontName);
+      }
+    }
+    const end = text.characters.length;
+    text.insertCharacters(end, " ", "BEFORE");
+    text.deleteCharacters(end, end + 1);
+    touched.add(text.id);
+  }
+
+  const shortcuts = new Set(source.shortcuts);
+  const intrinsic = new Map(source.intrinsic);
+  const titles = new Map(source.titles);
+  const headings = new Set(source.headings);
+  function fill(node) {
+    if (node.layoutSizingHorizontal === "FILL") return;
+    node.layoutSizingHorizontal = "FILL";
+    touched.add(node.id);
+  }
+  // Restore stretched ancestors only where the captured bounds actually fill
+  // the parent. Horizontal rails and intentional fixed-width cards stop here.
+  function fillChain(start) {
+    for (let node = start; node && node !== root; node = node.parent) {
+      const p = node.parent;
+      if (p.type !== "FRAME" || !["VERTICAL", "HORIZONTAL"].includes(p.layoutMode) ||
+          node.layoutPositioning === "ABSOLUTE" || p.layoutSizingHorizontal === "HUG" ||
+          Math.abs(node.width - (p.width - p.paddingLeft - p.paddingRight)) > 1) break;
+      fill(node);
+    }
+  }
+  for (const text of texts) {
+    const box = text.parent;
+    if (box.type !== "FRAME") continue;
+    if (titles.has(text.characters) && box.children.length === 1 && box.layoutMode === "VERTICAL") {
+      text.textAutoResize = "HEIGHT";
+      fill(text);
+      const lines = titles.get(text.characters);
+      if (lines > 0) {
+        text.textTruncation = "ENDING";
+        text.maxLines = lines;
+      }
+      fillChain(box);
+      continue;
+    }
+    if (headings.has(text.characters) && box.name.startsWith("Heading") && box.parent.layoutMode === "HORIZONTAL") {
+      fillChain(box.parent);
+    }
+    const link = box.parent;
+    if (shortcuts.has(text.characters) && box.children.length === 1 && link?.name === "Link") {
+      const maxWidth = link.width - link.paddingLeft - link.paddingRight;
+      text.textAutoResize = "WIDTH_AND_HEIGHT";
+      text.maxWidth = maxWidth;
+      text.textTruncation = "ENDING";
+      text.maxLines = 2;
+      box.layoutSizingHorizontal = "HUG";
+      box.maxWidth = maxWidth;
+      box.layoutSizingVertical = "HUG";
+      box.counterAxisAlignItems = "CENTER";
+      touched.add(box.id);
+      continue;
+    }
+    if (box.children.length === 1 && box.layoutMode === "VERTICAL" &&
+        text.textAutoResize === "WIDTH_AND_HEIGHT" &&
+        intrinsic.get(text.characters)?.some((w) => Math.abs(w - box.width) <= 1)) {
+      box.layoutSizingHorizontal = "HUG";
+      touched.add(box.id);
+    }
+    if (text.characters === source.loadMore && link?.name === "Button") {
+      box.layoutSizingHorizontal = "HUG";
+      touched.add(box.id);
+      fillChain(link);
+      link.maxWidth = source.loadMoreMaxWidth;
+    }
+  }
+  for (const node of nodes) {
+    if (node.type === "FRAME" && (node.name === "Section" || node.name.startsWith("Navigation - "))) fillChain(node);
+  }
+  // The product waterfall uses equal fractional columns in the web source.
+  for (const grid of nodes.filter((n) => n.type === "FRAME" && n.layoutMode === "GRID")) {
+    if (grid.gridColumnCount !== source.productColumns || !grid.children.some((n) => n.name === "Article")) continue;
+    grid.gridColumnSizes = grid.gridColumnSizes.map(() => ({ type: "FLEX", value: 1 }));
+    fillChain(grid);
+    touched.add(grid.id);
+  }
+  return { overridesCleared, reflowed: texts.length, mutatedNodeIds: [...touched] };
+}

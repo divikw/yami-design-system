@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { MobileHomePreview } from "./MobileHomePreview";
 import { createEcommerceHomeFixture, type EcommerceHomeLocale } from "./fixtures";
+import { prepareFigmaSvgImages } from "./prepareFigmaSvgImages";
 import styles from "./FigmaHomePreview.module.css";
 
 // CSS mask icons have no image layer in the import. These Storybook icons
@@ -86,6 +87,8 @@ export function FigmaHomePreview({ locale }: { locale: EcommerceHomeLocale }) {
         return node.dataset.kind !== section.kind || !node.offsetHeight || getComputedStyle(node).opacity === "0";
       })) throw new Error("Rendered homepage sections do not match the source fixture.");
       prepareIcons(container);
+      await prepareFigmaSvgImages(container);
+      if (!active) return;
       const images = Array.from(container.querySelectorAll("img")).filter((image) => {
         const rect = image.getBoundingClientRect();
         return rect.width > 0 && rect.height > 0 && rect.right > 0 && rect.left < innerWidth;
