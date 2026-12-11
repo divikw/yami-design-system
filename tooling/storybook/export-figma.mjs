@@ -29,14 +29,16 @@ try {
   if (values["capture-fragment"]) {
     const params = new URLSearchParams(values["capture-fragment"].replace(/^#/, ""));
     const id = params.get("figmacapture");
-    const endpoint = params.get("figmaendpoint");
-    if (!/^[a-f0-9-]{36}$/i.test(id ?? "") || endpoint !== `https://mcp.figma.com/mcp/capture/${id}/submit`) {
+    const endpoint = URL.parse(params.get("figmaendpoint") ?? "");
+    if (!/^[a-f0-9-]{36}$/i.test(id ?? "") || endpoint?.origin !== "https://mcp.figma.com" || endpoint.pathname !== `/mcp/capture/${id}/submit`) {
       throw new Error("Expected an official Figma capture fragment.");
     }
+    endpoint.searchParams.set("bindVariables", "true");
+    params.set("figmaendpoint", endpoint.href);
     params.set("figmaselector", '[data-figma-export="ready"]');
     url.hash = params.toString();
     const [response] = await Promise.all([
-      page.waitForResponse((r) => r.url() === endpoint && r.request().method() === "POST", { timeout: 120000 }),
+      page.waitForResponse((r) => r.url() === endpoint.href && r.request().method() === "POST", { timeout: 120000 }),
       page.goto(url.href),
     ]);
     if (!response.ok()) throw new Error(`Figma capture submission failed (${response.status()}).`);

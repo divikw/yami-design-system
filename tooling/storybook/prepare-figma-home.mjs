@@ -105,8 +105,8 @@ export async function prepareFigmaHome(figma, frameId, source) {
       fillChain(box);
       continue;
     }
-    if (headings.has(text.characters) && box.name.startsWith("Heading") && box.parent.layoutMode === "HORIZONTAL") {
-      fillChain(box.parent);
+    if (headings.has(text.characters) && box.name.startsWith("Heading")) {
+      fillChain(box.parent.layoutMode === "HORIZONTAL" ? box.parent : box);
     }
     const link = box.parent;
     if (shortcuts.has(text.characters) && box.children.length === 1 && link?.name === "Link") {
@@ -140,7 +140,10 @@ export async function prepareFigmaHome(figma, frameId, source) {
   }
   // The product waterfall uses equal fractional columns in the web source.
   for (const grid of nodes.filter((n) => n.type === "FRAME" && n.layoutMode === "GRID")) {
-    if (grid.gridColumnCount !== source.productColumns || !grid.children.some((n) => n.name === "Article")) continue;
+    const isProductGrid = grid.gridColumnCount === source.productColumns && grid.children.some((n) => n.name === "Article");
+    const isTabBar = grid.name.startsWith("Navigation - ") && grid.gridColumnCount === grid.children.length &&
+      grid.children.every((n) => n.name.startsWith("Link"));
+    if (!isProductGrid && !isTabBar) continue;
     grid.gridColumnSizes = grid.gridColumnSizes.map(() => ({ type: "FLEX", value: 1 }));
     fillChain(grid);
     touched.add(grid.id);
