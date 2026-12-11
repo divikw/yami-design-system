@@ -1,5 +1,5 @@
 {
-  "$description": "Form field labels + section/heading titles. Form-label pattern: noun + optional (unit). Section-title pattern: lead with action verb. See copy-patterns.md. Form labels don't include the required '*' marker — that's a rendering concern applied to the label component.",
+  "$description": "Form field labels + section/heading titles. Form-label pattern: noun + optional (unit). Section headings usually name the content. Task headings may start with a verb. See copy-patterns.md. Form labels don't include the required '*' marker — that's a rendering concern applied to the label component.",
 
   "form": {
     "phone":          { "en": "Phone",           "zh-CN": "电话", "zh-Hant": "電話", "ja": "電話番号", "ko": "전화번호" },
@@ -14,7 +14,7 @@
     "address2":       { "en": "Apt, Suite, etc.", "zh-CN": "公寓号、套间号等", "zh-Hant": "公寓、套房等單位號碼", "ja": "部屋番号・スイート番号など", "ko": "아파트·사무실 호수 등" },
     "city":           { "en": "City",            "zh-CN": "城市", "zh-Hant": "城市", "ja": "都市名", "ko": "도시" },
     "state":          { "en": "State",           "zh-CN": "州/省", "zh-Hant": "州／省", "ja": "州・省", "ko": "주/도" },
-    "zip":            { "en": "ZIP",             "zh-CN": "邮编", "zh-Hant": "郵遞區號", "ja": "郵便番号", "ko": "우편번호" },
+    "zip":            { "en": "ZIP Code",        "zh-CN": "邮编", "zh-Hant": "郵遞區號", "ja": "郵便番号", "ko": "우편번호" },
     "country":        { "en": "Country",         "zh-CN": "国家/地区", "zh-Hant": "國家／地區", "ja": "国・地域", "ko": "국가/지역" },
 
     "deliveryNotes":  { "en": "Delivery Notes",  "zh-CN": "配送备注", "zh-Hant": "配送備註", "ja": "配送時の連絡事項", "ko": "배송 요청 사항" },
@@ -64,6 +64,6 @@
     "new":          { "en": "New",            "zh-CN": "新品", "zh-Hant": "新品", "ja": "新着", "ko": "신상품" },
     "sale":         { "en": "Sale",           "zh-CN": "促销", "zh-Hant": "特價", "ja": "セール", "ko": "할인" },
     "limited":      { "en": "Limited",        "zh-CN": "限时", "zh-Hant": "限時", "ja": "期間限定", "ko": "기간 한정" },
-    "bestseller":   { "en": "Bestseller",     "zh-CN": "畅销", "zh-Hant": "暢銷", "ja": "売れ筋", "ko": "베스트셀러" }
+    "bestseller":   { "en": "Best Seller",     "zh-CN": "畅销", "zh-Hant": "暢銷", "ja": "売れ筋", "ko": "베스트셀러" }
   }
 }

@@ -10,7 +10,7 @@ YAMI UX Writing supports five copy locales. Follow the requested locales, or the
 | Japanese (`ja`) | Write for Japanese American shoppers by default. Use short action labels such as “購入手続きへ” and polite explanatory sentences. Use the counter that fits the object, such as 点 for items. |
 | Korean (`ko`) | Write for Korean American shoppers by default. Use familiar action labels such as “장바구니에 담기” and polite, direct messages. Read placeholders with their units and particles after substitution. |
 
-Use the same action, eligibility, amounts, currency, timing and order state across the requested languages. Keep the storefront market fixed when changing languages. For a US checkout, the shipping address still takes a US ZIP code and totals remain in US dollars. Keep string keys, placeholder names, brand names and order IDs intact. A reader’s language choice alone does not establish where they live or what they know about a product.
+Use the same action, eligibility, amounts, currency, timing and order state across the requested languages. Keep the storefront market fixed when changing languages. For a US checkout, the shipping address still takes a US ZIP Code and totals remain in US dollars. Keep string keys, placeholder names, brand names and order IDs intact. A reader’s language choice alone does not establish where they live or what they know about a product.
 
 ## Chinese–English paired layouts
 
@@ -28,7 +28,7 @@ Right:
 
 ## Pairing patterns
 
-### Inline with middle dot (•  or · )
+### Inline with middle dot (·)
 
 Short labels, typically bilingual buttons and tabs:
 - `Coupon · 优惠券`
@@ -59,7 +59,7 @@ Short CN + short EN sections alternating, or dual columns. Never translate one i
 - **Numerals**: always GT Walsheim (never switch to PingFang for digits inside CN copy)
 - **CN punctuation**: full-width (`，。！？`) in Chinese context
 - **EN punctuation**: half-width in English context
-- **Mixed strings**: retain the script's native punctuation per segment
+- **Mixed strings**: follow the sentence language for punctuation. Separate Chinese text from adjacent English words, abbreviations and brands with a half-width space.
 
 ## What NOT to do
 

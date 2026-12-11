@@ -4,9 +4,14 @@
   "description": "YAMI content writing standards — voice, locale audiences and parity, casing, writing structure, signature copy patterns",
   "files": [
     {
+      "path": "product-copy.md",
+      "category": "standard",
+      "summary": "Multica UXD product copy draft for YAMI App, H5 and PC. Covers principles, tone, language, components, commerce, localization, accessibility and review."
+    },
+    {
       "path": "voice.md",
       "category": "tone",
-      "summary": "Voice attributes: direct, action-oriented, commerce-native. Low cuteness, zero emoji, spec-led."
+      "summary": "Plain shopping language and tone for everyday actions, checkout, errors and after-sales support."
     },
     {
       "path": "bilingual.md",
@@ -16,7 +21,7 @@
     {
       "path": "writing-standards.md",
       "category": "structure",
-      "summary": "Three-layer writing: Summary (what) → Definition (scope) → Rules (exactly how). Use 必须/不得/可以."
+      "summary": "Structure for writing guidance, requirement levels and evidence for copy reviews."
     },
     {
       "path": "casing-numerals.md",

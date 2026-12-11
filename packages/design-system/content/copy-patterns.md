@@ -4,7 +4,7 @@ Reusable copy templates across the YAMI product. Each pattern has rationale + ca
 
 ## Navigation labels
 
-**Pattern**: short nouns, bilingual paired.
+**Pattern**: short nouns or noun phrases. Pair languages when the page calls for both.
 
 | Context | EN | CN | Combined form |
 |---|---|---|---|
@@ -15,11 +15,11 @@ Reusable copy templates across the YAMI product. Each pattern has rationale + ca
 | Top nav (web) | Deals | 优惠 | Inline: `Deals · 优惠` |
 | Breadcrumb | Home > Grocery > Rice | 首页 > 食品 > 大米 | Separate localized breadcrumbs |
 
-**Rule**: 1-4 chars each side; match density of neighboring labels.
+Keep labels in the same group parallel and easy to scan in each requested language.
 
 ## Section titles
 
-**Pattern**: lead with an action verb.
+Use a noun or noun phrase for a content heading, e.g. “Shipping and Returns”. Task headings may start with a verb. Use sentence case for headings that describe a current state.
 
 | Wrong | Right |
 |---|---|
@@ -56,7 +56,7 @@ Try one of these similar items:
 
 ## Empty states
 
-**Pattern**: current state + primary action.
+State what is missing. Add an action when a relevant destination or recovery step exists.
 
 ```
 暂无订单 · No orders yet
@@ -90,11 +90,11 @@ Estimated delivery: Apr 22-24
 
 | Badge | When to use |
 |---|---|
-| `NEW` | Product added in last 30 days |
+| `NEW` | The product meets the current new-arrival rule |
 | `SALE` | Any discount applied |
 | `限时 Limited` | Time-bound promotion, show countdown separately |
 | `–30%` | Specific percent discount (with minus sign, GT Walsheim) |
-| `BESTSELLER` | Top 1% by category |
+| `Best Seller` | The sales data supports the claim. Check the approved badge key when implementing. |
 | `OUT OF STOCK` | Inventory = 0 (ALL CAPS to signal blocking state) |
 
 ## Product card pattern
@@ -117,7 +117,7 @@ Estimated delivery: Apr 22-24
 
 ## Checkout flow copy
 
-**Pattern**: spec-led steps, no fluff.
+Choose the label that matches the next transaction step.
 
 ```
 1. 购物车 · Cart
@@ -136,12 +136,12 @@ Never: "Let's get you checked out!", "Almost there!", progress bar with "You're 
 | Field | Label |
 |---|---|
 | Phone | `Phone · 电话` |
-| ZIP code | `ZIP · 邮编` |
+| ZIP Code | `ZIP Code · 邮编` |
 | Delivery instructions | `Delivery Notes · 配送备注` |
 | Promo code | `Promo Code · 优惠码` |
 
 **Required marker**: `*` after label, red (`--text-emphasis`).
-**Optional**: suffix `(Optional · 选填)` small grey text.
+**Optional fields**: localize the suffix with the label, e.g. `Delivery Notes (Optional)` or `配送备注（选填）`. Keep the field label visible after entry. Explain the confirmed purpose beside a field that collects personal information.
 
 ## Copy library mapping
 

@@ -44,7 +44,7 @@ tokens_source: ./tokens.css
 
 > YAMI should feel like a clean, product-first Asian grocery on a white canvas: dense enough for shopping, calm enough to scan. Red is reserved for operational emphasis — price, primary purchase CTA, promotion / urgency, and error states — while the rest of the interface relies on near-black type, neutral structure, and measured spacing.
 
-**Surface:** web · **Category:** E-Commerce — Chinese-American Asian grocery, U.S. market · **Voice:** bilingual CN + EN, CN-primary · **Mode:** Light + Dark
+**Surface:** web · **Category:** E-Commerce — Chinese-American Asian grocery, U.S. market · **Voice:** direct, plain shopping language in the requested locale · **Mode:** Light + Dark
 
 In Light, YAMI's product surfaces sit on a pure white canvas (`#FFFFFF`) with near-black ink. In Dark, page and component surfaces use neutral-950/900 with light reading colors. The operational red ramp carries action, promotion, and error semantics in both themes; brand red (`#FF0000`) remains Logo-only. **No box-shadow growth on hover.** **No emoji in product UI.** Numerals — every price, every count, every SKU — always render in **GT Walsheim**; CJK body text is native system fonts: **PingFang SC** on Apple platforms, **Microsoft YaHei** on Windows, and the system sans-serif fallback on Android, with embedded digits and Latin characters staying in GT Walsheim. The rhythm is dense but never noisy: an 8px base grid, six semantic radius slots (`4 / 8 / 8 / 12 / 16 / 9999`) covering every container, and a hard cap of **one emphasis button per screen** keeping conversion priority unambiguous.
 
@@ -937,10 +937,11 @@ Functional, not decorative. State feedback uses **color shift first** (the `-act
 
 ## Tone & Voice
 
-YAMI is **bilingual**: CN is primary, EN is the polite parallel — neither is a translation of the other. Default UI language follows user locale. CN uses `你` (informal you) except in checkout receipts; EN uses sentence case, no marketing filler, imperative on buttons. **No emoji in any product UI** (UGC excepted).
+Follow the requested locales or the existing page language. For a new page with no language brief, draft Simplified Chinese and English. In paired layouts, preserve the full conditions, costs and actions in each language. Use Title Case for English buttons and sentence case for prose and state headings. **No emoji in product UI** (UGC excepted).
 
 Full specifications:
 
+- [YAMI product copy standard (draft)](./content/product-copy.md) — App, H5 and PC
 - [`content/voice.md`](./content/voice.md) — tone, personality, voice attributes
 - [`content/bilingual.md`](./content/bilingual.md) — CN-EN parity rules, language fallback
 - [`content/copy-patterns.md`](./content/copy-patterns.md) — labelled patterns (CTA, error, empty state, etc.)

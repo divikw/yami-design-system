@@ -163,7 +163,7 @@ Canvas 和 Storybook 通过公开导出使用该包；页面原型负责页面�
 | [`DESIGN.compact.md`](./DESIGN.compact.md) | 面向设计师、产品经理和相关成员的 30 秒品牌概览 |
 | [`decisions.md`](./decisions.md) | 各项规则与决策的原因 |
 | [`CHANGELOG.md`](./CHANGELOG.md) | Token、组件和文档的版本记录 |
-| [`content/`](./content/) | 文案风格、中英文规则和文案模式 |
+| [产品文案规范（草案）](./content/product-copy.md) | 品牌语气、语言格式、组件与交易用词、无障碍和评审 |
 | [`motion/`](./motion/) | 动效模式、时长和缓动 |
 | [`generated/tokens.css`](./generated/tokens.css) | 自动生成的 CSS 自定义属性，来源为 DTCG JSON 格式的 `tokens/*.tokens.json` |
 | [`principles/`](./principles/) | AST 校验器和同步检查 |

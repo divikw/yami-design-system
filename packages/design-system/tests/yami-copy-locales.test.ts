@@ -2,6 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, it } from 'vitest'
 import library from '../copy/copy-library.meta.json'
+import errors from '../copy/ui/errors.i18n.json'
+import labels from '../copy/ui/labels.i18n.json'
 
 type CopyGroup = { [key: string]: string | CopyGroup }
 const directory = resolve(import.meta.dirname, '../copy/ui')
@@ -35,4 +37,14 @@ it('declares the five UX writing locales', () => {
 
 it.each(catalogs)('provides every locale and preserves placeholders in %s', (file) => {
   checkGroup(JSON.parse(readFileSync(resolve(directory, file), 'utf8')), file)
+})
+
+it('uses the approved US postal term in both the field and its validation message', () => {
+  expect(labels.form.zip.en).toBe('ZIP Code')
+  expect(errors.invalidZip.en).toContain(labels.form.zip.en)
+})
+
+it('uses the plural heading for a collection and the singular badge for one product', () => {
+  expect(labels.section.bestSellers.en).toBe('Best Sellers')
+  expect(labels.meta.bestseller.en).toBe('Best Seller')
 })

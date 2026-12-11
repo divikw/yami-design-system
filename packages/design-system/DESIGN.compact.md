@@ -15,8 +15,8 @@ projection: compact
 >
 > **中文**：红色只用于操作强调：价格、主购买按钮、促销 / 紧急信息与错误状态；其余界面依靠近黑文字、中性色结构和稳定间距建立秩序。
 
-**Surface:** web · **Category:** E-Commerce — Chinese-American Asian grocery, U.S. market · **Voice:** bilingual CN + EN, CN-primary · **Mode:** Light + Dark
-**载体**：Web · **品类**：电商——华人亚洲食品，面向美国市场 · **语言**：中英双语，中文为主 · **主题**：浅色 + 深色
+**Surface:** web · **Category:** E-Commerce — Chinese-American Asian grocery, U.S. market · **Voice:** direct, plain shopping language in the requested locale · **Mode:** Light + Dark
+**载体**：Web · **品类**：电商——华人亚洲食品，面向美国市场 · **语气**：按目标语言使用直接、平实的购物用语 · **主题**：浅色 + 深色
 
 **EN.** YAMI uses a white canvas with near-black ink in Light, and neutral-950/900 surfaces with light ink in Dark. One operational red ramp carries emphasis. No shadows that grow on hover. ProductCard media may zoom within fixed card geometry. No emoji in product UI. Numerals — every digit, every price — render in GT Walsheim; CN body text uses PingFang SC. Theme and `inverse` are independent: inverse means the opposite surface polarity inside either Theme.
 

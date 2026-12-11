@@ -99,11 +99,11 @@ Adding a new token = minor version bump (`0.x.0`); renaming / removing = major b
 
 - **Direct, action-oriented, commerce-native**. CTAs are verbs first: 立即购买 / Buy Now, 加入购物车 / Add to Cart
 - **Bilingual parity**. Chinese and English say the same thing; neither is a "secondary translation". Labels often paired: "Coupon · 优惠券"
-- **Spec-led**. Writing rules mandate "必须 / 不得 / 可以" — avoid soft words like "尽量" or "建议"
+- **Rule strength**. Distinguish requirements (须、必须、不得), defaults (应、优先、默认) and options (可、按需).
 - **Low cuteness, zero emoji** in the product UI
-- **Title Case** for English headings and CTAs
+- **English casing**. Use Title Case for buttons, navigation, module headings and ordinary badges. Use sentence case for headings that describe a state.
 
-Full voice / bilingual / casing / copy patterns specs in `content/`.
+For App, H5 and PC, see the [product copy standard (draft)](./content/product-copy.md).
 
 ## Visual foundations (condensed)
 

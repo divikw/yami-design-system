@@ -89,7 +89,7 @@
     "ko": "올바른 이메일 주소를 입력해 주세요."
   },
   "invalidZip": {
-    "en": "Enter a valid ZIP code.",
+    "en": "Enter a valid ZIP Code.",
     "zh-CN": "请输入有效的邮编。",
     "zh-Hant": "請輸入有效的郵遞區號。",
     "ja": "有効な郵便番号を入力してください。",
