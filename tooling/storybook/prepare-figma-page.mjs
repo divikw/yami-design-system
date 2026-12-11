@@ -70,6 +70,7 @@ export async function prepareFigmaPage(figma, frameId, source) {
     touched.add(text.id);
   }
 
+  const cartGroups = new Map(source.cartGroups);
   const shortcuts = new Set(source.shortcuts);
   const intrinsic = new Map(source.intrinsic);
   const titles = new Map(source.titles);
@@ -84,11 +85,44 @@ export async function prepareFigmaPage(figma, frameId, source) {
   function fillChain(start) {
     for (let node = start; node && node !== root; node = node.parent) {
       const p = node.parent;
-      if (p.type !== "FRAME" || !["VERTICAL", "HORIZONTAL"].includes(p.layoutMode) ||
+      if (p.type !== "FRAME") break;
+      const singleColumn = p.layoutMode === "GRID" && p.gridColumnCount === 1;
+      if ((!singleColumn && !["VERTICAL", "HORIZONTAL"].includes(p.layoutMode)) ||
           node.layoutPositioning === "ABSOLUTE" || p.layoutSizingHorizontal === "HUG" ||
           Math.abs(node.width - (p.width - p.paddingLeft - p.paddingRight)) > 1) break;
+      if (singleColumn && p.gridColumnSizes[0].type === "FIXED") {
+        if (Math.abs(p.gridColumnSizes[0].value - node.width) > 1) break;
+        p.gridColumnSizes = [{ type: "FLEX", value: 1 }];
+        touched.add(p.id);
+      }
       fill(node);
     }
+  }
+  // The mobile cart uses a subgrid to share thumbnail, description and
+  // quantity columns. Capture flattens the middle group into a plain frame.
+  for (const text of texts) {
+    const gap = cartGroups.get(text.characters);
+    if (source.variableMode !== "mobile" || !Number.isFinite(gap)) continue;
+    let item = text.parent;
+    while (item !== root && item.name !== "List Item") item = item.parent;
+    if (item.layoutMode !== "GRID" || item.gridColumnCount !== 4) continue;
+    const group = item.children.find((n) => n.type === "FRAME" && n.children.length === 2 &&
+      n.children[1].type === "FRAME" && n.children[1].layoutMode === "GRID" && n.children[1].gridColumnCount === 2);
+    if (!group) continue;
+    const [image, details] = group.children;
+    item.gridColumnSizes = item.gridColumnSizes.map((s, i) => i === 2 ? { type: "FLEX", value: 1 } : s);
+    details.gridColumnSizes = [{ type: "FLEX", value: 1 }, details.gridColumnSizes[1]];
+    group.layoutMode = "HORIZONTAL";
+    group.itemSpacing = gap;
+    group.primaryAxisAlignItems = group.counterAxisAlignItems = "MIN";
+    group.layoutSizingVertical = details.layoutSizingVertical = "HUG";
+    image.layoutSizingHorizontal = "FIXED";
+    fill(group);
+    fill(details);
+    fillChain(item);
+    touched.add(item.id);
+    touched.add(group.id);
+    touched.add(details.id);
   }
   for (const text of texts) {
     const box = text.parent;

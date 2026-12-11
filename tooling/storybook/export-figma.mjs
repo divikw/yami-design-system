@@ -108,6 +108,12 @@ try {
         const label = e.querySelector("span") ?? e;
         return [e.textContent.trim(), Number.parseInt(getComputedStyle(label).webkitLineClamp) || 0];
       });
+      const cartGroups = Array.from(container.querySelectorAll('[data-slot="cart-product-group"]')).flatMap((group) => {
+        const details = group.querySelector('[data-slot="cart-product-details"]');
+        const title = details?.querySelector("h3")?.textContent.trim();
+        if (!title || !group.getBoundingClientRect().width) return [];
+        return [[title, Number.parseFloat(getComputedStyle(group).columnGap)]];
+      });
       const grid = Array.from(container.querySelectorAll('[data-slot="product-list-items"]')).find((e) => getComputedStyle(e).display === "grid");
       if (homepage && !grid) throw new Error("Missing product grid.");
       // Measure which single-line wrappers follow their content. The preflight
@@ -128,7 +134,7 @@ try {
           }
         } finally { node.textContent = value; }
       }
-      const layout = { shortcuts, headings: Array.from(container.querySelectorAll("h1,h2,h3"), (e) => e.innerText.trim()).filter(Boolean), titles: [...new Map(titles)], intrinsic: Array.from(intrinsic, ([k,v]) => [k,[...v]]),
+      const layout = { cartGroups, shortcuts, headings: Array.from(container.querySelectorAll("h1,h2,h3"), (e) => e.innerText.trim()).filter(Boolean), titles: [...new Map(titles)], intrinsic: Array.from(intrinsic, ([k,v]) => [k,[...v]]),
         productColumns: grid ? getComputedStyle(grid).gridTemplateColumns.split(" ").length : 0, loadMoreMaxWidth: 480, loadMore: loadMore?.textContent.trim() };
       return { layout, priceRows, headings: layout.headings, productColumns: layout.productColumns, height: container.offsetHeight, hero: image?.alt, sections, loadMore: loadMore?.textContent.trim() };
     });
