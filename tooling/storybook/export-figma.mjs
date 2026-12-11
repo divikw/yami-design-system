@@ -1,23 +1,41 @@
 import { parseArgs } from "node:util";
 import { fitProductPrices } from "./fit-figma-prices.mjs";
-import { prepareFigmaHome } from "./prepare-figma-home.mjs";
+import { prepareFigmaPage } from "./prepare-figma-page.mjs";
 import { chromium } from "@playwright/test";
 
 const { values } = parseArgs({ options: {
   "capture-fragment": { type: "string" },
   story: { type: "string", default: "yami-pages-ecommerce-home--h-5" },
   url: { type: "string", default: "http://localhost:6006/" },
-  width: { type: "string", default: "390" },
+  list: { type: "boolean" },
+  width: { type: "string" },
   locale: { type: "string", default: "en" },
   theme: { type: "string", default: "light" },
 } });
-const width = Number(values.width);
-if (values.story !== "yami-pages-ecommerce-home--h-5") throw new Error("Supported story: yami-pages-ecommerce-home--h-5");
-if (!Number.isInteger(width) || width < 1 || width > 767) throw new Error("Use a mobile width from 1 to 767.");
+const base = values.url.endsWith("/") ? values.url : values.url + "/";
+const indexResponse = await fetch(new URL("index.json", base));
+if (!indexResponse.ok) throw new Error(`Cannot read Storybook index: ${indexResponse.status}`);
+const { entries } = await indexResponse.json();
+const stories = Object.values(entries).filter((entry) => entry.type === "story").flatMap((entry) => {
+  const modes = ["mobile", "desktop"].filter((device) => entry.tags?.includes(`figma-${device}`));
+  if (modes.length > 1) throw new Error(`Ambiguous export device: ${entry.id}`);
+  return modes.map((device) => ({ id: entry.id, title: entry.title, name: entry.name, device }));
+});
+if (values.list) {
+  console.log(JSON.stringify(stories, null, 2));
+  process.exit(0);
+}
+const story = stories.find((entry) => entry.id === values.story);
+if (!story) throw new Error(`No exportable Story "${values.story}". Use --list to see this build's pages.`);
+const mobile = story.device === "mobile";
+const width = Number(values.width ?? (mobile ? 390 : 1440));
+if (!Number.isInteger(width) || (mobile ? width < 1 || width > 767 : width < 1024)) {
+  throw new Error(mobile ? "Use a mobile width from 1 to 767." : "Use a desktop width of at least 1024.");
+}
 if (!["en", "zh"].includes(values.locale) || !["light", "dark"].includes(values.theme)) {
   throw new Error("Use --locale en|zh and --theme light|dark.");
 }
-const url = new URL("iframe.html", values.url.endsWith("/") ? values.url : values.url + "/");
+const url = new URL("iframe.html", base);
 url.search = new URLSearchParams({
   id: values.story, viewMode: "story", globals: `locale:${values.locale};theme:${values.theme}`, figmaExport: "1",
 }).toString();
@@ -25,7 +43,7 @@ url.search = new URLSearchParams({
 const browser = await chromium.launch();
 try {
   const deviceScaleFactor = 3;
-  const page = await browser.newPage({ viewport: { width, height: 844 }, deviceScaleFactor });
+  const page = await browser.newPage({ viewport: { width, height: mobile ? 844 : 900 }, deviceScaleFactor });
   if (values["capture-fragment"]) {
     const params = new URLSearchParams(values["capture-fragment"].replace(/^#/, ""));
     const id = params.get("figmacapture");
@@ -65,6 +83,7 @@ try {
     const error = await root.getAttribute("data-export-error");
     if (error) throw new Error(error);
     const result = await root.evaluate((container) => {
+      if (!container.innerText.trim() || !container.offsetHeight) throw new Error("Empty page preview.");
       const sections = Array.from(container.querySelectorAll('[data-slot="ecommerce-home-section"]')).map((section) => {
         if (getComputedStyle(section).opacity === "0" || !section.getBoundingClientRect().height) {
           throw new Error(`Hidden section: ${section.dataset.kind}`);
@@ -75,21 +94,22 @@ try {
       const hero = container.querySelector('[data-slot="hero-banner-item"]');
       const image = hero?.querySelector("img");
       const loadMore = container.querySelector('[data-slot="product-list-load-more"]');
-      if (!image?.naturalWidth || !sections.length || !loadMore?.textContent.trim()) {
+      const homepage = !!container.querySelector('[data-slot="ecommerce-home"]');
+      if (homepage && (!image?.naturalWidth || !sections.length || !loadMore?.textContent.trim())) {
         throw new Error("Missing hero image, homepage sections, or load-more control.");
       }
       const rows = Array.from(container.querySelectorAll('[data-slot="product-card-price"]'))
         .filter((row) => row.getBoundingClientRect().width > 0)
         .map((row) => Array.from(row.children, (price) => price.textContent.trim()));
-      if (!rows.length) throw new Error("Missing product price rows.");
+      if (homepage && !rows.length) throw new Error("Missing product price rows.");
       const priceRows = [...new Set(rows.map((row) => JSON.stringify(row)))].map((row) => JSON.parse(row));
       const shortcuts = Array.from(container.querySelectorAll('[data-slot="shortcut-rail-label"]'), (e) => e.textContent.trim());
-      const titles = Array.from(container.querySelectorAll('[data-slot="product-card-title-link"]'), (e) => {
+      const titles = Array.from(container.querySelectorAll('[data-slot="product-card-title-link"], [data-slot="cart-product-details"] h3'), (e) => {
         const label = e.querySelector("span") ?? e;
         return [e.textContent.trim(), Number.parseInt(getComputedStyle(label).webkitLineClamp) || 0];
       });
       const grid = Array.from(container.querySelectorAll('[data-slot="product-list-items"]')).find((e) => getComputedStyle(e).display === "grid");
-      if (!grid) throw new Error("Missing product grid.");
+      if (homepage && !grid) throw new Error("Missing product grid.");
       // Measure which single-line wrappers follow their content. The preflight
       // runs in a separate page from capture; restore each probe immediately.
       const intrinsic = new Map();
@@ -108,14 +128,15 @@ try {
           }
         } finally { node.textContent = value; }
       }
-      const layout = { shortcuts, headings: sections.map((section) => section.title), titles: [...new Map(titles)], intrinsic: Array.from(intrinsic, ([k,v]) => [k,[...v]]),
-        productColumns: getComputedStyle(grid).gridTemplateColumns.split(" ").length, loadMoreMaxWidth: 480, loadMore: loadMore.textContent.trim() };
-      return { layout, priceRows, height: container.offsetHeight, hero: image.alt, sections, loadMore: loadMore.textContent.trim() };
+      const layout = { shortcuts, headings: Array.from(container.querySelectorAll("h1,h2,h3"), (e) => e.innerText.trim()).filter(Boolean), titles: [...new Map(titles)], intrinsic: Array.from(intrinsic, ([k,v]) => [k,[...v]]),
+        productColumns: grid ? getComputedStyle(grid).gridTemplateColumns.split(" ").length : 0, loadMoreMaxWidth: 480, loadMore: loadMore?.textContent.trim() };
+      return { layout, priceRows, headings: layout.headings, productColumns: layout.productColumns, height: container.offsetHeight, hero: image?.alt, sections, loadMore: loadMore?.textContent.trim() };
     });
     const { layout, priceRows, ...preview } = result;
-    const fitPrices = `return await (${fitProductPrices.toString()})(figma, "CAPTURED_FRAME_ID", ${JSON.stringify(priceRows)})`;
-    const prepareLayout = `return await (${prepareFigmaHome.toString()})(figma, "CAPTURED_FRAME_ID", ${JSON.stringify(layout)})`;
-    console.log(JSON.stringify({ deviceScaleFactor, prepareLayout, url: url.href, viewport: page.viewportSize(), ...preview, fitPrices }, null, 2));
+    layout.variableMode = mobile ? "mobile" : "desktop-lg";
+    const fitPrices = priceRows.length ? `return await (${fitProductPrices.toString()})(figma, "CAPTURED_FRAME_ID", ${JSON.stringify(priceRows)})` : null;
+    const prepareLayout = `return await (${prepareFigmaPage.toString()})(figma, "CAPTURED_FRAME_ID", ${JSON.stringify(layout)})`;
+    console.log(JSON.stringify({ story, deviceScaleFactor, prepareLayout, url: url.href, viewport: page.viewportSize(), ...preview, fitPrices }, null, 2));
   }
 } finally {
   await browser.close();

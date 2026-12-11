@@ -119,31 +119,40 @@ For a module heading stacked above its content, set the vertical spacing on thei
   and its [item records](./generated/registry-items/) for file mappings,
   dependencies, design constraints, and digests. See [ADR 009](../../docs/adr/009-agent-ready-contracts-and-distribution.md).
 
-### Export the H5 homepage to Figma
+### Export a Storybook page to Figma
 
-From this repository, start Storybook with `pnpm dev:storybook` and run
-`pnpm export:figma`. The defaults are 390 px wide, English and light mode.
-The --width, --locale and --theme options override those settings. Use the
---url option to supply the base URL of an existing Storybook build. The supported story is
-`yami-pages-ecommerce-home--h-5`. The command prints a preview URL, viewport,
-first banner, ordered sections and final action after the export is ready.
-Keep the server reachable until capture finishes.
+Start Storybook with `pnpm dev:storybook`. Run `pnpm export:figma` with --list
+against that server to discover the available page, device and state by story ID.
+Pass its ID with --story, for example yami-pages-cart--mobile.
+With no story argument the command exports the H5 homepage. For a specific
+state, select the story that renders that state. Use the --url option for a
+different server and --width to override the device's default viewport.
+English and light are the defaults. Locale and theme can be changed on stories
+that allow those globals. Keep the server reachable until capture finishes.
+
+To onboard another completed page, tag its deterministic Storybook story
+with `figma-mobile` or `figma-desktop`. These tags opt into the shared
+capture preview and make the story discoverable in the CLI. Check the rendered
+page, including content below the fold and assets, before publishing the tag.
+Pages with animations or asynchronous states may need page-specific preparation,
+as in the homepage's custom preview.
 
 Request a capture from the official Figma MCP for the destination file and
 node. Pass the official fragment to the same CLI via its --capture-fragment option
-along with the same URL, width, locale and theme. The CLI uses a 3× device
+along with the same story ID, URL, width, locale and theme. The CLI uses a 3× device
 pixel ratio at the original CSS viewport, waits for the official upload, and
 selects the ready page. Poll the capture ID for the new frame. Responsive
 images use the browser's higher-density source candidates; verify the actual
 image fill pixels against the available original. The partnership seal and
 navigation icons should contain editable vector paths.
 
-From the preflight JSON, execute `prepareLayout` and then `fitPrices` via
+From the preflight JSON, execute `prepareLayout` and then `fitPrices` (when present) via
 the official `use_figma` tool. Replace `CAPTURED_FRAME_ID` in each string
-with the ID of the newly imported frame. The first step restores mobile
+with the ID of the newly imported frame. The first step restores device
 variable inheritance, reflows editable text, and restores wrapping labels
-and responsive layout. The second fits product price wrappers. On a temporary
-copy, change Trending to Trending Now, lengthen the Load more label and a sale
+and responsive layout. The second fits product price wrappers. On a temporary copy, lengthen a visible label and a product price, then
+narrow the frame and compare wrapping and product columns with the source
+at the same width. For the H5 homepage, change Trending to Trending Now, lengthen the Load more label and a sale
 price, then narrow the frame from 390 to 360 px. Check for two-line wrapping,
 button width, two equal product columns, and the 4 px discount-price gap.
 Compare heading glyph widths with the browser, inspect the inherited mobile

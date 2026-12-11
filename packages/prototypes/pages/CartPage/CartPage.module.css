@@ -395,6 +395,9 @@
   .discovery > [data-slot="tabs"] > [role="tablist"] { position: sticky; top: 56px; z-index: 10; padding: var(--space-100); background: var(--surface-primary); }
   .discovery [role="tabpanel"] { padding: 0 var(--space-100); }
   .checkoutBar { display: flex; align-items: center; gap: var(--space-100); height: var(--space-800); box-sizing: border-box; padding: var(--space-100); bottom: calc(49px + env(safe-area-inset-bottom)); }
+  /* Show the fixed controls once at the end of the full-page Figma capture. */
+  [data-figma-export] .page { padding-bottom: 0; }
+  [data-figma-export] :is(.checkoutBar, .appNavigation[data-slot="cart-app-navigation"]) { position: static; }
   .checkoutAll { display: flex; flex-shrink: 0; align-items: center; gap: var(--space-100); padding-inline-start: var(--space-025); font-size: var(--font-size-body-md); white-space: nowrap; }
   .checkoutTotal { flex: 1; min-width: 0; justify-content: flex-end; padding: 0; height: var(--space-600); }
   .checkoutTotal > span:last-child { display: grid; gap: 0; justify-items: end; min-width: 0; }
