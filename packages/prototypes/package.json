@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./design": "./design/projects.ts",
+    "./figma-preview": "./src/preview/figma/FigmaPagePreview.tsx",
     "./viewports": "./src/preview/viewports.ts",
     "./phone-preview": "./src/preview/PhonePreviewShell.tsx",
     "./ecommerce-home": "./pages/EcommerceHome/index.ts",

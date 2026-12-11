@@ -1,3 +1,4 @@
+import { FigmaPagePreview } from "@yami/prototypes/figma-preview";
 import { YAMI_VIEWPORTS } from "@yami/prototypes/viewports";
 import { isPhonePreviewPage, PhonePreviewInsets } from "@yami/prototypes/phone-preview";
 import type { Preview } from "@storybook/react-vite";
@@ -122,6 +123,12 @@ const preview: Preview = {
         root.lang = context.globals.locale;
         root.dataset.theme = context.globals.theme;
         root.dataset.locale = context.globals.locale;
+      }
+
+      if (context.viewMode === "story" && !context.parameters.customFigmaPreview &&
+          context.tags.some((tag) => tag === "figma-mobile" || tag === "figma-desktop") &&
+          new URLSearchParams(location.search).get("figmaExport") === "1") {
+        return <FigmaPagePreview><Story /></FigmaPagePreview>;
       }
 
       return <><PhonePreviewInsets enabled={context.viewMode === "story" && isPhonePreviewPage(context.title)} /><TokenAnnotations />

@@ -740,7 +740,8 @@ export const Mobile: Story = {
 };
 
 export const H5 = {
-  parameters: Mobile.parameters,
+  tags: ["figma-mobile"],
+  parameters: { ...Mobile.parameters, customFigmaPreview: true },
   globals: Mobile.globals,
   name: "H5",
   render: renderMobileHome("H5"),

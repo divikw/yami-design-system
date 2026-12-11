@@ -1,7 +1,7 @@
-// Runs inside use_figma, scoped to the newly captured homepage.
-export async function prepareFigmaHome(figma, frameId, source) {
+// Runs inside use_figma, scoped to the newly captured page.
+export async function prepareFigmaPage(figma, frameId, source) {
   const root = await figma.getNodeByIdAsync(frameId);
-  if (root?.type !== "FRAME") throw new Error("Expected the new homepage frame.");
+  if (root?.type !== "FRAME") throw new Error("Expected the new page frame.");
   const nodes = root.findAllWithCriteria({ types: ["FRAME", "TEXT"] });
   const texts = nodes.filter((node) => node.type === "TEXT" && node.characters.length);
   const touched = new Set();
@@ -10,12 +10,12 @@ export async function prepareFigmaHome(figma, frameId, source) {
     for (const id of ids) {
       if (collections.has(id)) continue;
       const collection = await figma.variables.getVariableCollectionByIdAsync(id);
-      const mode = collection?.modes.find((m) => m.name.toLowerCase() === "mobile");
+      const mode = collection?.modes.find((m) => m.name.toLowerCase() === source.variableMode);
       if (mode && /^(typography|layout)$/i.test(collection.name)) collections.set(id, { collection, mode });
     }
   }
   await discover(new Set([root, ...nodes].flatMap((n) => Object.keys(n.explicitVariableModes))));
-  // Some fresh captures contain only literal CSS values. Resolve the mobile
+  // Some fresh captures contain only literal CSS values. Resolve the device
   // collections used in this destination without introducing new variables.
   if (!collections.size) {
     const local = await figma.variables.getLocalVariableCollectionsAsync();
@@ -33,13 +33,12 @@ export async function prepareFigmaHome(figma, frameId, source) {
   await Promise.all([...fonts.values()].map((font) => figma.loadFontAsync(font)));
   const metrics = texts.map((text) => text.getStyledTextSegments(["fontName", "fontSize", "lineHeight", "letterSpacing"]));
   let overridesCleared = 0;
-  for (const [id, mobile] of collections) {
-    if (!mobile) continue;
-    root.setExplicitVariableModeForCollection(mobile.collection, mobile.mode.modeId);
+  for (const [id, binding] of collections) {
+    root.setExplicitVariableModeForCollection(binding.collection, binding.mode.modeId);
     touched.add(root.id);
     for (const node of nodes) {
       if (!node.explicitVariableModes[id]) continue;
-      node.clearExplicitVariableModeForCollection(mobile.collection);
+      node.clearExplicitVariableModeForCollection(binding.collection);
       touched.add(node.id);
       overridesCleared++;
     }
@@ -148,5 +147,6 @@ export async function prepareFigmaHome(figma, frameId, source) {
     fillChain(grid);
     touched.add(grid.id);
   }
-  return { mobileCollections: [...collections.values()].map(({ collection }) => collection.name), overridesCleared, reflowed: texts.length, mutatedNodeIds: [...touched] };
+  const appliedCollections = [...collections.values()].map(({ collection }) => collection.name);
+  return { variableMode: source.variableMode, appliedCollections, mobileCollections: source.variableMode === "mobile" ? appliedCollections : [], overridesCleared, reflowed: texts.length, mutatedNodeIds: [...touched] };
 }

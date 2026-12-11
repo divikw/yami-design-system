@@ -88,6 +88,7 @@ const renderSimulatedFilterLoading: NonNullable<Story["render"]> = (
 ) => <SimulatedFilterLoading locale={localeFromGlobals(globals.locale)} />;
 
 export const Results: Story = {
+  tags: ["figma-desktop"],
   name: "PC",
   render: renderResults,
   play: import.meta.env.MODE === "test" ? async ({ canvasElement, globals }) => {
@@ -674,6 +675,7 @@ function assertMobilePopularRail(canvasElement: HTMLElement) {
 }
 
 export const Mobile: Story = {
+  tags: ["figma-mobile"],
   parameters: { viewport: { defaultViewport: "yamiMobile" } },
   globals: {
     ...(import.meta.env.MODE === "test" ? { viewport: { value: "yamiMobile", isRotated: false } } : {}),
