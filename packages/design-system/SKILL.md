@@ -122,8 +122,9 @@ For a module heading stacked above its content, set the vertical spacing on thei
 ### Export the H5 homepage to Figma
 
 From this repository, start Storybook with `pnpm dev:storybook` and run
-`pnpm export:figma --width 390 --locale en --theme light`. To use an existing
-build, pass `--url <storybook-base-url>`. The supported story is
+`pnpm export:figma`. The defaults are 390 px wide, English and light mode.
+The --width, --locale and --theme options override those settings. Use the
+--url option to supply the base URL of an existing Storybook build. The supported story is
 `yami-pages-ecommerce-home--h-5`. The command prints a preview URL, viewport,
 first banner, ordered sections and final action after the export is ready.
 Keep the server reachable until capture finishes.
