@@ -62,6 +62,7 @@
     "check:design-system-contracts": "node tooling/design-system/check-contracts.mjs",
     "check:button-usage": "node tooling/design-system/check-button-usage.mjs",
     "check:page-validation": "node tooling/prototypes/check-page-validation.mjs",
+    "export:figma": "node tooling/storybook/export-figma.mjs",
     "capture:host-visual": "node tooling/storybook/capture-host-comparison.mjs",
     "test:storybook": "pnpm --filter @yami/storybook test-storybook",
     "test:a11y": "playwright test --project=a11y",

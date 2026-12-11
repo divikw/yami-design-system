@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { userEvent, waitFor } from "storybook/test";
 
+import { FigmaHomePreview } from "./FigmaHomePreview";
 import { MobileHomePreview } from "./MobileHomePreview";
 import {
   createProductListProducts,
@@ -718,10 +719,14 @@ export const Pc: Story = {
 };
 
 function renderMobileHome(platform: "App" | "H5"): NonNullable<Story["render"]> {
-  return ({ headerContent }, { globals, parameters }) => (
-    <MobileHomePreview platform={platform} locale={localeFromGlobals(globals.locale)}
-      headerContent={headerContent} staticTabBar={parameters.staticHomeTabBar === true} />
-  );
+  return ({ headerContent }, { globals, parameters }) => {
+    const locale = localeFromGlobals(globals.locale);
+    if (platform === "H5" && new URLSearchParams(window.location.search).get("figmaExport") === "1") {
+      return <FigmaHomePreview locale={locale} />;
+    }
+    return <MobileHomePreview platform={platform} locale={locale}
+      headerContent={headerContent} staticTabBar={parameters.staticHomeTabBar === true} />;
+  };
 }
 
 export const Mobile: Story = {
