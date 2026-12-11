@@ -130,7 +130,7 @@ first banner, ordered sections and final action after the export is ready.
 Keep the server reachable until capture finishes.
 
 Request a capture from the official Figma MCP for the destination file and
-node. Pass the official fragment to the same CLI via `--capture-fragment`
+node. Pass the official fragment to the same CLI via its --capture-fragment option
 along with the same URL, width, locale and theme. The CLI uses a 3× device
 pixel ratio at the original CSS viewport, waits for the official upload, and
 selects the ready page. Poll the capture ID for the new frame. Responsive
