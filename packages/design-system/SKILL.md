@@ -152,7 +152,11 @@ with the ID of the newly imported frame. The first step restores device
 variable inheritance, reflows editable text, and restores wrapping labels
 and responsive layout. The second fits product price wrappers. On a temporary copy, lengthen a visible label and a product price, then
 narrow the frame and compare wrapping and product columns with the source
-at the same width. For the H5 homepage, change Trending to Trending Now, lengthen the Load more label and a sale
+at the same width. For mobile cart, compare both a cart-item title and a
+recommendation card. For search results, compare a result card and its title.
+Inspect the bottom controls, the grid row heights and a long sale/original
+price pair. Report a remaining difference with the measured source and Figma
+dimensions. For the H5 homepage, change Trending to Trending Now, lengthen the Load more label and a sale
 price, then narrow the frame from 390 to 360 px. Check for two-line wrapping,
 button width, two equal product columns, and the 4 px discount-price gap.
 Compare heading glyph widths with the browser, inspect the inherited mobile
