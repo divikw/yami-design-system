@@ -119,6 +119,23 @@ For a module heading stacked above its content, set the vertical spacing on thei
   and its [item records](./generated/registry-items/) for file mappings,
   dependencies, design constraints, and digests. See [ADR 009](../../docs/adr/009-agent-ready-contracts-and-distribution.md).
 
+### Export the H5 homepage to Figma
+
+From this repository, start Storybook with `pnpm dev:storybook` and run
+`pnpm export:figma --width 390 --locale en --theme light`. To use an existing
+build, pass `--url <storybook-base-url>`. The supported story is
+`yami-pages-ecommerce-home--h-5`. The command prints a preview URL, viewport,
+first banner, ordered sections and final action after the export is ready.
+Keep the server reachable until capture finishes.
+
+Request a capture from the official Figma MCP for the destination file and
+node. Open the preview URL with the returned capture fragment at the reported
+viewport. The export preview loads the official capture script once
+`[data-figma-export="ready"]` is set. Poll the capture ID for the result.
+Compare the exported frame to the preview, check the section order, images
+and last action, and confirm that text is individually editable. Return the
+frame link. The export uses editable page layers.
+
 ---
 
 ## Validate your output

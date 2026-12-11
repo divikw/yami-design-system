@@ -1,0 +1,36 @@
+.page [data-slot="ecommerce-home-section"] {
+  content-visibility: visible !important;
+}
+
+.page [data-motion-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+/* Present the mobile navigation once, at the end of the exported long page. */
+.page > div {
+  padding-block-end: 0 !important;
+}
+
+.page [data-slot="tab-bar-container"] {
+  position: static;
+}
+
+/* The importer flattens pseudo-elements above siblings. Paint the atmosphere
+   on its owning surface so the real hero image stays in front. */
+.page [data-slot="ecommerce-home"] {
+  background-image: var(--export-atmosphere);
+  background-position: top center;
+  background-size: 100% min(100vw, 440px);
+  background-repeat: no-repeat;
+}
+
+.page [data-slot="ecommerce-home"]::before {
+  content: none;
+}
+
+.page [data-slot="product-list"][data-appearance="atmospheric"] [data-slot="product-list-container"] {
+  background-image: var(--product-list-background-image-mobile);
+}
