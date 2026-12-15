@@ -33,7 +33,11 @@
   to { transform: translateX(-25%); }
 }
 
-@media (hover: hover) {
+@media (width < 1024px) {
+  .productGallery[data-in-view] .galleryTrack { animation-play-state: running; }
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
   .productGallery:hover .galleryTrack { animation-play-state: running; }
 }
 
