@@ -3326,7 +3326,7 @@
       "sourceSha256": "b34b7553d02ffc69e0e52ff113d9bc6510848186f9cd8452967844089437c7ec",
       "disposition": "migrated",
       "destination": "packages/design-system/content/writing-standards.md",
-      "destinationSha256": "1e280d99501e9095ff1711ad4f686359b9f2ad1814f2f22983924ed0a59234d8"
+      "destinationSha256": "27f055cb90ca396ed2e1531fd7bffbdde476736a9e12513533b4684f15026d39"
     },
     {
       "source": "copy/copy-library.meta.json",

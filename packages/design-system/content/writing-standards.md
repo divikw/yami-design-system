@@ -39,7 +39,7 @@ Right: "1. Enter the code in the Promo Code field. 2. Click Apply. 3. The discou
 
 ## Reviewing product copy
 
-Cite the relevant section, identify the impact on the shopper and give a replacement. Classify findings as violations of an approved rule, optional improvements or items awaiting verification. Check critical amounts, eligibility, transaction state and action results before release. Record missing business evidence or untested behavior explicitly. Verify accessible names, field errors and dynamic feedback in the actual interface.
+Cite the relevant section and identify the impact on the shopper. Give a replacement for wording issues. For layout issues alone, keep the copy and describe which locale and screen state need a layout change. Classify findings as violations of an approved rule, optional improvements or items awaiting verification. Check critical amounts, eligibility, transaction state and action results before release. Record missing business evidence or untested behavior explicitly. Verify accessible names, field errors and dynamic feedback in the actual interface.
 
 ## Verb discipline
 
@@ -47,12 +47,19 @@ Cite the relevant section, identify the impact on the shopper and give a replace
 - **Imperative** for CTAs: "Apply", "Submit", "Return"
 - **Active voice**: "The system charges your card" not "Your card is charged"
 
-## Length discipline
+## Fitting copy to the interface
 
-- **Buttons / labels**: 1-4 words
+Treat available space as a guide when drafting, rewriting, reviewing or localizing copy. Preserve meaning, eligibility, prices, units, timing and action outcomes. Keep approved terms, natural phrasing and the YAMI voice. A word or character count cannot establish fit across fonts and languages.
+
+1. Inspect the relevant screen and state. In Figma, check the frame, text styles, resizing and line limits. On a running page, inspect the rendered layout at the target viewport. For a screenshot, use nearby text and visible breaks as a scale. State what you estimated and which dimensions, fonts or behaviors remain unknown.
+2. Measure the text area after padding, borders, icons, gaps and adjacent controls. If you already have the text box, use it directly. Check fixed and flexible dimensions, line height, wrapping, clipping and ellipsis. A growing paragraph can use another line if the next control stays accessible.
+3. Try each locale with representative values and longer valid substitutions at the narrowest supported width. Localize adjacent controls too, since their widths affect the space left for the text. Preserve inline styles and groups of words that must stay together. Wait for fonts to load. Check actual glyph widths, line breaks and visible height with the correct font family, size, weight and spacing. Compare the full text with the visible result, including any line clamp. Report the tested conditions separately from estimates. Treat a plain-text simulation that omits layout constraints as an estimate.
+4. Recommend one clear version. Offer a shorter version only if it helps and preserves the decision. If shortening would hide a condition, make room for it. For example, when a gift wrap fee is charged per item, keep “$2.00 per item” visible beside the option or on a second line before selection. “$2.00” alone could imply a single charge for the order.
+
+- **Buttons / labels**: name the action or object clearly, even when space is tight.
 - **Empty states**: Explain why the state is empty. Include a next action when one is available and useful.
 - **Error messages**: identify the issue and give a corrective action when available
-- **Confirmations**: 1 sentence result + optional 1 sentence next steps
+- **Confirmations**: state the result and include next steps when useful.
 
 Keep labels brief while preserving any information needed to make the decision. Use short sentences, concrete nouns and familiar verbs. Explain a necessary term when the audience may not know it.
 
