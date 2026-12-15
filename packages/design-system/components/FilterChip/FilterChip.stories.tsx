@@ -262,9 +262,10 @@ export const Showcase: Story = {
       if (
         productFilter.getAttribute("aria-pressed") !== "true" ||
         style.backgroundColor !== "rgb(255, 255, 255)" ||
+        style.borderColor !== "rgba(0, 0, 0, 0)" ||
         style.boxShadow !== "rgba(0, 0, 0, 0.87) 0px 0px 0px 1px inset"
       ) {
-        throw new Error("Outlined FilterChip selected state is not outlined");
+        throw new Error("Selected outlined FilterChip must show only the selected stroke");
       }
     });
   },
