@@ -3,6 +3,18 @@ import { Skeleton, type ProductListItem } from "@yami/design-system";
 import { createCollectionProductFilters, filterCollectionProducts } from "./CollectionProductFilters";
 import styles from "./CollectionHeroGallery.module.css";
 
+function observeGalleryVisibility(gallery: HTMLDivElement | null) {
+  if (!gallery || typeof IntersectionObserver === "undefined") return;
+  const observer = new IntersectionObserver(([entry]) => {
+    gallery.toggleAttribute("data-in-view", entry.isIntersecting);
+  });
+  observer.observe(gallery);
+  return () => {
+    observer.disconnect();
+    gallery.removeAttribute("data-in-view");
+  };
+}
+
 export function createCollectionHeroGallery(products: ProductListItem[], loading = false) {
   const featured = filterCollectionProducts(products, createCollectionProductFilters(products));
   const selected = new Map<string, { id: string; src: string; alt: string }>();
@@ -18,7 +30,7 @@ export function createCollectionHeroGallery(products: ProductListItem[], loading
   const rows = [images.filter((_, i) => i % 2 === 0), images.filter((_, i) => i % 2 === 1)];
 
   return (
-    <div className={styles.productGallery}>
+    <div ref={loading ? undefined : observeGalleryVisibility} className={styles.productGallery}>
       {rows.map((row) => (
         <div key={row[0].id} className={styles.galleryTrack}>
           {[0, 1, 2, 3].map((copy) => (

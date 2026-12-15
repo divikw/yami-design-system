@@ -7,6 +7,7 @@ import "@yami/design-system/styles/fonts.css";
 import "@yami/design-system/tokens.css";
 import "@yami/design-system/styles/base.css";
 import { TopicLandingPage, createTopicLandingPageFixture } from "@yami/prototypes/topic-landing-page";
+import { createCollectionHeroGallery } from "../../../packages/prototypes/pages/TopicLandingPage/CollectionHeroGallery";
 
 const imageSrc = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450"><rect width="800" height="450" fill="white"/></svg>');
 
@@ -129,6 +130,31 @@ test("brand collection modules enter once, including inside a scrolling preview"
   } finally {
     root.unmount();
     host.remove();
+  }
+});
+
+test("the mobile collection gallery only scrolls while visible and keeps its stagger", async () => {
+  const viewport = { width: innerWidth, height: innerHeight };
+  const host = document.body.appendChild(document.createElement("div"));
+  host.style.cssText = "height: 300px; overflow-y: auto";
+  const root = createRoot(host);
+  try {
+    await page.viewport(390, 812);
+    const { waterfall } = createTopicLandingPageFixture("zh");
+    flushSync(() => root.render(<div style={{ height: 900 }}>{createCollectionHeroGallery(waterfall.products)}</div>));
+    const tracks = host.getAnimations({ subtree: true });
+    expect(tracks.map(track => track.effect?.getTiming().duration)).toEqual([42000, 42000]);
+    expect(tracks.map(track => track.effect?.getTiming().delay)).toEqual([0, -3500]);
+    const states = () => tracks.map(track => track.playState);
+    await expect.poll(states).toEqual(["running", "running"]);
+    host.scrollTop = 500;
+    await expect.poll(states).toEqual(["paused", "paused"]);
+    host.scrollTop = 0;
+    await expect.poll(states).toEqual(["running", "running"]);
+  } finally {
+    root.unmount();
+    host.remove();
+    await page.viewport(viewport.width, viewport.height);
   }
 });
 
