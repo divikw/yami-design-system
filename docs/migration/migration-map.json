@@ -4192,7 +4192,7 @@
       "sourceSha256": "2f04104eccb0ab978a60e11ac2286d8d0abedf1fcf7e291f598e693f580d05d8",
       "disposition": "migrated",
       "destination": "packages/design-system/principles/validators/_shared.ts",
-      "destinationSha256": "96efd8c24e80e785e929e96c56eae4c806a2f0da7f10bc333157b58545c7b306"
+      "destinationSha256": "5d6b900acbd774c0073d4c10471403e44d30c9389ade5be31ec265d000466b72"
     },
     {
       "source": "principles/validators/border-strength.ts",
@@ -4220,7 +4220,7 @@
       "sourceSha256": "c52fe2b39b1d9a36cadd0fd106022527fef334d296e4f5d06104d31e9fc7ba25",
       "disposition": "migrated",
       "destination": "packages/design-system/principles/validators/emphasis-limit.ts",
-      "destinationSha256": "644f51a29c3451858940eb60d1ff84592b143cee006298251c25d4959b7371c7"
+      "destinationSha256": "fc1770bea3d85d49c1ec201f488592fba62198d9e7ad63de919df4e4e2db3f55"
     },
     {
       "source": "principles/validators/focus-style.ts",
@@ -4303,7 +4303,7 @@
       "sourceSha256": "7cb6b7b9d8dd24ff1f1476d68e207702136671a359d224c04fcd29845d04d6ee",
       "disposition": "migrated",
       "destination": "packages/design-system/principles/validators/type-hierarchy.ts",
-      "destinationSha256": "7cb6b7b9d8dd24ff1f1476d68e207702136671a359d224c04fcd29845d04d6ee"
+      "destinationSha256": "b4e43a014027280e6c05fe9ebd1ca805d776ef9838ae636a8df8024b8571ef77"
     },
     {
       "source": "readiness-baseline.json",

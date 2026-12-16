@@ -16,7 +16,7 @@
  */
 
 import type { ValidationContext, Validator, Violation } from '../schema'
-import { findJsxElements, result } from './_shared'
+import { findJsxElements, isPrototypeDesign, result } from './_shared'
 
 // Component examples files are palettes of variants, not renderings of a
 // single screen. Each example typically renders alone in the Playground.
@@ -27,16 +27,18 @@ export const emphasisLimit: Validator = {
   title: 'Emphasis 数量',
   severity: 'error',
   check(code, context?: ValidationContext) {
-    if (context?.filename && EXEMPT_FILENAME_MARKERS.some((m) => context.filename?.includes(m))) {
+    if (context?.filename && !isPrototypeDesign(context.filename) && EXEMPT_FILENAME_MARKERS.some((m) => context.filename?.includes(m))) {
       return { pass: true, violations: [] }
     }
-    const hits = findJsxElements(code, /Button(?:Link)?/).filter((h) => h.props.variant === 'emphasis')
+    const hits = findJsxElements(code, /Button(?:Link)?/).filter(
+      (h) => h.props.variant === 'emphasis' || h.props.variant === '"emphasis"' || h.props.variant === "'emphasis'",
+    )
     if (hits.length <= 1) return { pass: true, violations: [] }
 
     // Flag every occurrence after the first; first remains the canonical CTA.
     const violations: Violation[] = hits.slice(1).map((hit) => ({
       ruleId: 'emphasis-limit',
-      message: `Multiple <Button variant="emphasis"> on the same screen (${hits.length} found). Rule emphasis-limit allows exactly 1.`,
+      message: `Multiple <Button variant="emphasis"> on the same screen (${hits.length} found). Rule emphasis-limit allows at most 1.`,
       severity: 'error' as const,
       locations: [hit.location],
       suggestion:

@@ -54,12 +54,18 @@ importers:
       ajv:
         specifier: 8.20.0
         version: 8.20.0
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
       eslint:
         specifier: 10.15.0
         version: 10.15.0(supports-color@8.1.1)
       eslint-plugin-react-hooks:
         specifier: 7.1.1
         version: 7.1.1(eslint@10.15.0(supports-color@8.1.1))(supports-color@8.1.1)
+      fflate:
+        specifier: 0.8.3
+        version: 0.8.3
       globals:
         specifier: 17.14.0
         version: 17.14.0

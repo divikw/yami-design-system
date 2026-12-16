@@ -14,7 +14,7 @@
  */
 
 import type { ValidationContext, Validator, Violation } from '../schema'
-import { findAll, result } from './_shared'
+import { findAll, isPrototypeDesign, result } from './_shared'
 
 const FONT_SIZE_REF = /var\(\s*(--font-size-[a-z0-9-]+)/gi
 
@@ -34,7 +34,7 @@ export const typeHierarchy: Validator = {
   title: '字体层级上限',
   severity: 'warning',
   check(code, context?: ValidationContext) {
-    if (context?.filename && EXEMPT_FILENAME_MARKERS.some((m) => context.filename?.includes(m))) {
+    if (context?.filename && !isPrototypeDesign(context.filename) && EXEMPT_FILENAME_MARKERS.some((m) => context.filename?.includes(m))) {
       return { pass: true, violations: [] }
     }
 

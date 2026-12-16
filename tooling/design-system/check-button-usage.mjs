@@ -53,6 +53,8 @@ export function checkButtonUsage(code, filename = "source.tsx") {
     const host = opening(node);
     const component = host && components.get(host.tagName.getText(source));
     if (component === "Button") {
+      const type = attribute(host, "type");
+      if (type) report(type, "YAMI Button uses htmlType instead of type. Set htmlType='submit' to submit a form.");
       for (const name of ["href", "as", "asChild"]) {
         const attr = attribute(host, name);
         if (attr) report(attr, `Button does not support ${name}; use an anchor with href for navigation.`);
@@ -96,7 +98,7 @@ async function checkRepository() {
       }
     }
   }
-  for (const directory of ["apps", "packages/design-system/components", "packages/prototypes/pages"]) await walk(path.join(root, directory));
+  for (const directory of ["apps", "packages/design-system/components", "packages/prototypes/pages", "packages/prototypes/design"]) await walk(path.join(root, directory));
   if (failed) process.exitCode = 1;
   else console.log(`Button usage contracts verified in ${count} TSX files (explicit props, redirects, group names and sizes).`);
 }
