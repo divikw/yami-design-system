@@ -24,7 +24,23 @@ export function CouponCodeForm({ locale, onRedeem, compact = false, embeddedActi
   const [error, setError] = useState("");
   const codeId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  return <form className={`${styles.couponForm} ${compact ? styles.couponDrawerForm : ""}`} data-embedded-action={embeddedAction || undefined} noValidate onSubmit={(event) => { event.preventDefault(); const message = code.trim() ? onRedeem(code.trim()) : t.codeRequired; setError(message); if (message) inputRef.current?.focus(); }}>
+  return <form
+    className={`${styles.couponForm} ${compact ? styles.couponDrawerForm : ""}`}
+    data-embedded-action={embeddedAction || undefined}
+    noValidate
+    onKeyDown={(event) => {
+      if (event.key === "Enter" && event.repeat && !event.nativeEvent.isComposing) {
+        event.preventDefault();
+      }
+    }}
+    onSubmit={(event) => {
+      event.preventDefault();
+      const trimmed = code.trim();
+      const message = trimmed ? onRedeem(trimmed) : t.codeRequired;
+      setError(message);
+      if (message) inputRef.current?.focus();
+    }}
+  >
     <label className={compact ? styles.srOnly : undefined} htmlFor={codeId}>{t.code}</label>
     <Input ref={inputRef} id={codeId} name="promoCode" placeholder={compact ? t.code : undefined} autoComplete="off" spellCheck={false} density="compact" fullWidth value={code} error={error} action={embeddedAction ? { label: t.redeem, htmlType: "submit" } : undefined} onChange={(event) => { setCode(event.target.value); setError(""); }} />
     {!embeddedAction && <Button className={`${styles.actionLink} ${styles.couponAction}`} size="md" variant="tertiary" htmlType="submit">{t.redeem}</Button>}
