@@ -1,12 +1,50 @@
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { expect, test, vi } from "vitest";
+import { assert, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { CartPage } from "../../../packages/prototypes/pages/CartPage/CartPage";
+import { CouponCodeForm } from "../../../packages/prototypes/pages/CartPage/CartPage.components";
 import { createCartPageFixture } from "../../../packages/prototypes/pages/CartPage/fixtures";
 import "@yami/design-system/tokens.css";
 import "@yami/design-system/styles/fonts.css";
 import "@yami/design-system/styles/base.css";
+
+test.each([false, true])("coupon redemption runs once per Enter press (embedded action: %s)", async (embeddedAction) => {
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  const onRedeem = vi.fn(() => embeddedAction ? "Invalid code" : "");
+  try {
+    flushSync(() => root.render(
+      <CouponCodeForm locale="en" compact={embeddedAction} embeddedAction={embeddedAction} onRedeem={onRedeem} />
+    ));
+    const input = page.getByRole("textbox", { name: "Promo code" });
+    const redeem = page.getByRole("button", { name: "Redeem" });
+    await input.fill("  DEMO10  ");
+    await userEvent.keyboard("{Enter>5/}");
+    expect(onRedeem).toHaveBeenCalledTimes(1);
+    expect(onRedeem).toHaveBeenCalledWith("DEMO10");
+    await expect.element(input).toHaveFocus();
+
+    await userEvent.keyboard("{Enter}");
+    expect(onRedeem).toHaveBeenCalledTimes(2);
+    await redeem.click();
+    expect(onRedeem).toHaveBeenCalledTimes(3);
+
+    redeem.element().focus();
+    await userEvent.keyboard("{Enter>5/}");
+    expect(onRedeem).toHaveBeenCalledTimes(4);
+
+    const composing = new KeyboardEvent("keydown", {
+      key: "Enter", repeat: true, isComposing: true, bubbles: true, cancelable: true,
+    });
+    input.element().dispatchEvent(composing);
+    expect(composing.defaultPrevented).toBe(false);
+  } finally {
+    root.unmount();
+    container.remove();
+  }
+});
 
 test.each([375, 1440])("coupon changes are staged until Save and discarded by Close or Escape at %ipx", async (width) => {
   const viewport = { width: innerWidth, height: innerHeight };
@@ -202,6 +240,7 @@ test.each([375, 1440])("cart feedback expires and repeated additions restart its
     flushSync(() => root.render(<CartPage {...fixture} />));
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const add = page.getByRole("button", { name: `Add to cart ${item.title}`, exact: true }).element();
+    assert.instanceOf(add, HTMLButtonElement);
     const merchantTopBefore = container.querySelector('main')!.getBoundingClientRect().top;
     flushSync(() => add.click());
     expect(container.querySelector('[role="status"]')?.textContent).toContain("Added to cart");
