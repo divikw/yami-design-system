@@ -22,7 +22,7 @@ body{margin:0;background:var(--surface-secondary);color:var(--text-primary);font
 @media(max-width:640px){#variants{padding:6px 8px;font-size:13px}#variants strong{display:none}#variants a{padding:10px 8px}}
 `;
 
-export async function bundlePreview(root, story, commit = "local") {
+export async function bundlePreview(root, story, commit = "local", { matchCanvasStyles = false } = {}) {
   root = await realpath(root);
   const base = path.join(root, "packages/prototypes");
   const design = path.join(base, "design");
@@ -34,7 +34,7 @@ export async function bundlePreview(root, story, commit = "local") {
     format: "iife", platform: "browser", target: "es2022", jsx: "automatic", charset: "utf8",
     stdin: {
       contents: 'import "@yami/design-system/tokens.css"; import "@yami/design-system/styles/fonts.css"; import "@yami/design-system/styles/base.css";\n' +
-        await readFile(browserEntry, "utf8"),
+        (matchCanvasStyles ? 'import "story-classes.css";' : "") + await readFile(browserEntry, "utf8"),
       resolveDir: base, loader: "jsx",
     },
     define: { "process.env.NODE_ENV": '"production"', "import.meta.env.DEV": "false" },
@@ -43,6 +43,15 @@ export async function bundlePreview(root, story, commit = "local") {
     plugins: [{
       name: "selected-canvas-story",
       setup(ctx) {
+        if (matchCanvasStyles) {
+          // esbuild avoids global selectors when shortening CSS module names. Empty rules
+          // reserve literal identifiers in a self-contained story and disappear from the output.
+          ctx.onResolve({ filter: /^story-classes\.css$/ }, () => ({ path: file, namespace: "story-classes" }));
+          ctx.onLoad({ filter: /.*/, namespace: "story-classes" }, async () => {
+            const names = new Set((await readFile(file, "utf8")).match(/[a-zA-Z_][\w-]*/g));
+            return { contents: Array.from(names, name => `.${name}{}`).join(""), loader: "css" };
+          });
+        }
         // Replace the host's eager glob with one explicit module. Keep Canvas's registry and render rules.
         ctx.onResolve({ filter: /^selected-story$/ }, () => ({ path: "selected-story", namespace: "preview" }));
         ctx.onLoad({ filter: /.*/, namespace: "preview" }, () => ({
@@ -51,6 +60,21 @@ export async function bundlePreview(root, story, commit = "local") {
             const select = () => ({ "./${story}": story });
             export { select as "import.meta.glob" };`,
         }));
+        // JS can interpolate a URL into a quoted mask. Keep those imports separate
+        // from CSS url() references, where esbuild handles the quoting itself.
+        ctx.onResolve({ filter: /\.svg$/ }, async args => {
+          if (args.kind === "url-token" || args.pluginData?.resolvingSvg) return;
+          const result = await ctx.resolve(args.path, {
+            kind: args.kind, importer: args.importer, resolveDir: args.resolveDir, pluginData: { resolvingSvg: true },
+          });
+          if (result.errors.length) return { errors: result.errors };
+          if (result.external) return;
+          return { path: result.path, suffix: "?preview-svg" };
+        });
+        ctx.onLoad({ filter: /\.svg$/, namespace: "file" }, async args => {
+          if (args.suffix !== "?preview-svg") return;
+          return { contents: "data:image/svg+xml;base64," + await readFile(args.path, "base64"), loader: "text" };
+        });
         ctx.onLoad({ filter: /\/packages\/.*\.tsx?$/ }, async args => {
           const source = await readFile(args.path, "utf8");
           if (!source.includes("import.meta.url")) return;
@@ -74,14 +98,17 @@ export async function bundlePreview(root, story, commit = "local") {
   });
   const js = result.outputFiles.find(f => f.path.endsWith(".js")).text;
   const css = result.outputFiles.find(f => f.path.endsWith(".css")).text;
+  const contentStyle = matchCanvasStyles ? "#screen{line-height:normal}" : "";
   const html = `<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; form-action 'none'; base-uri 'none'">
-<title>YAMI Preview</title><style>${css.replace(/<\/style/gi, "<\\/style")}${styles}</style>
+<title>YAMI Preview</title><style>${css.replace(/<\/style/gi, "<\\/style")}${styles}${contentStyle}</style>
 <div id="preview"></div><script>${js.replace(/<\/script/gi, "<\\/script")}</script></html>`;
   const files = {};
-  const dependencies = Object.keys(result.metafile.inputs).filter(name =>
-    name.startsWith("packages/") || name.startsWith("apps/"));
+  // A shared SVG imported both ways has two esbuild keys but only one file to hash.
+  const dependencies = [...new Set(Object.keys(result.metafile.inputs)
+    .filter(name => name.startsWith("packages/") || name.startsWith("apps/"))
+    .map(name => name.replace(/\.svg\?preview-svg$/, ".svg")))];
   for (const input of dependencies) {
     if (!input.startsWith("packages/prototypes/design/") || /\/design\/(projects|title)\.ts$/.test(input)) continue;
     if (!/\.(tsx?|jsx?|css|json|png|jpe?g|avif|webp|gif|svg)$/.test(input)) throw new Error("Review source file " + input);
@@ -128,7 +155,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     throw new Error("Usage: preview.mjs <design-relative.stories.tsx> UX-24 [--verify] [--team COMMENT_ID] [--local] [--deploy] [--post [--parent ID]]");
   }
   const dir = path.resolve("dist/preview", id);
-  const { prepare, verified } = await import("./delivery.mjs");
+  const { digest, prepare, verified } = await import("./delivery.mjs");
   if (!values.team && !values.verify && !values.post && !values.deploy) await prepare(dir, story, id, bundlePreview);
   const report = await verified(dir, story, id, bundlePreview);
   console.log("QA passed:", report.run, path.join(dir, "report.json"));
@@ -144,6 +171,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   let url;
   if (values.deploy) {
     const html = await readFile(path.join(dir, id + ".html"), "utf8");
+    if (digest(html) !== report.outputs[id + ".html"]) throw new Error("HTML changed before deployment");
     url = await deployPreview(html);
     console.log(url);
   }

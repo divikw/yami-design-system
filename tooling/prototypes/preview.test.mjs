@@ -41,6 +41,41 @@ test("bundle only the requested Canvas story and its local source dependencies",
   await assert.rejects(bundlePreview(root, "../sample.stories.tsx"), /story path/);
   await symlink(path.join(design, "sample.stories.tsx"), path.join(design, "linked.stories.tsx"));
   await assert.rejects(bundlePreview(root, "linked.stories.tsx"), /story path/);
+  await t.test("SVG URLs used in quoted CSS masks keep the original icon without nested quotes", async () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3 6l5 5 5-5"/></svg>';
+    await writeFile(path.join(design, "arrow.svg"), svg);
+    await writeFile(path.join(design, "mask.css"), '.icon { mask-image: url("./arrow.svg") }');
+    await writeFile(path.join(design, "mask.stories.tsx"), `
+      import "./mask.css";
+      import image from "./arrow.svg";
+      const arrow = new URL("./arrow.svg", import.meta.url).href;
+      export const First = { render: () => <span style={{ maskImage: 'url("' + arrow + '")' }}><span style={{ maskImage: 'url("' + image + '")' }}/></span> };
+    `);
+    const result = await bundlePreview(root, "mask.stories.tsx");
+    const script = result.html.split("<script>")[1];
+    assert.ok(script.includes("data:image/svg+xml;base64," + Buffer.from(svg).toString("base64")));
+    assert.doesNotMatch(script, /data:image\/svg\+xml,<svg/);
+    assert.match(result.html, /\.icon\{mask-image:url\(["']?data:image\/svg\+xml/);
+    assert.deepEqual(result.dependencies.filter(name => name.includes("arrow.svg")), ["packages/prototypes/design/arrow.svg"]);
+  });
+  await t.test("reserve literal story classes during CSS module minification", async () => {
+    await writeFile(path.join(design, "scope.module.css"), ".badge { --test-scope: 71px }");
+    await writeFile(path.join(design, "scope.stories.tsx"), `
+      import styles from "./scope.module.css";
+      export default { title: "YAMI/design/Scope" };
+      export const First = { render: () => <main className="a b c d e f g h i j k l m n o p q r s t u v w x y z A B C D E F G H I J K L M N O P Q R S T U V W X Y Z"><span className={styles.badge}>Scoped</span></main> };
+    `);
+    const normal = await bundlePreview(root, "scope.stories.tsx", "local", { matchCanvasStyles: false });
+    const build = () => bundlePreview(root, "scope.stories.tsx", "local", { matchCanvasStyles: true });
+    const scoped = await build();
+    assert.match(scoped.html, /#screen\{line-height:normal\}/);
+    assert.doesNotMatch(normal.html, /#screen\{line-height:normal\}/);
+    const name = scoped.html.match(/\.([\w-]+)\{--test-scope:\s*71px/)[1];
+    assert.doesNotMatch(name, /^[a-zA-Z]$/);
+    assert.ok(scoped.html.split("<script>")[1].includes(name));
+    assert.ok(scoped.html.length < normal.html.length * 1.05);
+    assert.equal((await build()).html, scoped.html);
+  });
 });
 
 test("online delivery requires a protected company project and verifies the exact preview", async () => {

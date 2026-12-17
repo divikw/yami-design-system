@@ -1,6 +1,25 @@
 import assert from "node:assert/strict";
 import { test } from "@playwright/test";
 import { checkRender } from "../../tooling/prototypes/verify-preview.mjs";
+import { captureView, compareViews } from "../../tooling/prototypes/audit.mjs";
+
+test("rejects a lost CSS mask even when the icon occupies less than 2% of the preview", async ({ page }) => {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3 6l5 5 5-5"/></svg>';
+  await page.setContent('<main style="height:200px"><div style="background:gray;width:16px;height:16px"></div></main>');
+  const root = page.locator("main");
+  async function capture(url) {
+    await root.locator("div").evaluate((icon, url) => {
+      icon.style.maskImage = "";
+      icon.style.maskImage = 'url("' + url + '")';
+    }, url);
+    return captureView(page, root);
+  }
+  const canvas = await capture("data:image/svg+xml," + encodeURIComponent(svg));
+  const offline = await capture("data:image/svg+xml;base64," + Buffer.from(svg).toString("base64"));
+  assert.equal(canvas.inlineMasks, 1);
+  assert.equal((await compareViews(canvas, offline)).different, 0);
+  await assert.rejects(compareViews(canvas, await capture("data:image/svg+xml," + svg)), /Lost inline image masks/);
+});
 
 test("rejects HTTP 200 shells, runtime exceptions and broken images", async ({ page }) => {
   await page.route("http://localhost/**", route => route.fulfill({

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -79,6 +79,11 @@ test("reject stale, mismatched and superseded artifacts even when the previous H
   await assert.rejects(verified(dir, story, "QA-1"), /Changed since QA/);
   await writeFile(path.join(dir, "QA-1.html"), "html");
   await assert.rejects(prepare(dir, story, "QA-1", () => { throw new Error("build failed"); }), /build failed/);
+  const failed = JSON.parse(await readFile(path.join(dir, "report.json"), "utf8"));
+  for (const file of ["local-preview.mjs", "deploy-preview.mjs", "team-preview.mjs"]) {
+    const name = "tooling/prototypes/" + file;
+    assert.equal(failed.tools[name], digest(await readFile(name)));
+  }
   await assert.rejects(verified(dir, story, "QA-1"), /No successful/);
 });
 
