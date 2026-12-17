@@ -103,3 +103,27 @@ test("capture detects end and transient shifts, lost focus, and differences agai
   assert.equal(transient.steps[0].movement.dx, 0);
   assert.ok(transient.steps[0].movement.peakX > 1);
 });
+
+test("template search separates source pages, local patterns and retained screenshots", () => {
+  const root = path.resolve(import.meta.dirname, "../..");
+  const catalog = JSON.parse(readFileSync(path.join(root, "packages/design-guidance/templates.json")));
+  assert.equal(new Set(catalog.map(row => row.id)).size, catalog.length);
+  for (const row of catalog.filter(row => row.kind !== "reference")) {
+    assert.ok(row.source.startsWith("packages/prototypes/pages/") && row.limit);
+    assert.ok(readFileSync(path.join(root, row.source), "utf8").length);
+  }
+  assert.deepEqual(catalog.filter(row => row.kind === "reference").map(row => row.id),
+    "01 02 03 05 06 09 10 11 12 14 15 16 17 18 19 20 21 23".split(" ").map(n => "ref-" + n));
+  const find = query => lookup("--templates", query);
+  assert.equal(find("购物车").page[0].id, "cart");
+  assert.equal(find("Search Results").page[0].id, "results");
+  assert.deepEqual(find("订单记录").page, []);
+  assert.equal(find("订单记录").module[0].id, "filters");
+  assert.deepEqual(find("账户中心").reference.slice(0, 2).map(row => row.id), ["ref-03", "ref-11"]);
+  assert.equal(find("编辑资料").reference[0].product, "SHOP.COM");
+  assert.equal(find("Notification preferences").module[0].id, "disclosure");
+  assert.deepEqual(find("通知偏好").reference.map(row => row.id), ["ref-09", "ref-18"]);
+  assert.deepEqual(find("email validation").page, []);
+  assert.equal(find("email validation").reference[0].id, "ref-20");
+  assert.throws(() => find("cartography"), e => e.status === 1 && !JSON.parse(e.stdout).count);
+});

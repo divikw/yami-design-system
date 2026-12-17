@@ -56,10 +56,44 @@ def passages(source, query, limit):
     return results
 
 
+def templates(query, limit):
+    catalog = json.loads((GUIDE / "templates.json").read_text())
+    groups = {"page": [], "module": [], "reference": []}
+    text = " ".join(query.casefold().split())
+    for row in catalog:
+        terms = [row["title"], *row["match"]]
+        if text == row["id"]:
+            terms.append(text)
+        if row["kind"] == "reference":
+            terms.append(row["product"])
+        matches = []
+        for term in terms:
+            term = term.casefold()
+            if term.isascii():
+                if re.search(r"(?<![a-z0-9])" + re.escape(term) + r"(?![a-z0-9])", text):
+                    matches.append(term)
+            elif term in text:
+                matches.append(term)
+        if not matches and row.get("type") == text:
+            matches.append(text)
+            row = dict(row, categoryOnly=True)
+        if matches:
+            hit = {key: value for key, value in row.items() if key != "match"}
+            groups[row["kind"]].append(dict(hit, matched=max(matches, key=len)))
+    for kind, hits in groups.items():
+        hits.sort(key=lambda hit: (not hit.get("categoryOnly"), hit["matched"] == text, len(hit["matched"])), reverse=True)
+        groups[kind] = hits[:limit]
+    return {
+        "input": query, "count": sum(map(len, groups.values())), **groups,
+        "policy": "核对同任务整页，再选局部模块。参考图只用于构图，按 YAMI 契约实现。缺少适用来源时记录缺口。",
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("query")
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--templates", action="store_true", help="Find maintained pages, modules and P4.1 references (-n per group)")
     group.add_argument("--domain", choices=CSV_CONFIG)
     group.add_argument("--stack", choices=AVAILABLE_STACKS)
     group.add_argument("--source", choices=SOURCES)
@@ -68,6 +102,10 @@ def main():
     args = parser.parse_args()
     if not args.query.strip():
         parser.error("A query is required")
+    if args.templates:
+        result = templates(args.query, args.n)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0 if result["count"] else 1
     query = args.query
     for phrase, terms in ALIASES.items():
         if args.stack and phrase in ("表单验证", "表单校验"):

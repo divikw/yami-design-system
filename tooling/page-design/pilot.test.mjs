@@ -36,7 +36,7 @@ test("page trial binds an isolated task to its guide, tools, sketches and report
   cpSync(path.join(root, library), path.join(cwd, library), { recursive: true });
   for (const file of [entry, "tooling/page-design/visible.mjs", "tooling/page-design/delivery.md", "tooling/page-design/review.md",
     "tooling/page-design/check-flow.mjs", "tooling/page-design/lookup.py", "tooling/page-design/preference.py",
-    "packages/design-guidance/agent-tools.md", "packages/design-guidance/preferences.json",
+    "packages/design-guidance/agent-tools.md", "packages/design-guidance/preferences.json", "packages/design-guidance/templates.json",
     ".agents/skills/page-design/SKILL.md", guide, "packages/design-guidance/review.md", "packages/design-guidance/cases.md", ...principles])
     put(file, readFileSync(path.join(root, file)));
   const rules = library + "/ui-ux-pro-max/data/ux-guidelines.csv";
@@ -46,7 +46,7 @@ test("page trial binds an isolated task to its guide, tools, sketches and report
   const pack = cmd(entry, "pack", "report.json", "releases");
   assert.equal(pack.status, 0, pack.stderr);
   rmSync(path.join(cwd, "tooling/page-design"), { recursive: true });
-  for (const file of principles) rmSync(path.join(cwd, file));
+  for (const file of [...principles, "packages/design-guidance/templates.json"]) rmSync(path.join(cwd, file));
   const release = pack.stdout.trim();
   const run = (step, id = "UX-1") => cmd(path.join(release, entry), step, id);
   const link = path.join(cwd, ".local/share/multica/mcp/yami-design-system/preview.mjs");
@@ -59,6 +59,10 @@ test("page trial binds an isolated task to its guide, tools, sketches and report
   rmSync(path.join(cwd, guide));
   assert.equal(run("load").status, 0);
   const receipt = JSON.parse(readFileSync(path.join(cwd, "dist/page-design/UX-1/load.json"), "utf8"));
+  const templates = "packages/design-guidance/templates.json";
+  assert.equal(receipt.files[templates], sha(readFileSync(path.join(root, templates))));
+  const matches = execFileSync("python3", ["tooling/page-design/lookup.py", "--templates", "订单记录"], { cwd, env, encoding: "utf8" });
+  assert.deepEqual(JSON.parse(matches).reference.map(row => row.product), ["Linear", "Notion"]);
   const search = execFileSync("python3", ["tooling/page-design/lookup.py", "保存失败"], { cwd, env, encoding: "utf8" });
   assert.equal(JSON.parse(search).results[0].Issue, "Preserve Input After Failed Submit");
   assert.equal(receipt.files[rules], sha(readFileSync(path.join(cwd, rules))));

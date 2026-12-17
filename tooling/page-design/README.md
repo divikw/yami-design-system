@@ -7,7 +7,7 @@
 在有本机 v4 的可信工具仓库根目录运行。使用与目标 checkout 同一提交、刚通过原型 `--verify` 的 v4 报告。报告只用于核对工具版本，不把历史题目、答案或图片传给新任务。工具位置沿用[本机原型流程](../mcp/README.md)。
 
 ```sh
-node --test tooling/page-design/*.test.mjs
+pnpm test:page-design
 node tooling/page-design/pilot.mjs pack "$REPORT" "$HOME/.local/share/multica/yami-page-design"
 ```
 

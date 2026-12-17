@@ -19,7 +19,7 @@ const helper = "tooling/page-design/visible.mjs";
 const guides = [".agents/skills/page-design/SKILL.md", "packages/design-guidance/README.md",
   "packages/design-guidance/review.md", "packages/design-guidance/cases.md",
   "packages/design-guidance/principles/visual-standards.md", "packages/design-guidance/principles/page-decisions.md",
-  "packages/design-guidance/preferences.json", "packages/design-guidance/agent-tools.md",
+  "packages/design-guidance/preferences.json", "packages/design-guidance/templates.json", "packages/design-guidance/agent-tools.md",
   "tooling/page-design/lookup.py", "tooling/page-design/preference.py", "tooling/page-design/check-flow.mjs",
   helper, library + "/sources.json", ...Object.keys(pinnedReferences)];
 const qaHelper = "packages/prototypes/design/page-design-visible.mjs";
