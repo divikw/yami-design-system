@@ -6,7 +6,15 @@ if (designIssues.length || prototypeProjects.length !== 1) {
 }
 const [project] = prototypeProjects;
 document.title = project.name;
-const root = createRoot(document.querySelector("#preview"));
+const host = document.querySelector("#preview");
+const root = createRoot(host);
+// Verification must cover every page even when no switcher is rendered.
+host.dataset.targets = JSON.stringify(project.variants.flatMap(v => project.pages.map(page => ({
+  query: new URLSearchParams({
+    variant: v.id, path: page.value, locale: v.fixedLocale ?? "en", theme: "light", project: project.id,
+  }).toString(),
+  mobile: Boolean(v.fixedPreviewMode || v.maxPreviewWidth <= 1023),
+}))));
 
 function navigate(hash) {
   if (window.self === window.top) location.hash = hash;
@@ -25,19 +33,33 @@ function render(hash = location.hash) {
   document.documentElement.lang = locale === "zh" ? "zh-CN" : locale;
   document.documentElement.classList.toggle("dark", theme === "dark");
   root.render(<>
-    <nav id="variants" aria-label="设计方案" data-project={project.id}>
-      <strong>{project.name}</strong>
-      {project.variants.map(v => <a key={v.id} href={link(v.id, project.pages[0].value, v.fixedLocale)}
-        data-mobile={Boolean(v.fixedPreviewMode || v.maxPreviewWidth <= 1023)}
-        aria-current={current.id === v.id ? "page" : undefined}>{v.name}</a>)}
-      {project.pages.length > 1 && <select aria-label="页面" value={path}
-        onChange={e => { navigate(hrefFor(e.target.value)); }}>
-        {project.pages.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}
-      </select>}
-    </nav>
-    <div id="screen" key={current.id} style={{ maxWidth: current.maxPreviewWidth }}>
-      <Preview path={path} locale={locale} theme={theme} hrefFor={hrefFor} />
+    <div id="preview-frame" key={current.id} style={{ maxWidth: current.maxPreviewWidth }}>
+      <div id="screen">
+        <Preview path={path} locale={locale} theme={theme} hrefFor={hrefFor} />
+      </div>
     </div>
+    {project.variants.length > 1 && <>
+      <button id="preview-switch" type="button" popoverTarget="yami-preview-variants"
+        aria-label="切换设计方案" title="切换设计方案">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round">
+          <path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/>
+        </svg>
+      </button>
+      <nav id="yami-preview-variants" popover="auto" aria-label="设计方案">
+        <strong>{project.name}</strong>
+        {project.variants.map(v => <a key={v.id} href={link(v.id, path, v.fixedLocale)}
+          onClick={e => e.currentTarget.parentElement.hidePopover()}
+          aria-current={current.id === v.id ? "page" : undefined}>{v.name}</a>)}
+        {project.pages.length > 1 && <select aria-label="页面" value={path}
+          onChange={e => {
+            e.currentTarget.parentElement.hidePopover();
+            navigate(hrefFor(e.target.value));
+          }}>
+          {project.pages.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}
+        </select>}
+      </nav>
+    </>}
   </>);
 }
 window.addEventListener("hashchange", () => render());

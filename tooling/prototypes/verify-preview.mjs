@@ -171,7 +171,10 @@ export async function checkRender(page, url, selector, qa, screenshot) {
     fonts = await renderedFonts(page, selector);
     shopping = await readShelf(root);
     if (shopping?.warnings.length) console.warn("Review product selection and layout:", shopping.warnings);
-    if (screenshot) view = await captureView(page, root, screenshot);
+    if (screenshot) {
+      if (selector === "#screen") await checkOfflineLayout(page);
+      view = await captureView(page, root, screenshot);
+    }
     accessibility.initial = await scanAccessibility(page, selector, "initial");
     const interactive = await root.locator("button, a[href], input, select, textarea, [role=button], [role=tab]").count();
     if (interactive && !qa) throw new Error("Missing interaction test. Add a sibling <story>.qa.mjs");
@@ -206,6 +209,22 @@ export function previewViewports(mobile) {
   return mobile ? [[390, 900], [360, 900]] : [[1440, 900], [1280, 900], [1366, 768], [1024, 768]];
 }
 
+export async function previewTargets(page) {
+  const data = await page.locator("#preview[data-targets]").getAttribute("data-targets", { timeout: 5000 });
+  const targets = JSON.parse(data);
+  if (!Array.isArray(targets) || !targets.length) throw new Error("No preview targets");
+  return targets;
+}
+
+export async function checkOfflineLayout(page) {
+  const fillsViewport = await page.locator("#screen").evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    return rect.top === 0 && Math.abs(rect.height - innerHeight) < 1;
+  });
+  if (!fillsViewport || await page.locator("#preview > nav[popover]").isVisible())
+    throw new Error("Offline preview must fill the viewport with the design switcher closed");
+}
+
 export async function verifyPreview(htmlPath, evidenceDir, qa) {
   const browser = await chromium.launch();
   const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "dev", "-H", "127.0.0.1", "-p", "0"],
@@ -216,18 +235,8 @@ export async function verifyPreview(htmlPath, evidenceDir, qa) {
     const results = [];
     const file = pathToFileURL(htmlPath).href;
     await offline.goto(file);
-    await offline.locator("#variants a").first().waitFor({ timeout: 5000 });
-    const targets = await offline.locator("#variants a").evaluateAll(links => links.flatMap(link => {
-      const params = new URLSearchParams(link.hash.slice(1));
-      params.set("project", link.parentElement.dataset.project);
-      const pages = [...document.querySelectorAll("#variants option")].map(o => o.value);
-      return (pages.length ? pages : [params.get("path")]).map(path => {
-        params.set("path", path);
-        return { query: params.toString(), mobile: link.dataset.mobile === "true" };
-      });
-    }));
+    const targets = await previewTargets(offline);
     await offline.close();
-    if (!targets.length) throw new Error("No preview targets");
     for (const [index, { query, mobile }] of targets.entries()) {
       for (const [width, height] of previewViewports(mobile)) {
         const evidence = {};

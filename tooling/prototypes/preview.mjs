@@ -12,14 +12,18 @@ const browserEntry = new URL("./preview-entry.jsx", import.meta.url);
 const styles = `
 *{box-sizing:border-box}
 body{margin:0;background:var(--surface-secondary);color:var(--text-primary);font:400 14px/1.45 var(--font-family-ios)}
-#preview{display:flex;flex-direction:column;height:100vh;height:100dvh}
-#variants{display:flex;align-items:center;flex:none;gap:4px;padding:10px 16px;overflow:auto;white-space:nowrap;background:var(--surface-primary);border-bottom:1px solid var(--divider-default)}
-#variants strong{margin-right:16px}
-#variants a{color:var(--text-secondary);text-decoration:none;padding:9px 12px;border-radius:8px}
-#variants a[aria-current]{background:var(--text-primary);color:var(--surface-primary)}
-#variants select{margin-left:auto;font:inherit}
-#screen{position:relative;contain:layout;overflow:auto;flex:1;width:100%;margin:auto;background:var(--surface-primary)}
-@media(max-width:640px){#variants{padding:6px 8px;font-size:13px}#variants strong{display:none}#variants a{padding:10px 8px}}
+#preview{height:100vh;height:100dvh}
+#preview > #preview-frame{contain:layout;height:100%;margin:auto}
+#screen{position:relative;overflow:auto;height:100%;background:var(--surface-primary)}
+/* Keep the switch above bottom navigation and checkout actions. */
+#preview > #preview-switch,#preview > #yami-preview-variants{--switch-bottom:calc(88px + env(safe-area-inset-bottom));position:fixed;inset:auto auto var(--switch-bottom) 16px;margin:0;background:var(--surface-primary);color:var(--text-primary);border:1px solid var(--divider-default);box-shadow:0 2px 12px #0002}
+#preview > #preview-switch{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;cursor:pointer}
+#preview > #yami-preview-variants{bottom:calc(var(--switch-bottom) + 48px);padding:8px;border-radius:14px;width:min(288px,100vw - 32px);max-height:calc(100dvh - var(--switch-bottom) - 64px);overflow:auto;overflow-wrap:anywhere}
+#preview > #yami-preview-variants strong,#preview > #yami-preview-variants a{display:block;padding:10px 12px;border-radius:8px}
+#preview > #yami-preview-variants a{color:inherit;text-decoration:none}
+#preview > #yami-preview-variants a:hover{background:var(--surface-secondary)}
+#preview > #yami-preview-variants a[aria-current]{background:var(--text-primary);color:var(--surface-primary)}
+#preview > #yami-preview-variants select{width:100%;margin-top:8px;padding:8px;font:inherit}
 `;
 
 export async function bundlePreview(root, story, commit = "local", { matchCanvasStyles = false } = {}) {
@@ -133,7 +137,7 @@ export function commentArgs(id, url, workspace, parent, run) {
   if (!/^[A-Z]+-\d+$/.test(id) || !/^[a-f0-9-]{36}$/.test(workspace)) throw new Error("Check the Multica workspace and issue");
   const dir = "dist/preview/" + id;
   const content = [
-    "已生成交互原型。可在页面顶部切换方案。",
+    "已生成交互原型。多方案原型可从左下角切换方案。",
     url && `[在线预览](${url}) · 需要 Vercel 项目访问权限。`,
     "下载 HTML 后可用浏览器离线打开。源码 ZIP 含本次原型代码和运行说明，需配合 YAMI 组件库使用。",
     "仅供团队内部评审。",
