@@ -5,9 +5,10 @@ import type { TopicLandingPageLocale } from "../TopicLandingPage/fixtures";
 import type { TopicLandingPageProps } from "../TopicLandingPage/TopicLandingPage.types";
 import type { createRelatedCollectionSections } from "./relatedCollections.fixture";
 
-export default function CollectionPageContent({ page, componentId, locale, device, mode }: {
+export default function CollectionPageContent({ page, componentId, relatedCollectionIds, locale, device, mode }: {
   page: TopicLandingPageProps;
   componentId: string;
+  relatedCollectionIds?: string[];
   locale: TopicLandingPageLocale;
   device: "pc" | "mobile";
   mode: TagMode;
@@ -24,7 +25,7 @@ export default function CollectionPageContent({ page, componentId, locale, devic
     return () => { active = false; };
   }, []);
   if (loadError) throw loadError;
-  const sections = createSections?.(componentId, locale, device);
+  const sections = createSections?.(componentId, locale, device, relatedCollectionIds);
   const soldOutIds = new Set(page.waterfall.products.filter(product => product.availability === "sold-out").map(product => product.id));
   const applyAvailability = (product: ProductListItem): ProductListItem =>
     soldOutIds.has(product.id) ? {
