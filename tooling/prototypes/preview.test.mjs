@@ -131,6 +131,7 @@ test("Multica replies carry both attachments and only include a link when it exi
   const args = commentArgs("UX-24", undefined, workspace, "thread-id");
   assert.ok(commentArgs("UX-24", undefined, workspace, undefined, "run-id").join(" ").includes("QA run run-id"));
   assert.ok(!args.join(" ").includes("在线预览"));
+  assert.ok(!args.join(" ").includes("页面顶部"));
   assert.deepEqual(args.slice(-6), ["--attachment", "dist/preview/UX-24/UX-24.html",
     "--attachment", "dist/preview/UX-24/UX-24-source.zip", "--parent", "thread-id"]);
   assert.ok(commentArgs("UX-24", "https://example.vercel.app", workspace).join(" ").includes("[在线预览](https://example.vercel.app)"));

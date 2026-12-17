@@ -66,7 +66,9 @@ The local flag publishes verified files to the current user's loopback service. 
 
 The offline bundle encodes SVG imports used by JavaScript as base64 so quotes in the SVG cannot invalidate inline CSS masks. If fewer inline image masks render offline than in Canvas during initial capture, verification fails even for a single small icon. Inspect icons that appear only after an interaction separately.
 
-For each target, compare the common visible area of the two screenshots below their toolbars. The visual summary counts pixels with an RGB channel difference above 32. Review drift above 2% or any width mismatch. These are review heuristics. Inspect below the fold and check transient states separately. Verify the actual rendered Latin fonts in the heading, body and price samples.
+The HTML opens directly on the prototype. A single variant has no review controls. For multiple variants, the lower-left button above the bottom action area opens a floating switcher. Escape dismisses it. Use product links for navigation between pages. Verification reads all variant and page combinations from the preview metadata and checks that the offline screen fills the viewport height with the switcher closed.
+
+For each target, compare the common visible area of the two screenshots excluding the Canvas toolbar. The visual summary counts pixels with an RGB channel difference above 32. Review drift above 2% or any width mismatch. These are review heuristics. Inspect below the fold and check transient states separately. Verify the actual rendered Latin fonts in the heading, body and price samples.
 
 The prototype container gets an axe scan before and after the interaction sequence. Serious and critical violations block delivery. Inspect each host’s accessibility warnings and manual checks. Record untested assistive technologies. Verify keyboard use, focus and temporary dialogs separately.
 
