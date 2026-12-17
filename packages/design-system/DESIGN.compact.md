@@ -18,9 +18,9 @@ projection: compact
 **Surface:** web · **Category:** E-Commerce — Chinese-American Asian grocery, U.S. market · **Voice:** direct, plain shopping language in the requested locale · **Mode:** Light + Dark
 **载体**：Web · **品类**：电商——华人亚洲食品，面向美国市场 · **语气**：按目标语言使用直接、平实的购物用语 · **主题**：浅色 + 深色
 
-**EN.** YAMI uses a white canvas with near-black ink in Light, and neutral-950/900 surfaces with light ink in Dark. One operational red ramp carries emphasis. No shadows that grow on hover. ProductCard media may zoom within fixed card geometry. No emoji in product UI. Numerals — every digit, every price — render in GT Walsheim; CN body text uses PingFang SC. Theme and `inverse` are independent: inverse means the opposite surface polarity inside either Theme.
+**EN.** YAMI uses a white canvas with near-black ink in Light, and neutral-950/900 surfaces with light ink in Dark. One operational red ramp carries emphasis. No shadows that grow on hover. ProductCard media may zoom within fixed card geometry. No emoji in product UI. Numerals — every digit, every price — render in GT Walsheim; Chinese UI text uses Noto Sans SC in Figma and native fonts in the product. Theme and `inverse` are independent: inverse means the opposite surface polarity inside either Theme.
 
-**中文。** 浅色主题使用纯白画布与近黑文字；深色主题使用 neutral-950/900 表面与浅色文字。操作红色阶承担强调语义。主题与 `inverse` 相互独立：inverse 表示当前主题内的反向表面，而不是深色模式。悬浮不放大阴影、产品 UI 内不用 emoji。**所有数字都用 GT Walsheim**——价格、计数、SKU 无一例外；中文正文用苹方 (PingFang SC)。
+**中文。** 浅色主题使用纯白画布与近黑文字；深色主题使用 neutral-950/900 表面与浅色文字。操作红色阶承担强调语义。主题与 `inverse` 相互独立：inverse 表示当前主题内的反向表面，而不是深色模式。悬浮不放大阴影、产品 UI 内不用 emoji。**所有数字都用 GT Walsheim**——价格、计数、SKU 无一例外；中文界面在 Figma 中使用 Noto Sans SC，在产品中使用系统中文字体。
 
 ---
 
@@ -41,6 +41,7 @@ Beyond these five anchors: a 50→950 neutral ramp (`#FAFAFA → #0A0A0A`) for c
 ## Typography — 4 levels, GT Walsheim numerals
 
 - **GT Walsheim** — every digit, every price, every Latin character. Normal text uses 400; ordinary emphasis uses `--font-weight-emphasize`: EN 500 / CN and KO 600 via `lang`, at every breakpoint. Medium glyphs cover CSS 500–600 for Latin text within Chinese/Korean runs; 700 is not a semantic emphasis weight. Explicit serif titles use optical `Source Serif 4 Variable` + `Noto Serif SC` through `--font-family-serif` and keep their existing weight.
+- **Figma drafts, including Multica exports** — use Noto Sans SC for Simplified Chinese and GT Walsheim for Latin, digits and prices within mixed text. Check line breaks, clipping and truncation against the rendered product at matching widths.
 - **Native CJK body fonts** — PingFang SC on Apple platforms, Microsoft YaHei on Windows, system sans-serif on Android. No Chinese body webfont is downloaded. Mixed strings keep digits and Latin in GT Walsheim.
 - **Native Korean fonts** — inherited `lang="ko"` selects Apple SD Gothic Neo → Malgun Gothic → local Noto Korean fonts → system sans-serif through `--font-family-ko`. No Korean webfont download. Body 400 / emphasis request 600, with native weight matching. Nested EN/ZH language boundaries reset the family and emphasis; portals must declare their content language. App Download headings/coupon labels and shared ProductCard titles prefer word wrapping with emergency breaks; amounts stay single-line.
 - **Max 4 levels per page**: display / heading / body / caption (or equivalent). If you need a 5th, the page has a hierarchy problem.

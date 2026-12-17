@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { validateDesign } from "../principles";
+import { findJsxElements } from "../principles/validators/_shared";
 
 const buttons = '<Button variant="emphasis"/><ButtonLink variant="emphasis" href="/shop"/>';
 const sizes = ["caption-sm", "body-md", "heading-md", "heading-xl", "heading-2xl"]
@@ -20,6 +21,7 @@ it("keeps component showcase variants exempt from page limits", () => {
 
 it("counts literal emphasis variants after inline arrow handlers and inside JSX expressions", () => {
   const code = '<Button onClick={() => save()} variant="emphasis"/><Button variant={"emphasis"}/>';
+  expect(findJsxElements(code, /Button/)[0]?.propsRaw).toBe(' onClick={() => save()} variant="emphasis"');
   const result = validateDesign(code, { filename: "packages/prototypes/design/Shop.stories.tsx" });
   expect(result.violations.map(v => v.ruleId)).toContain("emphasis-limit");
 });

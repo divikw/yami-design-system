@@ -128,9 +128,9 @@ export interface JsxElementHit {
 export function findJsxElements(code: string, tagPattern: RegExp): JsxElementHit[] {
   const out: JsxElementHit[] = []
   // Ignore the > in arrow handlers without changing source offsets.
-  const source = `<(${tagPattern.source})\\b([^>]*?)(/?>)`
+  const source = `<(${tagPattern.source})\\b((?:=>|[^>])*?)(/?>)`
   const re = new RegExp(source, 'g')
-  for (const m of code.replaceAll('=>', '= ').matchAll(re)) {
+  for (const m of code.matchAll(re)) {
     const tag = m[1] ?? ''
     const propsRaw = m[2] ?? ''
     out.push({

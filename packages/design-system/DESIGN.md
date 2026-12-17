@@ -16,6 +16,7 @@ brand:
   cream_wash: "#FBF1EF"
 typography:
   brand: "GT Walsheim"
+  cn_figma: "Noto Sans SC"
   cn_ios: "PingFang SC"
   cn_android: "system-ui"
   cn_windows: "Microsoft YaHei"
@@ -139,6 +140,12 @@ In Light, YAMI's product surfaces sit on a pure white canvas (`#FFFFFF`) with ne
 > **Rules governing this section** — `numerals-font` (all digits in GT Walsheim, even inside CN strings), `type-hierarchy` (max 4 type levels per page). Full bilingual prose: [Hard Rules summary](#hard-rules-validator-linked).
 
 ### Families
+
+For standard UI text, choose the Chinese font by **delivery surface**. This also applies to work produced by Multica agents.
+
+- **Figma** uses Noto Sans SC for Simplified Chinese, including imported pages and remote generation. Use GT Walsheim for Latin text, digits and prices, even within a Chinese string. Resolve the YAMI text style and language variables, load the exact available weights and check each styled range. For example, in “自提邮编 ZIP Code 10001”, only “自提邮编” uses Noto Sans SC.
+- **Product UI** uses PingFang SC on iOS and macOS, the system Chinese font on Android and the existing platform stack on the Web. Keep GT Walsheim first for Latin and numbers. Keep the native fallbacks below and avoid downloading a Chinese body font.
+- **Handoff** compares the same mixed and long strings at the target and narrow widths. Check wrapping, truncation, line height, control height and overflow in Figma and the rendered product. Report unavailable fonts and untested surfaces. Preserve the explicit editorial serif styles.
 
 | Token                   | Value                          | Use                                                                    |
 | ----------------------- | ------------------------------ | ---------------------------------------------------------------------- |
@@ -668,7 +675,7 @@ Canonical YAMI product tile. Anatomy (top → bottom):
 | **Media**       | Internal `ProductCardMedia`: `AspectRatio ratio={1}` with theme-aware neutral `--fill-tertiary` fallback. The media link shares the product `href` with the title link in every presentation. Up to 2 horizontal secondary `Badge`s at `--space-050`, restricted to Sale / Low Price / Discount / New / Hot / Exclusive / Choice; rich and minimal presentations overlay `ProductCardAddButton` bottom-right. |
 | **Presentation** | `rich` is the compatibility default. `minimal` keeps image, price badge, and quick add. `compact` arranges a 118px image beside identity and pricing as a standalone horizontal product row, with quick add aligned to the right of price.                                                                                                 |
 | **Brand row**   | Internal `ProductCardSummary`: `caption-sm` (12/14) at every viewport, GT Walsheim 400, `--text-primary`; when brand is present, its destination is required and includes a trailing arrow.                                                                                                  |
-| **Title**       | Required product link sharing the media destination; `body-md`, PingFang SC (CN) / GT Walsheim (EN), 2-line ellipsis clamp, `--text-primary`                                                                                                                                                 |
+| **Title**       | Required product link sharing the media destination; `body-md`, target Chinese font (CN) / GT Walsheim (EN), 2-line ellipsis clamp, `--text-primary`                                                                                                                                                 |
 | **Signals**     | Optional ranking Badge, rating + review count, and sold count. Rating star follows Figma `--text-emphasis`.                                                                                                                                                                                 |
 | **Offer**       | Internal `ProductCardOffer`: `price-sm` current price; red only when discounted, `strike-sm` original price, unit/bundle price, campaign rows, and countdown.                                                                                                                               |
 | **Add button**  | Dedicated public `ProductCardAddButton`; rich and minimal cards position it above the media link, while compact rows position it beside price. It remains independent from product navigation, stops propagation, and requires `aria-label`.                                                                                                                |
@@ -1127,7 +1134,7 @@ Rating star:        #FA8005                (--color-amber-500)
 
 **Hero section (Home / Category landing)**
 
-> Full-width band, background `--background-primary` (`#FFFFFF`). Centered eyebrow caption in GT Walsheim 500, `--text-secondary`. Display-xl headline in PingFang SC for CN / GT Walsheim for EN, `--text-primary`. Single emphasis CTA below at 48px height, fill `--button-emphasis`, text `--text-on-emphasis`, radius `--radius-button-emphasis`. **Exactly one CTA.**
+> Full-width band, background `--background-primary` (`#FFFFFF`). Centered eyebrow caption in GT Walsheim 500, `--text-secondary`. Display-xl headline in the target Chinese font for CN / GT Walsheim for EN, `--text-primary`. Single emphasis CTA below at 48px height, fill `--button-emphasis`, text `--text-on-emphasis`, radius `--radius-button-emphasis`. **Exactly one CTA.**
 
 **Product card (PLP grid)**
 
@@ -1135,7 +1142,7 @@ Rating star:        #FA8005                (--color-amber-500)
 
 **Promo banner (limited-time sale)**
 
-> Full-width, background `--fill-promotion-secondary` (`#FBF1EF`). Heading in GT Walsheim 500 `--font-size-heading-xl`, text `--text-emphasis` (red). Body in PingFang SC 400 `--font-size-body-md` `--text-primary`. Countdown digits in GT Walsheim 500 `--font-size-price-md` `--text-emphasis`. **No decorative pattern.** CTA: emphasis button.
+> Full-width, background `--fill-promotion-secondary` (`#FBF1EF`). Heading in GT Walsheim 500 `--font-size-heading-xl`, text `--text-emphasis` (red). Body in target Chinese font 400 `--font-size-body-md` `--text-primary`. Countdown digits in GT Walsheim 500 `--font-size-price-md` `--text-emphasis`. **No decorative pattern.** CTA: emphasis button.
 
 **Form field (with error)**
 

@@ -32,7 +32,7 @@ Open [`DESIGN.compact.md`](./DESIGN.compact.md) (~120 lines).
 It tells you in one screen:
 - The two reds (`#FF0000` brand vs `#E00000` operational), what each is allowed on.
 - The 6 semantic radius slots (including 16px mobile Drawer top corners), the 8px spacing grid.
-- The font story (GT Walsheim for numerals, PingFang SC for CN body).
+- UI typography by surface. Latin text and numerals use GT Walsheim. Chinese uses Noto Sans SC in Figma and native fonts in the product, including PingFang SC on Apple devices.
 - The maintained component families and what they do.
 - The 15 hard rules as one-liners.
 
@@ -161,6 +161,8 @@ price, then narrow the frame from 390 to 360 px. Check for two-line wrapping,
 button width, two equal product columns, and the 4 px discount-price gap.
 Compare heading glyph widths with the browser, inspect the inherited mobile
 mode, then remove the copy.
+
+Check the actual font of each mixed-language text range after import. Use Noto Sans SC for Simplified Chinese in Figma and GT Walsheim for Latin text, prices and digits. Preserve the host font stack in code. Compare wrapping and clipping at matching widths.
 
 Compare the exported frame to the preview, check the section order, images
 and last action, and confirm that text is individually editable. Return the
