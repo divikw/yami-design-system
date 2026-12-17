@@ -1,0 +1,150 @@
+{
+  "choreograph": {
+    "license": "MIT",
+    "sha256": {
+      "LICENSE": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+      "RECIPES.md": "48949fc5883805945fb8821110e859d9d4bdb1b4e3a37a075b2006c44259448c",
+      "REFERENCE.md": "3e59090b754b2782e4a12d1f592f972b631d2c7718934e9b5ae27bb3a0276072"
+    },
+    "source": "https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/choreograph"
+  },
+  "emil-design-eng": {
+    "license": "MIT",
+    "sha256": {
+      "LICENSE": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+      "REFERENCE.md": "4227d85116f3aedbfaf59bead116ce21dbb7071d5134551ae8cca5dc2a52c6a8"
+    },
+    "source": "https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/emil-design-eng"
+  },
+  "fix-layout-shift": {
+    "license": "MIT",
+    "sha256": {
+      "CATALOG.md": "f283431a0660940023155c79b1d09257567083a3ad64cc8be68e98d2972ffd05",
+      "LICENSE": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+      "REFERENCE.md": "b94972d62d55869c9ca6c69bcc24f5f00f5d8bd21051f6f76fab54cf46c39d87"
+    },
+    "source": "https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/fix-layout-shift"
+  },
+  "improve-ui": {
+    "license": "MIT",
+    "sha256": {
+      "LICENSE": "c615621c4cc1676ccde194e7a01b6469ba477780251bd71e007fc473a49c2c2b",
+      "REFERENCE.md": "fa2ac808f6d9dab7bb3620880b014d2c18e227e5b006102856038096e573e69a",
+      "references/plan-template.md": "8faca7a14659a7f951d3b89fb730a43a4ce99966cc00481bf83d82b90f34b868"
+    },
+    "source": "https://github.com/ibelick/skills/tree/9cbc21ecaadc099e4ba6478b051b615cbe9d066a/skills/improve-ui"
+  },
+  "interface-design": {
+    "license": "MIT",
+    "sha256": {
+      "LICENSE": "54c405ef24e71634b73c994133d028e7a96d1906f42615366296d6583dcaba8f",
+      "REFERENCE.md": "720b31a31276e899fbe3006a33cbfeaceb77a73ba4c27b80d29afd38c8b7b208"
+    },
+    "source": "https://github.com/Dammyjay93/interface-design/tree/2f9be3206855bcb2d1d0af262c8bae25cba6658d/.claude/skills/interface-design"
+  },
+  "learn-taste": {
+    "license": "MIT",
+    "sha256": {
+      "LICENSE": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+      "REFERENCE.md": "adb601981b0b5da94fddff3138d8d3b65ba704a3c6f4a7058ac7c63aab32f1fd"
+    },
+    "source": "https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/learn-taste"
+  },
+  "prototype": {
+    "license": "MIT",
+    "sha256": {
+      "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
+      "LOGIC.md": "ae7ac38b776fcca45f2b866fe8fd07a6d5c21da73d33765f30f9afd6a177446d",
+      "REFERENCE.md": "04a5df3294f0af9d45607555c356cb80853ae13c6e93cfa5eb7eb8f8e22aff7a",
+      "UI.md": "eaa11cd4f6b1bbe5987ce2ccb6be026a3bd02f303750401c2aad72a00b174af0"
+    },
+    "source": "https://github.com/mattpocock/skills/tree/4cf254eb8ad1036500595515332f8b3030c25cce/skills/engineering/prototype"
+  },
+  "ui-ux-pro-max": {
+    "license": "MIT",
+    "sha256": {
+      "LICENSE": "738f69dfa83db5c347c678fb9d90e560877059f0de93a327c39001bff92dc014",
+      "REFERENCE.md": "e395a1377174ffd6e2aa00a63e7e16df6afe6fcb32c2210bbac2b60117e4e0fd",
+      "data/app-interface.csv": "331e7cf2c0b222d80c566c5f255c63cb339f65bfd02e471a720f28e4864a9f08",
+      "data/catalog-summary.json": "d4ca4bdd69182bd45a55a4689ea85a5e64cec2db24de7b179c9463fb01717314",
+      "data/charts.csv": "80045f5793cbeca3b1373831851c992444a38967960cbba900c1472f1420e978",
+      "data/colors.csv": "f14cc97bc4c3527e6181b2ec3231704271249ca4ad56dcaa9bf562ab795a3dd7",
+      "data/data-provenance.json": "2e3cfbd927d6101abae5ca5e2449bc082d3bb665b9d9c1445f0e04c4ce2ec52c",
+      "data/google-font-licenses.json": "35688523f2955795caa1a47c53b83099e60c1708461476f9cc3a050cf3b0148a",
+      "data/google-fonts.csv": "1c8c3b2ea1faf6a1012da463756def8b3889db33f2226f0343bb4daa80307d03",
+      "data/icons.csv": "50816c6012030178195a16ee481ebf58b47bd985d70e8ec58886cc83f6eddafc",
+      "data/landing.csv": "9a2edd3bb676c2a58f00ade7a062e285222d4297bfd847c8d5b056f0dbbf52d0",
+      "data/motion.csv": "f3fde3b915b2d9eeb7aed034ca728fc0a9cf497421b28ded07154dea69e66933",
+      "data/phosphor-icons-upstream.json": "2399325233b277b5c97a80e6a5e8941154f5d057beee4e7613db87c87d700236",
+      "data/products.csv": "2b78d254f0fe0cc137ee811df280215c257868df24d2041264624d01f747f511",
+      "data/react-performance.csv": "3d925802539abac5afeb63ae8aa1960b7229ad271b3a47caed40ab2d97ad0734",
+      "data/stacks/angular.csv": "704be83f2bad30c7e6de01afb113ffa01e0c458762f48b7102f31ba2367b5553",
+      "data/stacks/astro.csv": "2c2f55fadaafc05e04cc321c8194a1a28b656e6757fe2ba316f41b16428299c6",
+      "data/stacks/avalonia.csv": "442fca14675a020683473e7e49f08abb27b9df0765c80efe54aef61f1a4ac258",
+      "data/stacks/flutter.csv": "64dba0ac17349f28bce517a0f5f48c54d9ed2e487ec0c0258303463b382f41a0",
+      "data/stacks/html-tailwind.csv": "d05a581d20af57b8ca0104a6d31d90a07c437d500662a96c3029fc2f9a4678ee",
+      "data/stacks/javafx.csv": "2e819b8d5abdd23ad4dae0991650fdb57af497aabd68b37463aa9c442944c869",
+      "data/stacks/jetpack-compose.csv": "557d6c6e7be9f68184c546655c65c46831d7558325b7f5652f13b3d1985e7b3f",
+      "data/stacks/laravel.csv": "854ea4daa5fc61292d22235ad33b49ba3fe22423c3de8d3cb03758ffed3b59f9",
+      "data/stacks/nextjs.csv": "ecd2c27b2ea0127d203ae726060efcdd7335b5e83f96b99e4f3befbbfeebd5a4",
+      "data/stacks/nuxt-ui.csv": "9c0179d559abe39ad63b958b54cb29c82be1dd20706430476096ea8967bfa328",
+      "data/stacks/nuxtjs.csv": "3d9b54ed2d151bd9c86e9e5609b8a6f88a00c4c52fa601a30af96c49b2c4d176",
+      "data/stacks/pyside6-qss.csv": "95c9f067dc6b250ea0b0eb6175ec41fc1e366524d6971202a4b71267518ea238",
+      "data/stacks/react-native.csv": "ba31dd9c0c04da6bc02a74448bf121f9c0728ae5ba3b4d47b487778b0a1135b5",
+      "data/stacks/react.csv": "4dd176a9787e5c6306b5df94158d75955adcdc6edab41ce5286641a5842303c1",
+      "data/stacks/shadcn.csv": "e56cfde5b74907836ac3582a4779d5b7f3d206a702ab81b8669a1b668c3eeb51",
+      "data/stacks/svelte.csv": "f6e379ba802941ba26b01d4ffbe3cd39120f2587659a1d93851c707f66bc13db",
+      "data/stacks/swiftui.csv": "bdd9231ff3ad658f4e7c063e1eb49df2fd09ac8d90631a86df899b39833b9623",
+      "data/stacks/threejs.csv": "1236c91c35ce10ff17ac37b725755014cc9b899be64cce9ce3960b5ce95adc03",
+      "data/stacks/uno.csv": "a0474363e4225b5367214d5675fd3e075f137026f9500f0d04357882ef4f6d48",
+      "data/stacks/uwp.csv": "c409f08c1fbba1f1029f1acaa554e7b4471cc85517a5751c9f2e62465badcd5c",
+      "data/stacks/vue.csv": "b655f1ebb9dff2652d15981f31b1784c8a6d4759efd2815a14f3088257569f95",
+      "data/stacks/winui.csv": "e676dc1c13ee6c205c40b0746f1335150a346c7a49a0616d2545bc3d2c930c85",
+      "data/stacks/wpf.csv": "9781a9950b20333637b30a02e498b7efca21b618a3eeb8665836f3ac6e974da7",
+      "data/styles.csv": "a9b6cadbd1cb9e7cb8398a3b445e0691d01e42ed5e5efa60a5d0c08c99c8100d",
+      "data/typography.csv": "321fc446e89024488ebae96dda93efc4d2307bd8bddb240857ad51364f6782c8",
+      "data/ui-reasoning.csv": "60b8b1a0fc426d65c8d536fbd348e89e6c6484ab9cb54ddbcfe85b4339d960f9",
+      "data/ux-guidelines.csv": "03b89ae5e237ab2f23a2e9a7ecebd5d70e42776341d0d7eb7302393fbd79c26a",
+      "references/pro-rules.md": "a70245dd2ddd295d363cb162269aa692fae82ace82f435caf91ef79f5433565f",
+      "references/quick-reference.md": "96abf9945ed3f0b14a304d45a4d0a1453cce37f8130977caad0940415167eb3c",
+      "scripts/core.py": "34a51ceb9f2a5264b00154bb5aa98a266104899ddfe76dab8c65c349272759a4",
+      "scripts/design_system.py": "3d6d176ce13b64ab3256a3b48f72fb14d7ed06ebe0123ef31e6c4b6986bde253",
+      "scripts/preview.py": "f6ecb2a5c653162942accced536e5df25d6de3d2b72d7901943981199195d83b",
+      "scripts/reasoning_contract.py": "b8bac1af82aa280d3e06f00aabaeac4337e632996b07fed874e2b6ee6e9c5913",
+      "scripts/search.py": "68757b8dcf314333d771f6931746f01a7944699f2ee9c432168e9b9d1c2eecb8",
+      "scripts/validate_data.py": "324c43b4ab98bd60555b36fff7d91b8050821c9098389384b8dca6a6479df530"
+    },
+    "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/220148514edcea428b28176f25f9b5e47c702db2/.claude/skills/ui-ux-pro-max"
+  },
+  "unslop": {
+    "license": "CC-BY-4.0",
+    "sha256": {
+      "LICENSE": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+      "REFERENCE.md": "722481fe9782dcfb28f66620a208a105c53c22560d6fc609cdde5dee3f43962d",
+      "references/cjk.md": "065f9a4efea41580ff4ab5aebfdf591ed8b8ed66f0c266b2e354170127789bcc",
+      "references/effects.md": "fde56f95dabe8f104452009bd3595dea65553805c929ec1c954c5cdc16cf7fa2",
+      "references/refs.md": "12a70ce17d574914ea69eb0809e5a9605de044df1b66619159c6d0b38d6b8353",
+      "references/refs/beacon-engraving.webp": "44e7680e9c944f03c8fe45df999bdf74077a106925a8189eebf89e751e306e5b",
+      "references/refs/meadow-3d.webp": "84f526b68021a06fc6d32f162406fab6cc8074da1ef76d2ae4530e1b58219b14",
+      "references/refs/story-dashboard-frames.webp": "cfbf837e40b7626d5a5789dbce54f5c197aab303aa350d13a042048310717137",
+      "references/refs/unslop-dashboard-after.webp": "48067794f86b43dab20515b3810f245d67bff05d10bfa83c0f5885bee93cea52",
+      "references/refs/unslop-hero-after.webp": "92b2d796c5b6116a2039f5ca2b0f3edf700c92b41846b11b9501a4e32f72af6e",
+      "references/rtl.md": "bfa83d78954d51b88ecbe83b68bb0f491c98ca07bf11e54b6375eb39bad0fc5a",
+      "references/signs.md": "ed051b2ed17758145ff5563a3b20fbc9203380f882130b1f25bf6c2e22b69120",
+      "references/tokens.md": "97d932a6a8908cd820f6c56479e9dc12a05b2bf5e61c4db069a80cbb4adb30fc",
+      "references/visuals.md": "7247da579d2d95ace1e051b867c757bd1e05aa02f3ab8dea0ead4cd4bf14d7d7",
+      "scripts/snapshot.mjs": "f3f20f01ac6ed45d164a3df529c7a7f073f0630c4363e7382155ab01eb0d6b91",
+      "scripts/story-path.mjs": "9929d89fcf1df5c10bdc6576e74f55cf39ec60f01c3f076736fe0305092c3927",
+      "scripts/story.mjs": "2b198544ab17a67a1c2822b43ccd11dd7c4d1a27a88fc1d668e1108ab38093e9"
+    },
+    "source": "https://github.com/heydamir/unslop/tree/896748a3220f50b16070b065941d9abba9e9b4f3/skills/unslop"
+  },
+  "web-design-guidelines": {
+    "license": "MIT",
+    "sha256": {
+      "LICENSE": "6cd1609c9c12233507cdd2ce0d32e9a721e3c27494951be06b90090deeeb7af2",
+      "references/command.md": "d246b026f4f29b5823a9cc857f9edf3d2507002e055e32040cadeaf3b38e0234"
+    },
+    "source": "https://github.com/vercel-labs/web-interface-guidelines/blob/434b7f91364665f2f733b310ec54809bf8f37937/command.md"
+  }
+}

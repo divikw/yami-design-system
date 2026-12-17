@@ -17,6 +17,10 @@
 
 import type { SourceLocation, ValidationContext, ValidationResult, Violation } from '../schema'
 
+export function isPrototypeDesign(filename: string): boolean {
+  return /(?:^|\/)packages\/prototypes\/design\//.test(filename.replaceAll('\\', '/'))
+}
+
 // ─── Line / column tracking ──────────────────────────────────────
 
 /** Convert a character offset into {line, column} (1-based). */
@@ -123,8 +127,8 @@ export interface JsxElementHit {
  */
 export function findJsxElements(code: string, tagPattern: RegExp): JsxElementHit[] {
   const out: JsxElementHit[] = []
-  // Match <TagName + any attrs + (>|/>)
-  const source = `<(${tagPattern.source})\\b([^>]*?)(/?>)`
+  // Ignore the > in arrow handlers without changing source offsets.
+  const source = `<(${tagPattern.source})\\b((?:=>|[^>])*?)(/?>)`
   const re = new RegExp(source, 'g')
   for (const m of code.matchAll(re)) {
     const tag = m[1] ?? ''

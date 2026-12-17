@@ -30,6 +30,9 @@ jobs:
             command: pnpm check:design-system-contracts
           - check: page-validation
             command: pnpm check:page-validation
+          - check: page-design
+            command: pnpm check:prototype-design && pnpm test:page-design
+            installBrowser: true
           - check: skill-evaluation
             command: pnpm evaluate:design-system-skill
           - check: package-boundaries
@@ -179,11 +182,11 @@ jobs:
       - name: lighthouse-budgets
         run: pnpm test:docsite:lighthouse
       - name: repository-validation
-        env:
-          GIT_CONFIG_COUNT: "1"
-          GIT_CONFIG_KEY_0: safe.directory
-          GIT_CONFIG_VALUE_0: ${{ github.workspace }}
-        run: pnpm validate
+        # The MCP subprocess inherits HOME but filters GIT_CONFIG_*.
+        # Trust only the checkout as mounted inside this disposable container.
+        run: |
+          git config --global --add safe.directory "$(pwd -P)"
+          pnpm validate
       - name: docsite-browser-artifacts
         if: always()
         uses: actions/upload-artifact@v7

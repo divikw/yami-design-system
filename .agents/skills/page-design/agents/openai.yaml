@@ -1,0 +1,4 @@
+interface:
+  display_name: "YAMI 页面设计"
+  short_description: "为 YAMI 页面探索首屏构图、视觉层级与交互路径，依据真实画面评审"
+  default_prompt: "使用 $page-design 设计或评审 YAMI 页面，用真实首屏和状态变化验证构图、字排、间距与交互反馈。"

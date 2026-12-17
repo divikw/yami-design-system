@@ -40,3 +40,11 @@ test("dynamic props and callbacks are left for type and runtime checks", () => {
   assert.equal(check('<Button onClick={() => openDialog()}>Open</Button>').pass, true);
   assert.equal(check('<Button onClick={async () => { await placeOrder(); window.location.assign("/confirmation"); }}>Place order</Button>').pass, true);
 });
+
+test("YAMI form buttons require htmlType so clicking submits like pressing Enter", () => {
+  const invalid = check('<form><Button type="submit">Save</Button></form>');
+  assert.equal(invalid.pass, false);
+  assert.match(invalid.violations[0].message, /htmlType/);
+  assert.equal(check('<Button htmlType="submit">Save</Button>').pass, true);
+  assert.equal(check('<button type="submit">Save</button>').pass, true);
+});
