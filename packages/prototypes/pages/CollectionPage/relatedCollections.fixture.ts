@@ -20,10 +20,12 @@ export function createRelatedCollectionSections(
   currentComponentId: string,
   locale: TopicLandingPageLocale,
   device: Device,
+  relatedCollectionIds?: string[],
 ) {
   const current = collections.find(collection => storyId(collection.id) === currentComponentId);
+  const relatedIds = relatedCollectionIds ?? current?.relatedIds;
   const related = collections.filter(collection =>
-    collection !== current && (current?.relatedIds?.includes(collection.id) ?? true),
+    collection !== current && (relatedIds?.includes(collection.id) ?? true),
   );
   const items = related.map(collection => ({
     id: collection.id,

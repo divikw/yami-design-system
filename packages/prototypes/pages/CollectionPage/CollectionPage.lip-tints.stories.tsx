@@ -1,4 +1,5 @@
-import topicMeta from "../TopicLandingPage/TopicLandingPage.stories";
+import { expect, within } from "storybook/test";
+import topicMeta, { type Pc as TopicPc } from "../TopicLandingPage/TopicLandingPage.stories";
 import { createBeautyKeywordMeta } from "./beautyKeyword.fixture";
 import { collectionMobile } from "./collectionTemplate";
 
@@ -63,3 +64,41 @@ export default {
 
 export const Pc = { name: "PC", tags: ["preserve-story-name"] };
 export const Mobile = { ...collectionMobile, name: "Mobile", tags: ["preserve-story-name"] };
+
+const showRelatedCollections: typeof TopicPc.play = async ({ canvasElement, globals, parameters }) => {
+  const list = await within(canvasElement).findByRole("list", {
+    name: globals.locale === "zh" ? "相关专辑" : "Related Collections",
+  });
+  await expect(within(list).getAllByRole("link")).toHaveLength(parameters.relatedCollectionIds.length);
+  list.scrollIntoView({ block: "center" });
+};
+
+export const OneRelatedCollection = {
+  name: "PC · 1 Related Collection",
+  tags: ["preserve-story-name"],
+  parameters: { relatedCollectionIds: ["romand"] },
+  play: showRelatedCollections,
+};
+
+export const TwoRelatedCollections = {
+  name: "PC · 2 Related Collections",
+  tags: ["preserve-story-name"],
+  parameters: { relatedCollectionIds: ["k-beauty", "romand"] },
+  play: showRelatedCollections,
+};
+
+export const MobileOneRelatedCollection = {
+  ...collectionMobile,
+  name: "Mobile · 1 Related Collection",
+  tags: ["preserve-story-name"],
+  parameters: { ...collectionMobile.parameters, ...OneRelatedCollection.parameters },
+  play: showRelatedCollections,
+};
+
+export const MobileTwoRelatedCollections = {
+  ...collectionMobile,
+  name: "Mobile · 2 Related Collections",
+  tags: ["preserve-story-name"],
+  parameters: { ...collectionMobile.parameters, ...TwoRelatedCollections.parameters },
+  play: showRelatedCollections,
+};

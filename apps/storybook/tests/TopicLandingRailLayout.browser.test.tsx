@@ -5,6 +5,7 @@ import { page } from "vitest/browser";
 
 import "@yami/design-system/tokens.css";
 import "@yami/design-system/styles/base.css";
+import { createRelatedCollectionSections } from "../../../packages/prototypes/pages/CollectionPage/relatedCollections.fixture";
 import { TopicLandingPage } from "../../../packages/prototypes/pages/TopicLandingPage/TopicLandingPage";
 import { createTopicKeywordLandingPageFixture } from "../../../packages/prototypes/pages/TopicLandingPage/topic.fixtures";
 
@@ -45,6 +46,50 @@ test.each([390, 1024, 1199, 1200, 1280, 1281, 1439, 1440, 1441, 1680, 1920])(
     }
   },
 );
+
+test.each([1024, 1280, 390])("sizes one or two related collections at %ipx", async (width) => {
+  const viewport = { width: innerWidth, height: innerHeight };
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  const { relatedCollections } = createRelatedCollectionSections(
+    "yami-pages-landing-page-collection-page-lip-tints", "en", width < 1024 ? "mobile" : "pc",
+  );
+  try {
+    await page.viewport(width, 900);
+    for (const count of [1, 2]) {
+      flushSync(() => root.render(<TopicLandingPage
+        {...createTopicKeywordLandingPageFixture("en")}
+        showChrome={false}
+        relatedCollections={{ ...relatedCollections, items: relatedCollections.items.slice(0, count) }}
+      />));
+      const list = page.getByRole("list", { name: relatedCollections.title }).element();
+      const cards = list.querySelectorAll("a");
+      expect(cards).toHaveLength(count);
+      const content = list.closest('[data-slot="product-list-container"]')!;
+      const gap = parseFloat(getComputedStyle(list).columnGap);
+      const { left, width: available } = list.getBoundingClientRect();
+      if (width >= 1024) {
+        const column = (available - 2 * gap) / 3;
+        cards.forEach((card, index) => {
+          const rect = card.getBoundingClientRect();
+          expect(rect.width).toBeCloseTo(column, 0);
+          expect(rect.left).toBeCloseTo(left + index * (column + gap), 0);
+        });
+      } else if (count === 1) {
+        const style = getComputedStyle(content);
+        expect(cards[0]!.offsetWidth).toBe(content.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
+      } else {
+        expect(cards[0]!.offsetWidth).toBe(320);
+        expect(list.scrollWidth).toBeGreaterThan(list.clientWidth);
+      }
+    }
+  } finally {
+    root.unmount();
+    container.remove();
+    await page.viewport(viewport.width, viewport.height);
+  }
+});
 
 test("keeps a long collection link readable on mobile without a horizontal scroll area", async () => {
   const viewport = { width: innerWidth, height: innerHeight };

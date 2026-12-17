@@ -95,6 +95,7 @@ const meta = {
       <CollectionPageContent
         page={page}
         componentId={componentId}
+        relatedCollectionIds={parameters.relatedCollectionIds}
         locale={locale}
         device={parameters.viewport?.defaultViewport === "yamiMobile" ? "mobile" : "pc"}
         mode={globals.theme === "dark" ? "dark" : "light"}
