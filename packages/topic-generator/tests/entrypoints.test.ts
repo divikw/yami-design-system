@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFile } from "node:fs/promises";
+import { lstat, readdir, readFile, realpath } from "node:fs/promises";
+import { basename, dirname, join } from "node:path";
+import { parse as parseYaml } from "yaml";
+import manifest from "../product.manifest.json";
 import {
   buildTopicIntentReport,
   parseTopicGeneratorCliArgs,
@@ -9,7 +12,79 @@ import type { TopicIntentAnalysis } from "../src/analyze.js";
 import { handleTopicGeneratorPost } from "../src/server.js";
 import type { CatalogSnapshotAdapter } from "../src/catalog-snapshot.js";
 
+function parseSkillFrontmatter(markdown: string) {
+  const [opening, ...lines] = markdown.split(/\r?\n/);
+  const closing = lines.indexOf("---");
+  if (opening !== "---" || closing < 0) {
+    throw new Error("Expected YAML frontmatter delimited by ---");
+  }
+
+  const metadata: { name?: unknown; description?: unknown } | null = parseYaml(
+    lines.slice(0, closing).join("\n"),
+    { uniqueKeys: true },
+  );
+  if (typeof metadata?.name !== "string" || !metadata.name.trim()) {
+    throw new Error("Expected a non-empty Skill name");
+  }
+  if (typeof metadata.description !== "string" || !metadata.description.trim()) {
+    throw new Error("Expected a non-empty Skill description");
+  }
+  return { name: metadata.name, description: metadata.description };
+}
+
+describe("Codex Skill frontmatter", () => {
+  it("accepts a quoted name and a folded description", () => {
+    const markdown = [
+      "---",
+      'name: "background-evidence"',
+      "description: >-",
+      "  Research brand",
+      "  history.",
+      "---",
+    ].join("\r\n");
+    expect(parseSkillFrontmatter(markdown)).toEqual({
+      name: "background-evidence",
+      description: "Research brand history.",
+    });
+  });
+
+  it("rejects a description outside the frontmatter", () => {
+    const markdown = "---\nname: background-evidence\n---\ndescription: Research brand history.";
+    expect(() => parseSkillFrontmatter(markdown)).toThrow(/description/);
+  });
+
+  it.each(["name: content-review", "description: Review copy."])("rejects a duplicate %s", (field) => {
+    const markdown = `---\nname: content-review\ndescription: Review copy.\n${field}\n---`;
+    expect(() => parseSkillFrontmatter(markdown)).toThrow(expect.objectContaining({ code: "DUPLICATE_KEY" }));
+  });
+
+  it.each(['"   "', "false"])("rejects an invalid description of %s", (value) => {
+    const markdown = `---\nname: content-review\ndescription: ${value}\n---`;
+    expect(() => parseSkillFrontmatter(markdown)).toThrow(/description/);
+  });
+});
+
 describe("TOPIC GENERATOR portable entry points", () => {
+  const descriptionPrefixes: Record<string, RegExp> = {
+    "background-evidence": /^Research bounded brand or cultural background/,
+    "content-review": /^Independently review a generated Topic page ContentSpec/,
+  };
+
+  it.each(manifest.integrations.codexSkills)("exposes %s through .agents/skills", async (skillPath) => {
+    const name = basename(dirname(skillPath));
+    const link = join(import.meta.dirname, "../../../.agents/skills", name);
+    const entry = join(link, "SKILL.md");
+    const source = new URL(`../${skillPath}`, import.meta.url);
+
+    expect((await lstat(link)).isSymbolicLink()).toBe(true);
+    expect(await realpath(entry)).toBe(await realpath(source));
+    const metadata = parseSkillFrontmatter(await readFile(entry, "utf8"));
+    expect(metadata.name).toBe(name);
+    expect(metadata.description).toMatch(
+      descriptionPrefixes[name] ?? /^This skill should be used when the user asks to/,
+    );
+  });
+
   it("shares nine stage Skills while keeping seven logical Agents separate", async () => {
     const integrationRoot = new URL("../integrations/", import.meta.url);
     const topicIntentSkill = await readFile(
@@ -20,20 +95,12 @@ describe("TOPIC GENERATOR portable entry points", () => {
       new URL("../../../.kiro/skills/topic-intent/SKILL.md", import.meta.url),
       "utf8",
     );
-    const productSelectionSkill = await readFile(
-      new URL("codex/product-selection/SKILL.md", integrationRoot),
-      "utf8",
-    );
     const backgroundEvidenceSkill = await readFile(
       new URL("codex/background-evidence/SKILL.md", integrationRoot),
       "utf8",
     );
     const kiroBackgroundEvidenceSkill = await readFile(
       new URL("../../../.kiro/skills/background-evidence/SKILL.md", import.meta.url),
-      "utf8",
-    );
-    const pageMerchandisingSkill = await readFile(
-      new URL("codex/page-merchandising/SKILL.md", integrationRoot),
       "utf8",
     );
     const contentWritingSkill = await readFile(
@@ -50,14 +117,6 @@ describe("TOPIC GENERATOR portable entry points", () => {
     );
     const kiroContentReviewSkill = await readFile(
       new URL("../../../.kiro/skills/content-review/SKILL.md", import.meta.url),
-      "utf8",
-    );
-    const pageOrchestrationSkill = await readFile(
-      new URL("codex/page-orchestration/SKILL.md", integrationRoot),
-      "utf8",
-    );
-    const pageReviewSkill = await readFile(
-      new URL("codex/page-review/SKILL.md", integrationRoot),
       "utf8",
     );
     const orchestratorAgent = JSON.parse(await readFile(
@@ -95,36 +154,9 @@ describe("TOPIC GENERATOR portable entry points", () => {
       "utf8",
     )) as typeof orchestratorAgent;
 
-    expect(topicIntentSkill).toContain(
-      "description: This skill should be used when the user asks to",
-    );
     expect(kiroTopicIntentSkill).toBe(topicIntentSkill);
-    expect(productSelectionSkill).toContain(
-      "description: This skill should be used when the user asks to",
-    );
-    expect(backgroundEvidenceSkill).toContain(
-      "description: Research bounded brand or cultural background",
-    );
     expect(kiroBackgroundEvidenceSkill).toBe(backgroundEvidenceSkill);
-    expect(pageMerchandisingSkill).toContain(
-      "description: This skill should be used when the user asks to",
-    );
-    expect(contentWritingSkill).toContain(
-      "description: This skill should be used when the user asks to",
-    );
-    expect(visualGenerationSkill).toContain(
-      "description: This skill should be used when the user asks to",
-    );
-    expect(contentReviewSkill).toContain(
-      "description: Independently review a generated Topic page ContentSpec",
-    );
     expect(kiroContentReviewSkill).toBe(contentReviewSkill);
-    expect(pageOrchestrationSkill).toContain(
-      "description: This skill should be used when the user asks to",
-    );
-    expect(pageReviewSkill).toContain(
-      "description: This skill should be used when the user asks to",
-    );
     expect(visualGenerationSkill).toContain("topic-page-agent-response/v1");
     expect(orchestratorAgent.resources).toContain(
       "skill://.kiro/skills/page-orchestration/SKILL.md",
@@ -223,15 +255,14 @@ describe("TOPIC GENERATOR portable entry points", () => {
     });
   });
 
-  it("publishes the complete automatic page contract set in the product manifest", async () => {
-    const manifest = JSON.parse(await readFile(
-      new URL("../product.manifest.json", import.meta.url),
-      "utf8",
-    )) as {
-      contracts: Record<string, string>;
-      standaloneReadiness: Record<string, string>;
-    };
+  it("lists each of the nine Codex Skills exactly once", async () => {
+    const sources = await readdir(new URL("../integrations/codex/", import.meta.url), { withFileTypes: true });
+    const entries = sources.filter(entry => entry.isDirectory()).map(entry => `integrations/codex/${entry.name}/SKILL.md`);
+    expect(entries).toHaveLength(9);
+    expect([...manifest.integrations.codexSkills].sort()).toEqual(entries.sort());
+  });
 
+  it("publishes the complete automatic page contract set in the product manifest", () => {
     expect(manifest.contracts).toMatchObject({
       topicAudienceContext: "topic-audience-context/v1",
       topicBackgroundEvidence: "topic-background-evidence/v1",
