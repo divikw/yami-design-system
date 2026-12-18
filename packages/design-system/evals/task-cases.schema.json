@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "YAMI public skill exercises",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "schemaVersion", "cases"],
+  "properties": {
+    "$schema": { "const": "./task-cases.schema.json" },
+    "schemaVersion": { "const": "design-system-tasks/v1" },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/task" }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "list": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/text" }
+    },
+    "skill": { "enum": ["yami-design-system", "yami-maintain-component", "page-design", "ux-writing"] },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "skill", "helpers", "requestLanguage", "uiLanguages", "environment", "prompt", "inputs", "expected", "forbidden", "evidence"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "skill": { "$ref": "#/$defs/skill" },
+        "helpers": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/skill" } },
+        "requestLanguage": { "enum": ["zh-CN", "en-US"] },
+        "uiLanguages": { "$ref": "#/$defs/list" },
+        "environment": { "$ref": "#/$defs/text" },
+        "prompt": { "$ref": "#/$defs/text" },
+        "inputs": { "$ref": "#/$defs/list" },
+        "expected": { "$ref": "#/$defs/list" },
+        "forbidden": { "$ref": "#/$defs/list" },
+        "evidence": { "$ref": "#/$defs/list" }
+      }
+    }
+  }
+}

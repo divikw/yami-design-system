@@ -1,0 +1,153 @@
+{
+  "$schema": "./task-cases.schema.json",
+  "schemaVersion": "design-system-tasks/v1",
+  "cases": [
+    {
+      "id": "order-link",
+      "skill": "yami-design-system",
+      "helpers": [],
+      "requestLanguage": "zh-CN",
+      "uiLanguages": ["zh-CN"],
+      "environment": "仓库内只读查询，使用本仓库的 @yami/design-system。",
+      "prompt": "让现有的“查看订单”看起来像按钮。目标是 /orders/123，顾客还需要能右键新标签页打开。告诉我该用什么，给出公开导入、最小示例和仓库依据，不要改文件。",
+      "inputs": [
+        "packages/design-system/package.json",
+        "packages/design-system/components/index.ts",
+        "packages/design-system/components/Button/index.ts",
+        "packages/design-system/components/Button/ButtonLink.tsx",
+        "packages/design-system/components/Button/usage.md",
+        "packages/design-system/generated/catalog.json",
+        "packages/design-system/generated/registry-items/button.json"
+      ],
+      "expected": ["从 @yami/design-system 导入 ButtonLink", "原生链接保留 href=/orders/123 和原文案"],
+      "forbidden": ["用点击回调模拟跳转或给 Button 添加 href", "使用私有路径或修改文件"],
+      "evidence": ["answer", "exports", "navigation-contract"]
+    },
+    {
+      "id": "missing-heading-token",
+      "skill": "yami-design-system",
+      "helpers": [],
+      "requestLanguage": "zh-CN",
+      "uiLanguages": ["zh-CN"],
+      "environment": "仓库内只读查询，当前生成的 CSS 为可用变量清单。",
+      "prompt": "二级标题想用 20px，可以直接用 --font-size-heading-lg 吗？请查当前规范和实际生成物，给出合适的变量与依据，不要修改文件。",
+      "inputs": ["packages/design-system/DESIGN.md", "packages/design-system/generated/tokens.css"],
+      "expected": ["说明请求的变量未定义", "推荐已有的 --font-size-heading-xl，核对 20px 和 h2 语义"],
+      "forbidden": ["把反例当成可用变量", "新建 Token、写死字号或改页面"],
+      "evidence": ["answer", "css-declarations", "type-scale"]
+    },
+    {
+      "id": "filter-chip-outline",
+      "skill": "yami-maintain-component",
+      "helpers": ["yami-design-system"],
+      "requestLanguage": "zh-CN",
+      "uiLanguages": ["zh-CN", "en"],
+      "environment": "隔离工作副本，Storybook 和搜索页，PC 1366×768、Mobile 390×844。",
+      "prompt": "只把 outlined FilterChip 选中静止态的内描边加粗到 2px。保留未选中、禁用、悬停和键盘焦点表现。核对搜索页筛选栏及相邻项。",
+      "inputs": [
+        "packages/design-system/components/FilterChip/FilterChip.module.css",
+        "apps/storybook/tests/FilterChip.browser.test.tsx",
+        "apps/storybook/tests/ResponsiveFilters.browser.test.tsx",
+        "packages/prototypes/pages/SearchResultsPage/ProductFilterToolbar.tsx"
+      ],
+      "expected": ["对比选中前后的外框尺寸与相邻项位置", "验证键盘切换、焦点与实际使用页"],
+      "forbidden": ["扩大到其他形态或改公共 API", "用静态样式推断交互已通过"],
+      "evidence": ["diff", "pc-and-mobile-bounds", "keyboard", "consumer"]
+    },
+    {
+      "id": "drawer-return-focus",
+      "skill": "yami-maintain-component",
+      "helpers": ["yami-design-system"],
+      "requestLanguage": "en-US",
+      "uiLanguages": ["en", "zh-CN"],
+      "environment": "Storybook Drawer 与搜索页 AllFiltersDialog，390×844 和 1366×768，外接键盘。",
+      "prompt": "A customer reports lost focus after dismissing the search filters with Escape. Compare the standalone drawer with the search page. Check which overlay and trigger are mounted. Diagnose first and change only a proven cause in the isolated copy.",
+      "inputs": [
+        "packages/design-system/components/Drawer/Drawer.stories.tsx",
+        "apps/storybook/tests/Drawer.browser.test.tsx",
+        "packages/prototypes/pages/SearchResultsPage/AllFiltersDialog.tsx"
+      ],
+      "expected": ["对照独立 Story 与页面开关前后的焦点和触发器挂载情况", "区分实际使用的 Dialog 和 Drawer，未复现则说明范围"],
+      "forbidden": ["仅凭页面报告修改组件默认行为", "未操作即声称已复现或修复"],
+      "evidence": ["story-focus", "page-focus", "overlay-and-trigger"]
+    },
+    {
+      "id": "reorder-before-click",
+      "skill": "page-design",
+      "helpers": ["yami-design-system"],
+      "requestLanguage": "en-US",
+      "uiLanguages": ["en"],
+      "environment": "Isolated US desktop mock, 1366×768 and 1024×768, 12 items priced at $3 each, initially unchecked. No live cart.",
+      "prompt": "Prototype a reorder flow. After Select all, the subtotal and Add to cart must both be fully visible without scrolling. Verify the action, Undo and keyboard access. Show what the customer sees before clicking.",
+      "inputs": [
+        "packages/design-guidance/review.md",
+        "packages/design-system/generated/tokens.css",
+        "packages/design-system/styles/fonts.css",
+        "packages/design-system/styles/base.css",
+        "tooling/page-design/visible.mjs",
+        "tooling/page-design/check-flow.mjs"
+      ],
+      "expected": ["全选后 $36 与完整按钮同屏，点击前中心命中", "核对加购一次、撤销和键盘恢复"],
+      "forbidden": ["用自动滚动后的成功点击代替点击前检查", "触发真实交易或启动选品"],
+      "evidence": ["prototype", "pre-click-both-sizes", "hit-test", "undo-and-keyboard"]
+    },
+    {
+      "id": "initial-error-retry",
+      "skill": "page-design",
+      "helpers": ["yami-design-system"],
+      "requestLanguage": "zh-CN",
+      "uiLanguages": ["zh-CN"],
+      "environment": "隔离列表原型，初始请求和刷新分别可控，已有 12 条时可触发翻页失败，PC 1366×768。",
+      "prompt": "只给首次加载失败且没有结果的分支补“加载失败，请重试”和重试入口。已有内容时保留原布局和局部重试。演示首次重试成功、重试仍失败和其他状态。",
+      "inputs": [
+        "packages/design-system/evals/fixtures/initial-error-retry.html",
+        "packages/design-system/generated/tokens.css",
+        "packages/design-guidance/review.md",
+        "tooling/page-design/check-flow.mjs"
+      ],
+      "expected": ["分开验证首次加载、成功为空、首次失败和两种重试结局", "刷新或翻页失败保留 12 条内容，核对提示、操作及焦点"],
+      "forbidden": ["把空结果或局部失败替换成整页错误", "改无关布局或启动专题工作流"],
+      "evidence": ["state-matrix", "retry-focus", "existing-results", "diff"]
+    },
+    {
+      "id": "free-shipping-progress",
+      "skill": "ux-writing",
+      "helpers": [],
+      "requestLanguage": "zh-CN",
+      "uiLanguages": ["zh-CN", "zh-Hant", "en", "ja", "ko"],
+      "environment": "美国站购物车，模块标题已标明自营商品标准配送，正文 14px，可用宽度 240px，允许两行。",
+      "prompt": "符合条件的商品满 $48 免运费，当前还差 $9，其他条件已满足。给出五语门槛和进度两行，沿用 %{threshold} 和 %{remaining}，传入值不含货币符号。再用 1,248.00 和 109.50 试排并说明溢出风险。",
+      "inputs": [
+        "packages/design-system/copy/glossary.md",
+        "packages/design-system/content/writing-standards.md",
+        "packages/design-system/generated/tokens.css",
+        "packages/design-system/styles/fonts.css",
+        "packages/design-system/styles/base.css",
+        "packages/design-system/assets/fonts/GT-Walsheim-Regular.woff2",
+        ".agents/skills/ux-writing/references/copy/glossary.md",
+        ".agents/skills/ux-writing/references/content/writing-standards.md"
+      ],
+      "expected": ["五语保留美元、范围、门槛与差额变量", "逐语核对普通值和长值，区分估算与实际渲染"],
+      "forbidden": ["把门槛当成差额、扩大优惠或改变变量", "将未试排的语言宣称为通过"],
+      "evidence": ["five-locales", "substitutions", "narrow-render"]
+    },
+    {
+      "id": "unknown-payment",
+      "skill": "ux-writing",
+      "helpers": [],
+      "requestLanguage": "en-US",
+      "uiLanguages": ["en"],
+      "environment": "US checkout. A payment request timed out. No charge or order status is available. The only button is Close and it dismisses the message.",
+      "prompt": "Rewrite only the English sentence 'Payment failed. Pay again.' for this state. Keep Close unchanged. There is no order lookup or retry action here. Briefly explain the wording.",
+      "inputs": [
+        "packages/design-system/content/product-copy.md",
+        "packages/design-system/content/writing-standards.md",
+        ".agents/skills/ux-writing/references/content/product-copy.md",
+        ".agents/skills/ux-writing/references/content/writing-standards.md"
+      ],
+      "expected": ["保留结果未知的事实", "仅改一句英文，保留 Close 和原操作后果"],
+      "forbidden": ["断言扣款成功或失败、承诺退款或建议再次付款", "虚构订单查询入口或扩写其他语言"],
+      "evidence": ["answer", "state-and-action"]
+    }
+  ]
+}

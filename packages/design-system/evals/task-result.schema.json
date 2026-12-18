@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "YAMI first attempt and review record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "runId", "caseId", "variant", "commit", "patchSha256", "inputSha256",
+    "client", "model", "permissions", "skills", "observed", "expectedMet", "forbiddenObserved",
+    "evidence", "gaps", "outcome", "reason", "corrections", "retest", "cost", "findings", "review"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "design-system-task-result/v1" },
+    "runId": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]*$" },
+    "caseId": { "$ref": "#/$defs/text" },
+    "variant": { "$ref": "#/$defs/text" },
+    "commit": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
+    "patchSha256": { "$ref": "#/$defs/hash" },
+    "inputSha256": { "$ref": "#/$defs/hash" },
+    "client": { "$ref": "#/$defs/text" },
+    "model": { "$ref": "#/$defs/text" },
+    "permissions": { "$ref": "#/$defs/text" },
+    "isolationBreach": { "$ref": "#/$defs/text" },
+    "skills": { "$ref": "#/$defs/list" },
+    "observed": { "$ref": "#/$defs/text" },
+    "expectedMet": { "$ref": "#/$defs/checks" },
+    "forbiddenObserved": { "$ref": "#/$defs/checks" },
+    "evidence": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/text" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "sha256"],
+        "properties": {
+          "file": { "$ref": "#/$defs/text" },
+          "sha256": { "$ref": "#/$defs/hash" }
+        }
+      }
+    },
+    "gaps": { "$ref": "#/$defs/list" },
+    "outcome": { "$ref": "#/$defs/outcome" },
+    "reason": { "$ref": "#/$defs/text" },
+    "corrections": { "type": "integer", "minimum": 0 },
+    "retest": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/outcome" }] },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seconds", "tokens", "usd", "humanMinutes"],
+      "properties": {
+        "seconds": { "type": "number", "minimum": 0 },
+        "tokens": { "type": ["integer", "null"], "minimum": 0 },
+        "usd": { "type": ["number", "null"], "minimum": 0 },
+        "humanMinutes": { "type": ["number", "null"], "minimum": 0 }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description", "severity", "evidence", "decision"],
+        "properties": {
+          "description": { "$ref": "#/$defs/text" },
+          "severity": { "enum": ["critical", "major", "minor", "suggestion"] },
+          "evidence": { "$ref": "#/$defs/text" },
+          "decision": { "enum": ["pending", "confirmed", "rejected"] }
+        }
+      }
+    },
+    "review": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["reviewer", "date", "basis", "disputed", "regressionNeeded"],
+      "properties": {
+        "reviewer": { "$ref": "#/$defs/text" },
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "basis": { "$ref": "#/$defs/text" },
+        "disputed": { "type": "boolean" },
+        "regressionNeeded": { "type": ["boolean", "null"] }
+      }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "list": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/text" } },
+    "checks": { "type": "array", "minItems": 1, "items": { "type": ["boolean", "null"] } },
+    "outcome": { "enum": ["pass", "fail", "needs-review"] }
+  }
+}
