@@ -124,6 +124,9 @@
         "packages/design-system/styles/fonts.css",
         "packages/design-system/styles/base.css",
         "packages/design-system/assets/fonts/GT-Walsheim-Regular.woff2",
+        ".agents/skills/ux-writing/workflows/writing.md",
+        ".agents/skills/ux-writing/workflows/localization.md",
+        ".agents/skills/ux-writing/scripts/check_copy.py",
         ".agents/skills/ux-writing/references/copy/glossary.md",
         ".agents/skills/ux-writing/references/content/writing-standards.md"
       ],
@@ -142,6 +145,7 @@
       "inputs": [
         "packages/design-system/content/product-copy.md",
         "packages/design-system/content/writing-standards.md",
+        ".agents/skills/ux-writing/workflows/writing.md",
         ".agents/skills/ux-writing/references/content/product-copy.md",
         ".agents/skills/ux-writing/references/content/writing-standards.md"
       ],

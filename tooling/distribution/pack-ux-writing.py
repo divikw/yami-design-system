@@ -17,7 +17,11 @@ sources.append(design / "copy" / library["glossary"])
 sources.extend(sorted((design / "copy/ui").glob("*.i18n.json")))
 
 references = {Path("references") / source.relative_to(design): source.read_bytes() for source in sources}
-files = {Path(name): (skill / name).read_bytes() for name in ("SKILL.md", "agents/openai.yaml")}
+entries = (
+    "SKILL.md", "agents/openai.yaml", "scripts/check_copy.py",
+    "workflows/writing.md", "workflows/review.md", "workflows/localization.md",
+)
+files = {Path(name): (skill / name).read_bytes() for name in entries}
 files.update(references)
 
 output = root / "dist/ux-writing.zip"

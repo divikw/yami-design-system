@@ -64,7 +64,7 @@ expansion, and a separate delivery decision. Packages remain unpublished.
 
 ## 可独立安装的 UX Writing Skill
 
-在仓库根目录运行 `pnpm pack:ux-writing`，即可从设计系统的文案规范和五语词库生成 `dist/ux-writing.zip`。将 ZIP 发给同事后，对方可以在 Codex 中说「请将下载目录里的 ux-writing.zip 安装到我的个人 skills 目录」。在新对话输入 `$ux-writing`，即可撰写或评审产品文案。
+在仓库根目录运行 `pnpm pack:ux-writing`，即可把[撰写、审核和本地化流程](.agents/skills/ux-writing/SKILL.md)、文案规范和五语词库打包到 `dist/ux-writing.zip`。将 ZIP 发给同事后，对方可以在 Codex 中说「请将下载目录里的 ux-writing.zip 安装到我的个人 skills 目录」。在新对话输入 `$ux-writing` 并说明需求，技能会按任务选择流程，多语撰写和译文审核可组合使用。随附的[自动检查](.agents/skills/ux-writing/SKILL.md#自动检查)用 Python 3 标准库核对变量、货币符号和代入后的字符数与空格。
 
 同事也可以直接在 Codex 对话里粘贴这一行，安装已发布的版本。
 
