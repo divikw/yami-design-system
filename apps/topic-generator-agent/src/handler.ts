@@ -103,24 +103,29 @@ async function loadSkillInstructions(root: string, skillPath: string) {
 function normalizeResult(route: AgentRoute, result: unknown) {
   const body = asObject(result);
   if (!body) throw new Error("Agent executor returned a non-object result.");
-  const isEnvelope = body.schemaVersion === route.responseSchemaVersion && "proposal" in body;
-  const isProductHandoff = route.protocol === "product-selection" &&
-    body.schemaVersion === "product-selection-handoff-response/v1";
-  if (isProductHandoff && body.stage !== route.stage) {
-    throw new Error(`Agent response stage must be "${route.stage}".`);
-  }
-  const isProductHandoffEnvelope = isProductHandoff && "proposal" in body;
-  if (isEnvelope && route.protocol === "topic-page" && body.stage !== route.stage) {
-    throw new Error(`Agent response stage must be "${route.stage}".`);
-  }
-  const proposal = isEnvelope || isProductHandoffEnvelope ? body.proposal : body;
+  const isResponse = body.schemaVersion === route.responseSchemaVersion;
   const response: Record<string, unknown> = {
     schemaVersion: route.responseSchemaVersion,
     stage: route.stage,
-    proposal,
+    proposal: body,
   };
-  if (route.stage === "visual-generation" && isEnvelope && "assets" in body) {
-    response.assets = body.assets;
+  if (route.protocol === "product-selection") {
+    const isHandoff = body.schemaVersion === "product-selection-handoff-response/v1";
+    const proposal = isHandoff || isResponse ? asObject(body.proposal) : body;
+    if (!proposal) throw new Error("Product selection response must include a proposal object.");
+    // Only handoffs require stage. Any declared stage must agree with the request.
+    const checkEnvelopeStage = isHandoff || (isResponse && "stage" in body);
+    if ((checkEnvelopeStage && body.stage !== route.stage) ||
+        ("stage" in proposal && proposal.stage !== route.stage)) {
+      throw new Error(`Agent response stage must be "${route.stage}".`);
+    }
+    response.proposal = proposal;
+  } else if (isResponse && "proposal" in body) {
+    if (body.stage !== route.stage) {
+      throw new Error(`Agent response stage must be "${route.stage}".`);
+    }
+    response.proposal = body.proposal;
+    if (route.stage === "visual-generation" && "assets" in body) response.assets = body.assets;
   }
   return response;
 }

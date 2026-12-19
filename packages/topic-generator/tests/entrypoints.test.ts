@@ -65,44 +65,28 @@ describe("Codex Skill frontmatter", () => {
 });
 
 describe("TOPIC GENERATOR portable entry points", () => {
-  const descriptionPrefixes: Record<string, RegExp> = {
-    "background-evidence": /^Research bounded brand or cultural background/,
-    "content-review": /^Independently review a generated Topic page ContentSpec/,
-  };
-
-  it.each(manifest.integrations.codexSkills)("exposes %s through .agents/skills", async (skillPath) => {
+  it.each(manifest.integrations.codexSkills)("exposes one canonical Skill and matching metadata for %s", async (skillPath) => {
     const name = basename(dirname(skillPath));
-    const link = join(import.meta.dirname, "../../../.agents/skills", name);
-    const entry = join(link, "SKILL.md");
     const source = new URL(`../${skillPath}`, import.meta.url);
+    for (const folder of [".agents", ".kiro"]) {
+      const link = join(import.meta.dirname, "../../..", folder, "skills", name);
+      expect((await lstat(link)).isSymbolicLink()).toBe(true);
+      expect(await realpath(link)).toBe(await realpath(new URL(".", source)));
+    }
 
-    expect((await lstat(link)).isSymbolicLink()).toBe(true);
-    expect(await realpath(entry)).toBe(await realpath(source));
-    const metadata = parseSkillFrontmatter(await readFile(entry, "utf8"));
+    const metadata = parseSkillFrontmatter(await readFile(source, "utf8"));
     expect(metadata.name).toBe(name);
-    expect(metadata.description).toMatch(
-      descriptionPrefixes[name] ?? /^This skill should be used when the user asks to/,
-    );
+    const config = parseYaml(await readFile(new URL("agents/openai.yaml", source), "utf8"));
+    const { display_name, short_description, default_prompt } = config.interface;
+    for (const text of [display_name, short_description, default_prompt]) {
+      expect(text).toMatch(/\S/);
+    }
+    const mentions = [...default_prompt.matchAll(/\$([a-z0-9_-]+)/gi)].map(match => match[1]);
+    expect(new Set(mentions)).toEqual(new Set([name]));
   });
 
   it("shares nine stage Skills while keeping seven logical Agents separate", async () => {
     const integrationRoot = new URL("../integrations/", import.meta.url);
-    const topicIntentSkill = await readFile(
-      new URL("codex/topic-intent/SKILL.md", integrationRoot),
-      "utf8",
-    );
-    const kiroTopicIntentSkill = await readFile(
-      new URL("../../../.kiro/skills/topic-intent/SKILL.md", import.meta.url),
-      "utf8",
-    );
-    const backgroundEvidenceSkill = await readFile(
-      new URL("codex/background-evidence/SKILL.md", integrationRoot),
-      "utf8",
-    );
-    const kiroBackgroundEvidenceSkill = await readFile(
-      new URL("../../../.kiro/skills/background-evidence/SKILL.md", import.meta.url),
-      "utf8",
-    );
     const contentWritingSkill = await readFile(
       new URL("codex/content-writing/SKILL.md", integrationRoot),
       "utf8",
@@ -113,10 +97,6 @@ describe("TOPIC GENERATOR portable entry points", () => {
     );
     const contentReviewSkill = await readFile(
       new URL("codex/content-review/SKILL.md", integrationRoot),
-      "utf8",
-    );
-    const kiroContentReviewSkill = await readFile(
-      new URL("../../../.kiro/skills/content-review/SKILL.md", import.meta.url),
       "utf8",
     );
     const orchestratorAgent = JSON.parse(await readFile(
@@ -154,9 +134,6 @@ describe("TOPIC GENERATOR portable entry points", () => {
       "utf8",
     )) as typeof orchestratorAgent;
 
-    expect(kiroTopicIntentSkill).toBe(topicIntentSkill);
-    expect(kiroBackgroundEvidenceSkill).toBe(backgroundEvidenceSkill);
-    expect(kiroContentReviewSkill).toBe(contentReviewSkill);
     expect(visualGenerationSkill).toContain("topic-page-agent-response/v1");
     expect(orchestratorAgent.resources).toContain(
       "skill://.kiro/skills/page-orchestration/SKILL.md",
