@@ -22,7 +22,7 @@
     "@yami/design-system": "workspace:*",
     "@yami/site-access": "workspace:*",
     "gray-matter": "4.0.3",
-    "next": "16.4.6",
+    "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-markdown": "10.1.0",
@@ -30,15 +30,15 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
-    "@lhci/cli": "0.16.1",
+    "@axe-core/playwright": "4.14.1",
+    "@lhci/cli": "0.17.0",
     "@playwright/test": "1.66.0",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "playwright": "1.66.0",
     "playwright-core": "1.66.0",
     "puppeteer-core": "25.17.0",
     "typescript": "7.0.2",
-    "vitest": "5.1.0"
+    "vitest": "5.1.2"
   }
 }
