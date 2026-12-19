@@ -2000,8 +2000,8 @@ export const MobileRegression: Story = {
       !quantityLabel ||
       getComputedStyle(quantityLabel).display !== "none" ||
       !title ||
-      getComputedStyle(title).fontSize !== "24px" ||
-      getComputedStyle(title).lineHeight !== "32px" ||
+      getComputedStyle(title).fontSize !== "16px" ||
+      getComputedStyle(title).lineHeight !== "20px" ||
       !rating ||
       !ranking ||
       !price ||

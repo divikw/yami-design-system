@@ -87,6 +87,19 @@ function PrototypeExperience({ project, variant }: { project: PrototypeProject; 
     updateSession({ cart: addPrototypeItem(sessionRef.current.cart, item) });
     setNotice(locale === "zh" ? "已加入演示购物车" : "Added to demo cart");
   };
+  function addDetailItem(quantity: number, options: Record<string, string>, selected?: ProductListItem) {
+    const product = fixtures.product;
+    const item = selected ? cartItem(selected) : {
+      id: path, href: path, title: product.title,
+      image: typeof product.images[0].src === "string" ? product.images[0].src : product.images[0].src.src,
+      priceCents: Math.round(Number(product.priceCurrent.replace(/[^\d.]/g, "")) * 100),
+      merchantId: fixtures.cart.merchants[0].id, maxQuantity: 99, selected: true, availability: "available" as const,
+    };
+    const attributes = Object.entries(options).map(([key, value]) =>
+      product.optionGroups.find((group) => group.id === key)?.options.find((option) => option.value === value)?.label ?? value);
+    const id = attributes.length ? `${item.id}:${Object.values(options).join("-")}` : item.id;
+    add({ ...item, id, quantity: Math.min(quantity, item.maxQuantity), attributes });
+  }
 
   // Adapt fixture destinations once, so native links also work in a new tab.
   function bind<T>(value: T): T {
@@ -149,7 +162,7 @@ function PrototypeExperience({ project, variant }: { project: PrototypeProject; 
 
   let content;
   if (project.pages.some((page) => page.value === path)) content = <variant.Preview path={path} locale={locale} theme={theme} hrefFor={hrefFor}
-    home={{ ...bind(fixtures.home), header: header(fixtures.home.header) }} />;
+    home={{ ...bind(fixtures.home), header: header(fixtures.home.header) }} onAddToCart={addDetailItem} />;
   else if (path === "/brands/anua" || path === "/brands/11712") content = <TopicLandingPage {...bind(fixtures.topic)} header={header(fixtures.topic.header)} />;
   else if (path.startsWith("/search/") || path.startsWith("/categories/")) {
     let query = path.slice(path.indexOf("/", 1) + 1);
@@ -175,12 +188,8 @@ function PrototypeExperience({ project, variant }: { project: PrototypeProject; 
         optionGroups: [], highlights: [], specifications: [], reviewSection: undefined, brandSection: undefined,
         ranking: "", discountLabel: "", bestBefore: "",
       } : {};
-      const item: CartItemData = selected ? cartItem(selected) : {
-        id: path, href: path, title: product.title, image: typeof product.images[0].src === "string" ? product.images[0].src : product.images[0].src.src, priceCents: Math.round(Number(product.priceCurrent.replace(/[^\d.]/g, "")) * 100),
-        merchantId: fixtures.cart.merchants[0].id, quantity: 1, maxQuantity: 99, selected: true, availability: "available", attributes: [],
-      };
       content = <ProductDetailPage {...bind(product)} {...identity} header={header(product.header)}
-        onAddToCart={(quantity, options) => add({ ...item, quantity, id: Object.keys(options).length ? `${item.id}:${Object.values(options).join("-")}` : item.id, attributes: Object.values(options) })} />;
+        onAddToCart={(quantity, options) => addDetailItem(quantity, options, selected)} />;
     }
   } else if (path === "/cart") content = <CartPage {...bind(fixtures.cart)} header={header(fixtures.cart.header)}
     initialItems={session.cart.map((item) => ({ ...item, href: hrefFor(item.href) }))} initialSavedItems={session.saved.map((item) => ({ ...item, href: hrefFor(item.href) }))}

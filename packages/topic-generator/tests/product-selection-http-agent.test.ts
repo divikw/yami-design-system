@@ -62,6 +62,7 @@ describe("HTTP ProductSelection Agent", () => {
     };
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
       schemaVersion: "product-selection-agent-response/v1",
+      stage: "category-role-proposal",
       proposal,
     }), { status: 200, headers: { "content-type": "application/json" } }));
     const agent = createHttpProductSelectionAgent({
@@ -84,6 +85,44 @@ describe("HTTP ProductSelection Agent", () => {
       stage: "category-role-proposal",
       agentId: "topic-product-agent",
       run: categoryRun,
+    });
+  });
+
+  const categoryProposal = { schemaVersion: "category-role-proposal/v1" };
+  it.each([
+    { stage: "scene-proposal", proposal: categoryProposal },
+    { stage: "", proposal: categoryProposal },
+    { stage: null, proposal: categoryProposal },
+    { stage: "category-role-proposal", proposal: { ...categoryProposal, stage: "scene-proposal" } },
+    { proposal: { ...categoryProposal, stage: null } },
+  ])("rejects an explicit conflicting stage %j before returning the proposal", async (result) => {
+    const agent = createHttpProductSelectionAgent({
+      id: "topic-strategy",
+      endpoint: "https://agent.example.com/product-selection",
+      fetch: async () => Response.json({
+        schemaVersion: "product-selection-agent-response/v1",
+        ...result,
+      }),
+    });
+    await expect(agent.proposeCategoryRoles(categoryRun)).rejects.toMatchObject({
+      name: "HttpProductSelectionAgentError",
+      agentId: "topic-strategy",
+      stage: "category-role-proposal",
+      status: 200,
+      message: 'Product Agent response stage must be "category-role-proposal".',
+    } satisfies Partial<HttpProductSelectionAgentError>);
+  });
+
+  it.each([{}, { proposal: null }, { proposal: [] }])("rejects a missing or non-object proposal %j", async (result) => {
+    const agent = createHttpProductSelectionAgent({
+      id: "topic-strategy",
+      endpoint: "https://agent.example.com/product-selection",
+      fetch: async () => Response.json({ schemaVersion: "product-selection-agent-response/v1", ...result }),
+    });
+    await expect(agent.proposeCategoryRoles(categoryRun)).rejects.toMatchObject({
+      name: "HttpProductSelectionAgentError",
+      stage: "category-role-proposal",
+      status: 200,
     });
   });
 

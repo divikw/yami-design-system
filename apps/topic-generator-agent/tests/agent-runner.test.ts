@@ -77,33 +77,6 @@ fs.writeFileSync(args[args.indexOf('--output-last-message') + 1], JSON.stringify
     }
   });
 
-  it("registers every canonical Skill and automatic stage", () => {
-    expect(AGENT_ROUTES.map(({ protocol, stage }) => `${protocol}:${stage}`)).toEqual([
-      "topic-page:topic-intent",
-      "topic-page:background-evidence",
-      "topic-page:workflow-planning",
-      "topic-page:module-merchandising",
-      "topic-page:content-writing",
-      "topic-page:content-review",
-      "topic-page:visual-generation",
-      "topic-page:experience-review",
-      "product-selection:product-semantic-proposal",
-      "product-selection:category-role-proposal",
-      "product-selection:scene-proposal",
-    ]);
-    expect(new Set(AGENT_ROUTES.map(({ skill }) => skill))).toEqual(new Set([
-      "topic-intent",
-      "background-evidence",
-      "page-orchestration",
-      "page-merchandising",
-      "content-writing",
-      "content-review",
-      "visual-generation",
-      "page-review",
-      "product-selection",
-    ]));
-  });
-
   it("loads every registered Agent and complete Skill bundle", async () => {
     const executor = fakeExecutor();
     const handler = createAgentRunnerHandler({
@@ -114,7 +87,7 @@ fs.writeFileSync(args[args.indexOf('--output-last-message') + 1], JSON.stringify
       }),
     });
 
-    for (const route of AGENT_ROUTES) {
+    for (const [index, route] of AGENT_ROUTES.entries()) {
       const path = route.protocol === "topic-page" ? "/topic-page" : "/product-selection";
       const schemaVersion = route.protocol === "topic-page"
         ? "topic-page-agent-request/v1"
@@ -126,13 +99,20 @@ fs.writeFileSync(args[args.indexOf('--output-last-message') + 1], JSON.stringify
         run: { schemaVersion: "test-run/v1" },
       }));
       expect(response.status, `${route.agentId}:${route.stage}`).toBe(200);
+      await expect(response.json()).resolves.toMatchObject({
+        schemaVersion: route.responseSchemaVersion,
+        stage: route.stage,
+      });
+      const [request] = executor.execute.mock.calls[index];
+      expect(request.route).toEqual(route);
+      const skill = await readFile(join(request.repositoryRoot, route.skillPath), "utf8");
+      const config = await readFile(join(request.repositoryRoot, route.agentConfigPath), "utf8");
+      expect(request.skillInstructions).toContain(skill);
+      expect(request.skillInstructions).toContain("Referenced contract:");
+      expect(request.agentInstructions).toBe(config);
     }
 
     expect(executor.execute).toHaveBeenCalledTimes(AGENT_ROUTES.length);
-    for (const call of executor.execute.mock.calls) {
-      expect(call[0].skillInstructions).toContain("Referenced contract:");
-      expect(call[0].agentInstructions).toContain("default_prompt:");
-    }
   });
 
   it("routes a TopicIntent request through the registered Agent and Skill", async () => {
@@ -538,25 +518,61 @@ fs.writeFileSync(args[args.indexOf('--output-last-message') + 1], JSON.stringify
     expect(executor.execute).not.toHaveBeenCalled();
   });
 
-  it("supports the registered ProductSelection proposal stages", async () => {
-    const executor = fakeExecutor({
-      schemaVersion: "product-selection-handoff-response/v1",
-      stage: "category-role-proposal",
-      proposal: { schemaVersion: "category-role-proposal/v1" },
-    });
-    const handler = createAgentRunnerHandler({ executor });
-    const response = await handler(post("/product-selection", {
+  function requestCategoryRoles(result: unknown) {
+    const handler = createAgentRunnerHandler({ executor: fakeExecutor(result) });
+    return handler(post("/product-selection", {
       schemaVersion: "product-selection-agent-request/v1",
       stage: "category-role-proposal",
       agentId: "topic-product-agent",
       run: { schemaVersion: "product-selection-run/v1" },
     }));
+  }
 
+  const categoryProposal = { schemaVersion: "category-role-proposal/v1" };
+  const conflictingProposal = { ...categoryProposal, stage: "scene-proposal" };
+  it.each([
+    categoryProposal,
+    { schemaVersion: "product-selection-handoff-response/v1", stage: "category-role-proposal", proposal: categoryProposal },
+    { schemaVersion: "product-selection-agent-response/v1", stage: "category-role-proposal", proposal: categoryProposal },
+    { schemaVersion: "product-selection-agent-response/v1", proposal: categoryProposal },
+  ])("accepts a compatible ProductSelection response %j", async (result) => {
+    const response = await requestCategoryRoles(result);
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({
       schemaVersion: "product-selection-agent-response/v1",
       stage: "category-role-proposal",
-      proposal: { schemaVersion: "category-role-proposal/v1" },
+      proposal: categoryProposal,
+    });
+  });
+
+  it.each([
+    conflictingProposal,
+    { schemaVersion: "product-selection-agent-response/v1", stage: "scene-proposal", proposal: categoryProposal },
+    { schemaVersion: "product-selection-agent-response/v1", stage: null, proposal: categoryProposal },
+    { schemaVersion: "product-selection-agent-response/v1", stage: "category-role-proposal", proposal: conflictingProposal },
+    { schemaVersion: "product-selection-agent-response/v1", proposal: conflictingProposal },
+    { schemaVersion: "product-selection-handoff-response/v1", stage: "scene-proposal", proposal: categoryProposal },
+    { schemaVersion: "product-selection-handoff-response/v1", stage: "category-role-proposal", proposal: conflictingProposal },
+    { schemaVersion: "product-selection-handoff-response/v1", proposal: categoryProposal },
+  ])("rejects an inconsistent ProductSelection stage before normalization %j", async (result) => {
+    const response = await requestCategoryRoles(result);
+    expect(response.status).toBe(502);
+    await expect(response.json()).resolves.toMatchObject({
+      code: "agent_execution_failed",
+      message: 'Agent response stage must be "category-role-proposal".',
+    });
+  });
+
+  it.each([
+    { schemaVersion: "product-selection-agent-response/v1" },
+    { schemaVersion: "product-selection-handoff-response/v1" },
+    { schemaVersion: "product-selection-agent-response/v1", proposal: null },
+  ])("rejects a ProductSelection envelope without a proposal object %j", async (result) => {
+    const response = await requestCategoryRoles({ ...result, stage: "category-role-proposal" });
+    expect(response.status).toBe(502);
+    await expect(response.json()).resolves.toMatchObject({
+      code: "agent_execution_failed",
+      message: "Product selection response must include a proposal object.",
     });
   });
 

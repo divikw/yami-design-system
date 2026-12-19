@@ -95,6 +95,11 @@ export function loadTasks(document = json(path.join(evals, "task-cases.json"))) 
   return tasks;
 }
 
+// Score observed Skill loads separately from the quality of the delivered work.
+export function matchesSkillRoute({ skill, helpers }, loaded) {
+  return loaded.includes(skill) && loaded.every(name => name === skill || helpers.includes(name));
+}
+
 // Check the recorded first attempt. Humans assess the meaning of each rubric item.
 function outcomeFor(task, result) {
   const { expectedMet, forbiddenObserved, skills, gaps, evidence } = result;
@@ -106,8 +111,7 @@ function outcomeFor(task, result) {
     || task.evidence.some((key) => !Object.hasOwn(evidence, key));
   if (incomplete && !gaps.length) throw new Error("Explain missing evidence or unchecked items in gaps");
   if (gaps.length) return "needs-review";
-  const wrongRoute = !skills.includes(task.skill) || skills.some((name) => name !== task.skill && !task.helpers.includes(name));
-  return wrongRoute || expectedMet.includes(false) || forbiddenObserved.includes(true) ? "fail" : "pass";
+  return !matchesSkillRoute(task, skills) || expectedMet.includes(false) || forbiddenObserved.includes(true) ? "fail" : "pass";
 }
 
 export function checkRuns(tasks, files) {

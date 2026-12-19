@@ -92,6 +92,7 @@ export function PhonePreviewInsets({ enabled = true }: { enabled?: boolean }) {
   if (!enabled) return null;
   const h5Styles = mode === "h5" ? <style>{`
     @media (max-width: 767px) {
+      html[data-prototype-preview-mode="h5"] .prototype-notice { bottom: calc(${active ? 86 : 0}px + var(--space-1000)); }
       html[data-prototype-preview-mode="h5"] [data-slot="cart-app-navigation"] { display: none; }
       html[data-prototype-preview-mode="h5"] [data-slot="cart-page"] { padding-bottom: calc(var(--space-800) + env(safe-area-inset-bottom)); }
       html[data-prototype-preview-mode="h5"] [data-slot="cart-page"][data-page-tab="reorder"] { padding-bottom: env(safe-area-inset-bottom); }
@@ -120,6 +121,12 @@ export function PhonePreviewInsets({ enabled = true }: { enabled?: boolean }) {
     html[data-phone-preview-content] [data-slot="campaign-sticky-cta"] { bottom: max(var(--space-300), ${bottomInset}px); }
     html[data-phone-preview-content] [data-drawer][data-swipe-direction] { max-height: calc(100dvh - ${62 + bottomInset}px); }
     html[data-phone-preview-content] [data-drawer][data-swipe-direction="down"] { bottom: ${bottomInset}px; }
+    /* Paint beneath Safari without resizing the scroll area, footer or snap points.
+       Drawer surfaces clip overflowing children, so extend the surface with a solid shadow. */
+    html[data-phone-preview-content][data-prototype-preview-mode="h5"] [data-drawer][data-swipe-direction="down"] {
+      box-shadow: 0 ${bottomInset}px 0 var(--surface-primary);
+      --drawer-enter-from: translateY(calc(100% + ${bottomInset}px));
+    }
     html[data-phone-preview-content] [data-drawer][data-swipe-direction]:not([data-swipe-direction="down"]) { top: 62px; }
     html[data-phone-preview-content][data-prototype-preview-mode="h5"] [data-slot="storefront-navigation-drawer"][data-drawer][data-swipe-direction="left"] {
       top: 0; max-height: none; padding-block: 62px ${bottomInset}px;

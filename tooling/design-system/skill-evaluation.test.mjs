@@ -4,9 +4,10 @@ import { copyFileSync, linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSy
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { findAgentRoute } from "../../apps/topic-generator-agent/src/registry.ts";
 import exercises from "../../packages/design-system/evals/task-cases.json" with { type: "json" };
 import { checkButtonUsage } from "./check-button-usage.mjs";
-import { checkCopy, checkEntry, checkRuns, loadTasks, sha256 } from "./skill-evaluation.mjs";
+import { checkCopy, checkEntry, checkRuns, loadTasks, matchesSkillRoute, sha256 } from "./skill-evaluation.mjs";
 import { checkHoldout } from "./skill-holdout.mjs";
 import {
   bodyInstruction, checkBodyRead, checkComparisonCopy, checkKiroProbe, checkToolPermissions, kiroArgs, macosOutputEnv, macosOutputRules,
@@ -32,6 +33,39 @@ test("all four design entrypoints resolve and each has two public exercises", ()
     assert.equal([...tasks.values()].filter((item) => item.skill === skill).length, 2);
   }
 });
+
+// Use the public task rubrics and the actual Topic stage registry. These cases
+// check which observed loads are acceptable, without trying to predict model choices.
+function topicStage(stage) {
+  const route = findAgentRoute("topic-page", stage);
+  assert.ok(route, stage);
+  return { id: stage, skill: route.skill, helpers: [] };
+}
+
+const boundaries = [
+  [order, "yami-design-system", tasks.get("filter-chip-outline"), "yami-maintain-component"],
+  [tasks.get("missing-heading-token"), "yami-design-system", tasks.get("reorder-before-click"), "page-design"],
+  [tasks.get("initial-error-retry"), "page-design", topicStage("experience-review"), "page-review"],
+  [tasks.get("free-shipping-progress"), "ux-writing", topicStage("content-writing"), "content-writing"],
+  [tasks.get("unknown-payment"), "ux-writing", topicStage("content-review"), "content-review"],
+];
+
+function assertSkillChoice(task, primary, other) {
+  checkEntry(root, primary);
+  assert.equal(matchesSkillRoute(task, [primary]), true, task.id);
+  assert.equal(matchesSkillRoute(task, [other]), false, task.id);
+  // Component and page work may consult the design system as a helper.
+  const allowReference = other === "yami-design-system";
+  assert.equal(matchesSkillRoute(task, [other, primary]), allowReference, task.id);
+  assert.equal(matchesSkillRoute(task, [primary, other]), allowReference, task.id);
+}
+
+for (const [left, leftSkill, right, rightSkill] of boundaries) {
+  test(`Skill routing distinguishes ${left.id} from ${right.id}`, () => {
+    assertSkillChoice(left, leftSkill, rightSkill);
+    assertSkillChoice(right, rightSkill, leftSkill);
+  });
+}
 
 test("entrypoints require valid frontmatter and resolvable relative files and headings", (t) => {
   const base = temporaryDirectory(t);
