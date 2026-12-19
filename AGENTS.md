@@ -2,7 +2,8 @@
 
 按本次任务选用仓库内的入口，沿用当前组件、设计令牌和生成流程。
 
-- 共享组件、组件文档和 Storybook 用 [yami-maintain-component](.agents/skills/yami-maintain-component/SKILL.md)。查现有组件与令牌用 [yami-design-system](.agents/skills/yami-design-system/SKILL.md)。
+- 仅启动、打开或检查本地 Storybook 或设计工作站（PROTOTYPE）是否可用时，直接查 [README](README.md) 和 [package.json](package.json) 确认入口与启动命令，不加载 Skill。
+- 共享组件、组件文档和 Storybook 的开发与维护用 [yami-maintain-component](.agents/skills/yami-maintain-component/SKILL.md)。查现有组件与令牌用 [yami-design-system](.agents/skills/yami-design-system/SKILL.md)。
 - 整页和购物流程用 [page-design](.agents/skills/page-design/SKILL.md)。专题页编排用 [page-orchestration](.agents/skills/page-orchestration/SKILL.md)，生成后验收用 [page-review](.agents/skills/page-review/SKILL.md)。
 - 产品文案用 [ux-writing](.agents/skills/ux-writing/SKILL.md)。单点修改无需启动整页流程。
 
