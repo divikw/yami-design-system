@@ -56,7 +56,6 @@ test.each([V1.args.id, V2.args.id])("H5 PDP %s keeps image selection through pre
         if (width === 402) expect(width - slides[3]!.getBoundingClientRect().left).toBe(66);
       } else {
         const first = thumbs[0]!.getBoundingClientRect();
-        const seventh = thumbs[6]!.getBoundingClientRect();
         const bounds = gallery.getBoundingClientRect();
         const rail = thumbs[0]!.parentElement!.getBoundingClientRect();
         expect(bounds.height).toBe(width - 52);
@@ -77,8 +76,11 @@ test.each([V1.args.id, V2.args.id])("H5 PDP %s keeps image selection through pre
         }
         expect(slides[3]!.getBoundingClientRect().left).toBe(image.right);
         expect(getComputedStyle(thumbs[2]!).borderRadius).toBe("4px");
-        if (width === 402) expect(rail.bottom - seventh.top).toBe(22);
         const list = thumbs[0]!.parentElement!;
+        if (width === 402) {
+          // ResizeObserver recenters the selected thumbnail after the viewport changes.
+          await expect.poll(() => list.getBoundingClientRect().bottom - thumbs[6]!.getBoundingClientRect().top).toBe(22);
+        }
         if (width === 408) {
           await expect.poll(() => getComputedStyle(list).maskImage).toContain("16px");
           expect(list.hasAttribute("data-fade-top")).toBe(false);
