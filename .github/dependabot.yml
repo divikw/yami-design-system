@@ -4,24 +4,37 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Keep Storybook on 10.x until the docs and theming migration is ready.
+    ignore:
+      - dependency-name: "storybook"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@storybook/*"
+        update-types: ["version-update:semver-major"]
+    # First match wins. Group tools shared across runtime and dev dependencies
+    # before splitting routine updates. Other major updates get individual PRs.
     groups:
       playwright:
         patterns:
           - "@playwright/test"
           - "playwright"
           - "playwright-core"
+      storybook:
+        patterns:
+          - "storybook"
+          - "@storybook/*"
+      fonts-and-icons:
+        patterns:
+          - "@fontsource/*"
+          - "@fontsource-variable/*"
+          - "@hugeicons/*"
+          - "lucide-react"
+        update-types: ["minor", "patch"]
       production-dependencies:
         dependency-type: production
-        exclude-patterns:
-          - "@playwright/test"
-          - "playwright"
-          - "playwright-core"
+        update-types: ["minor", "patch"]
       development-dependencies:
         dependency-type: development
-        exclude-patterns:
-          - "@playwright/test"
-          - "playwright"
-          - "playwright-core"
+        update-types: ["minor", "patch"]
     open-pull-requests-limit: 5
 
   - package-ecosystem: github-actions
