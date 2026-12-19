@@ -10,8 +10,8 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@storybook/*"
         update-types: ["version-update:semver-major"]
-    # First match wins. Group tools shared across runtime and dev dependencies
-    # before splitting routine updates. Other major updates get individual PRs.
+    # Dependency-type rules can take priority over wildcard matches. Exclude
+    # dedicated packages from both routine groups so their updates stay together.
     groups:
       playwright:
         patterns:
@@ -31,9 +31,29 @@ updates:
         update-types: ["minor", "patch"]
       production-dependencies:
         dependency-type: production
+        exclude-patterns:
+          - "@playwright/test"
+          - "playwright"
+          - "playwright-core"
+          - "storybook"
+          - "@storybook/*"
+          - "@fontsource/*"
+          - "@fontsource-variable/*"
+          - "@hugeicons/*"
+          - "lucide-react"
         update-types: ["minor", "patch"]
       development-dependencies:
         dependency-type: development
+        exclude-patterns:
+          - "@playwright/test"
+          - "playwright"
+          - "playwright-core"
+          - "storybook"
+          - "@storybook/*"
+          - "@fontsource/*"
+          - "@fontsource-variable/*"
+          - "@hugeicons/*"
+          - "lucide-react"
         update-types: ["minor", "patch"]
     open-pull-requests-limit: 5
 
