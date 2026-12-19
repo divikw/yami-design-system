@@ -522,7 +522,7 @@
       "status": "experimental",
       "version": "0.8.1",
       "path": "registry-items/theme-hero.json",
-      "digest": "6fb2d7c6e1f8ffe812be7ae34c8e9415ec32c2e0926d7aa62771d4b1236f370e"
+      "digest": "ed0dc91c54558b3283751f6455822ebffe8f9b7433515b5de36abcd726c122f3"
     },
     {
       "name": "theme-product-list",
