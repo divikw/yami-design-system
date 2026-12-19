@@ -25,3 +25,13 @@ test("Storybook core, renderer and official addons share a version across worksp
   assert.equal(JSON.parse(read("packages/design-system/package.json")).devDependencies.storybook, app.storybook);
   assert.equal(JSON.parse(read("packages/prototypes/package.json")).dependencies.storybook, app.storybook);
 });
+
+test("routine Dependabot updates exclude the dedicated preview dependency groups", () => {
+  const { updates } = parse(read(".github/dependabot.yml"));
+  const { groups } = updates.find((update) => update["package-ecosystem"] === "npm");
+  const dedicated = ["playwright", "storybook", "fonts-and-icons"].flatMap((name) => groups[name].patterns);
+  for (const name of ["production-dependencies", "development-dependencies"]) {
+    const excluded = groups[name]["exclude-patterns"] ?? [];
+    assert.deepEqual(dedicated.filter((pattern) => !excluded.includes(pattern)), [], name);
+  }
+});
