@@ -92,16 +92,25 @@ export function createHttpProductSelectionAgent(
       });
     }
     const result = objectValue(payload);
-    if (result?.schemaVersion !== "product-selection-agent-response/v1" ||
-        !("proposal" in result)) {
+    const proposal = objectValue(result?.proposal);
+    if (result?.schemaVersion !== "product-selection-agent-response/v1" || !proposal) {
       throw new HttpProductSelectionAgentError({
         agentId: options.id,
         stage,
         status: response.status,
-        message: 'Product Agent response must use "product-selection-agent-response/v1".',
+        message: 'Product Agent response must use "product-selection-agent-response/v1" with a proposal object.',
       });
     }
-    return result.proposal;
+    if (("stage" in result && result.stage !== stage) ||
+        ("stage" in proposal && proposal.stage !== stage)) {
+      throw new HttpProductSelectionAgentError({
+        agentId: options.id,
+        stage,
+        status: response.status,
+        message: `Product Agent response stage must be "${stage}".`,
+      });
+    }
+    return proposal;
   };
 
   return {
