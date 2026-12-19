@@ -15,6 +15,11 @@ function subscribeToHash(notify: () => void) {
   return () => window.removeEventListener("hashchange", notify);
 }
 
+export function useCategoryNavigation(hrefFor: DesignPreviewProps["hrefFor"]) {
+  const open = useSyncExternalStore(subscribeToHash, () => window.location.hash === `#${categoriesPath}`, () => false);
+  return { categoriesOpen: !hrefFor && open, categoryHref: hrefFor?.(categoriesPath) ?? `#${categoriesPath}` };
+}
+
 export function CategoryResultsPreview({ locale, backHref }: Pick<DesignPreviewProps, "locale"> & { backHref: string }) {
   const results = createSearchResultsFixture(locale);
   return <SearchResultsPage {...results} query="" resultCount={results.products.length}
@@ -23,12 +28,12 @@ export function CategoryResultsPreview({ locale, backHref }: Pick<DesignPreviewP
 
 export function GlobalNavigationPreview({ homeHeader, locale, home, hrefFor }: DesignPreviewProps & { homeHeader: "v1" | "v2" }) {
   const desktop = useDesktopViewport();
-  const categoriesOpen = useSyncExternalStore(subscribeToHash, () => window.location.hash === `#${categoriesPath}`, () => false);
-  if (!hrefFor && homeHeader === "v1" && categoriesOpen) {
+  const { categoriesOpen, categoryHref } = useCategoryNavigation(hrefFor);
+  if (homeHeader === "v1" && categoriesOpen) {
     return <CategoryResultsPreview locale={locale} backHref="#/" />;
   }
   if (desktop) return <EcommerceHomeTemplate {...(home ?? createEcommerceHomeFixture(locale))} />;
   return <MobileHomePreview platform="H5" locale={locale} home={home} hrefFor={hrefFor}
     staticTabBar
-    headerContent={<H5HomeDraftHeader version={homeHeader} locale={locale} categoryHref={hrefFor?.(categoriesPath) ?? `#${categoriesPath}`} />} />;
+    headerContent={<H5HomeDraftHeader version={homeHeader} locale={locale} categoryHref={categoryHref} />} />;
 }

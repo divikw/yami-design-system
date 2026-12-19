@@ -190,6 +190,7 @@ function DetailDisclosure({
 export function ProductDetailPage({
   contentMaxWidth = 1920,
   header,
+  headerContent,
   footer,
   breadcrumb,
   images,
@@ -356,7 +357,7 @@ export function ProductDetailPage({
       className={cx(styles.root, className)}
       data-slot="product-detail-page"
     >
-      <Header {...header} />
+      {headerContent ?? <Header {...header} />}
 
       <main
         className={styles.main}
@@ -768,7 +769,7 @@ export function ProductDetailPage({
                         <span className={styles.purchaseLabel}>
                           {copy.quantity}
                         </span>
-                        <div className={styles.stepper}>
+                        <div className={styles.stepper} data-slot="product-detail-stepper">
                           <Button
                             className={styles.quantityButton}
                             variant="secondary"
