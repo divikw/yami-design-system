@@ -37,7 +37,7 @@
     "@types/react-dom": "19.3.0",
     "playwright": "1.66.0",
     "playwright-core": "1.66.0",
-    "puppeteer-core": "25.17.0",
+    "puppeteer-core": "26.2.0",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
   }
