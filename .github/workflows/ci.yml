@@ -155,6 +155,10 @@ jobs:
     container: mcr.microsoft.com/playwright:v1.66.0-noble
     steps:
       - uses: actions/checkout@v7
+      - name: Install Python for UX Writing tests in pnpm validate
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends python3
       - uses: pnpm/setup@v3
         with:
           registry: https://registry.npmmirror.com

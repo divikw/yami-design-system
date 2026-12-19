@@ -12,6 +12,9 @@ pnpm dev:storybook
 pnpm dev:docsite
 ```
 
+The UX Writing package and its tests use the Python 3 standard library. Make sure
+`python3` is on your PATH before running `pnpm pack:ux-writing`, `pnpm test` or `pnpm validate`.
+
 TypeScript 7 provides `tsc` through the `@typescript/native` alias. The root
 `typescript` alias uses `@typescript/typescript6` for ESLint and the design-system
 validators that require the compiler API. Keep both aliases when updating dependencies
