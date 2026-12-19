@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, realpathSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { cpSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 
@@ -10,6 +12,80 @@ const references = path.join(skill, "references");
 const read = (file) => readFileSync(file, "utf8");
 const json = (file) => JSON.parse(read(file));
 const library = json(path.join(design, "copy/copy-library.meta.json"));
+const workflows = ["writing", "review", "localization"].map((name) => "workflows/" + name + ".md");
+const checker = "scripts/check_copy.py";
+
+function checkCopy(dir, data, status = 0) {
+  const run = spawnSync("python3", [path.join(dir, checker)], { input: JSON.stringify(data), encoding: "utf8" });
+  assert.equal(run.status, status, run.stderr || run.stdout);
+  const result = JSON.parse(run.stdout);
+  assert.equal(result.ok, status === 0);
+  return result;
+}
+
+test("the standalone ZIP includes the three workflows linked from the skill", (t) => {
+  const dir = mkdtempSync(path.join(tmpdir(), "yami-ux-writing-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const packer = "tooling/distribution/pack-ux-writing.py";
+  for (const file of [packer, ".agents/skills/ux-writing", "packages/design-system/content", "packages/design-system/copy"]) {
+    cpSync(path.join(root, file), path.join(dir, file), { recursive: true });
+  }
+  execFileSync("python3", [packer], { cwd: dir });
+  execFileSync("python3", ["-m", "zipfile", "-e", "dist/ux-writing.zip", "installed"], { cwd: dir });
+  const installed = path.join(dir, "installed/ux-writing");
+  const entry = read(path.join(installed, "SKILL.md"));
+  for (const file of workflows) {
+    assert.ok(entry.includes("](" + file + ")"), "Missing workflow link: " + file);
+    assert.equal(read(path.join(installed, file)), read(path.join(skill, file)));
+  }
+  assert.equal(read(path.join(installed, checker)), read(path.join(skill, checker)));
+  const result = checkCopy(installed, {
+    source: "再买 $%{remaining} 可免运费",
+    texts: { "zh-Hant": "再買 $%{remaining} 即可免運費", ja: "送料無料まであと$%{remaining}" },
+    samples: [{ remaining: "9.00" }, { remaining: "109.50" }],
+  });
+  assert.deepEqual(result.results["zh-Hant"].map((r) => [r.characters, r.spaces]), [[14, 2], [16, 2]]);
+  assert.deepEqual(result.results.ja.map((r) => [r.characters, r.spaces]), [[13, 0], [15, 0]]);
+});
+
+test("copy checks allow reordered variables and count real spaces separately from other whitespace", () => {
+  const { results } = checkCopy(skill, {
+    source: "%{fee} 每件，最多 %{count} 件",
+    texts: { en: "Up to %{count} · %{fee}\u00a0each" },
+    samples: [{ fee: "$2.00", count: 1 }, { fee: "$2.00", count: 3 }],
+  });
+  assert.equal(results.en[0].text, "Up to 1 · $2.00\u00a0each");
+  assert.equal(results.en[1].spaces, 4);
+  assert.equal(results.en[1].other_whitespace, 1);
+  assert.deepEqual(results.en[1].currency, { $: 1 });
+  assert.equal(checkCopy(skill, { source: "完成", texts: { en: "Done ✅" } }).results.en[0].characters, 6);
+});
+
+test("copy checks reject missing, renamed, extra or broken variables and currency changes", () => {
+  const data = { source: "$%{amount}", samples: [{ amount: "10.00" }] };
+  for (const en of ["$10", "$%{fee}", "$%{amount} %{amount}", "$%{amount", "%{amount}", "€%{amount}", "$$%{amount}"]) {
+    assert.ok(checkCopy(skill, { ...data, texts: { en } }, 1).errors.length, en);
+  }
+  for (const samples of [[], [{}], [{ amount: "$10.00" }]]) {
+    assert.ok(checkCopy(skill, { ...data, texts: { en: "$%{amount}" }, samples }, 1).errors.length);
+  }
+  const repeated = "%{value} / %{value}";
+  checkCopy(skill, { source: repeated, texts: { en: "%{value}" }, samples: [{ value: 0 }] }, 1);
+});
+
+test("currency symbols follow the correct variable when translators reorder copy", () => {
+  const data = {
+    source: "每件 $%{amount}，限 %{count} 件",
+    samples: [{ amount: "9.00", count: 3 }],
+  };
+  checkCopy(skill, { ...data, texts: { en: "Limit %{count} at $%{amount} each", ko: "%{count}개 한정, 개당 %{amount} $" } });
+  for (const en of ["Limit $%{count} at %{amount} each", "Limit %{count} at $%{amount}} each"]) {
+    checkCopy(skill, { ...data, texts: { en } }, 1);
+  }
+  checkCopy(skill, {
+    source: "应付 $%{amount}", texts: { en: "Total $%{amount}" }, samples: [{ amount: "€10" }],
+  }, 1);
+});
 
 test("the installable skill contains current guides and catalogs and resolves its local links", () => {
   const guides = json(path.join(design, "content/content.meta.json")).files;
@@ -29,7 +105,8 @@ test("the installable skill contains current guides and catalogs and resolves it
     assert.equal(read(path.join(references, file)), read(path.join(design, file)), file + " is stale; run pnpm pack:ux-writing");
   }
   const guidesInSkill = files.filter((file) => file.endsWith(".md")).map((file) => path.join(references, file));
-  for (const file of [path.join(skill, "SKILL.md"), ...guidesInSkill]) {
+  const instructions = ["SKILL.md", ...workflows].map((name) => path.join(skill, name));
+  for (const file of [...instructions, ...guidesInSkill]) {
     for (const [, target] of read(file).matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
       if (/^https?:\/\//.test(target) || target.startsWith("#")) continue;
       const resolved = realpathSync(path.resolve(path.dirname(file), target.split("#")[0]));
