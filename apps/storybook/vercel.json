@@ -8,6 +8,10 @@
     }
   ],
   "git": {
-    "deploymentEnabled": true
+    "deploymentEnabled": {
+      "**": false,
+      "production/yds-storybook": true,
+      "preview/yds-storybook": true
+    }
   }
 }
