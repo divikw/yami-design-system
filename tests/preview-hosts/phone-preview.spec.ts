@@ -205,6 +205,72 @@ test("H5 mode also adapts imported cart pages without affecting standalone Story
   await expect(frame.locator('[data-slot="cart-app-navigation"]')).toBeVisible();
 });
 
+for (const variant of ["v1", "v2"]) test(`H5 PDP ${variant} adds the selected options and quantity to the demo cart`, async ({ page }) => {
+  await page.goto(`/design?project=h5-pdp&variant=${variant}&viewport=375&locale=zh`);
+  await expectSafariFrame(page);
+  const frame = page.frameLocator("#canvas-preview");
+  await frame.getByRole("button", { name: "20片装", exact: true }).click();
+  await frame.locator('[data-slot="product-detail-stepper"] button').last().click();
+  await frame.locator('[data-pdp-add-to-cart="true"]').click();
+  const notice = frame.locator(".prototype-notice");
+  await expect(notice).toContainText("已加入演示购物车");
+  const bar = frame.locator('[data-slot="product-detail-purchase-checkout"]');
+  const message = (await notice.boundingBox())!;
+  expect(message.y + message.height).toBeLessThan((await bar.boundingBox())!.y);
+  await frame.locator('header a[href*="path=%2Fcart"]').click();
+  const item = frame.locator('[data-slot="cart-item"]');
+  await expect(item).toHaveCount(1);
+  await expect(item).toContainText("20片装");
+  await expect(item.locator('[data-slot="quantity-select-display"]')).toHaveText("2");
+  await item.locator("h3 a").click();
+  await expect(frame.locator('[data-slot="product-media-gallery-slide"]')).toHaveCount(20);
+});
+
+// Sample the uncovered edge, away from the glass controls and rounded corners.
+async function expectContinuousDrawerBackground(page: Page) {
+  const toolbar = (await page.locator("[data-safari-preview-toolbar]").boundingBox())!;
+  const sample = (dy: number) => page.screenshot({
+    clip: { x: Math.round(toolbar.x) + 5, y: Math.round(toolbar.y) + dy, width: 2, height: 2 },
+  });
+  const surface = await sample(-8);
+  expect(await sample(16)).toEqual(surface);
+}
+
+test("H5 product specifications extend their background beneath Safari without moving content", async ({ page }) => {
+  await page.goto("/design?project=h5-pdp&variant=v1&viewport=402&locale=zh");
+  await expectSafariFrame(page);
+  const frame = page.frameLocator("#canvas-preview");
+  const trigger = frame.getByRole("button", { name: "商品规格", exact: true });
+  await trigger.click();
+  const drawer = frame.getByRole("dialog", { name: "商品规格" });
+  await expect(drawer).toHaveAttribute("data-drawer-state", "open");
+  await expect(drawer).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  expect(await drawer.evaluate((panel) => {
+    const content = panel.querySelector("[data-drawer-content]")!;
+    return { top: panel.getBoundingClientRect().top, inset: innerHeight - content.getBoundingClientRect().bottom };
+  })).toEqual({ top: 62, inset: 86 });
+  await expectContinuousDrawerBackground(page);
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+});
+
+test("H5 coupon drawer keeps the same surface and footer clearance at both snap points", async ({ page }) => {
+  await page.goto("/design?story=yami-pages-cart--mobile&viewport=375&locale=en&previewMode=h5");
+  await expectSafariFrame(page);
+  const frame = page.frameLocator("#canvas-preview");
+  await frame.getByRole("button", { name: "Edit Coupons" }).click();
+  const drawer = frame.getByRole("dialog", { name: "Coupons" });
+  await expect(drawer).toHaveAttribute("data-drawer-state", "open");
+  const handle = drawer.getByRole("slider", { name: "Panel height" });
+  for (const value of ["50", "100"]) {
+    if (value === "100") await handle.press("ArrowUp");
+    await expect(handle).toHaveAttribute("aria-valuenow", value);
+    await expect.poll(() => drawer.locator('[data-slot="drawer-footer"]').evaluate((footer) =>
+      Math.round(innerHeight - footer.getBoundingClientRect().bottom))).toBe(86);
+    await expectContinuousDrawerBackground(page);
+  }
+});
+
 test("the V1 navigation drawer extends behind both Safari safe areas", async ({ page }) => {
   await page.goto("/design?project=global-navigation&variant=h5-v1&viewport=402&locale=en");
   await expectSafariFrame(page);
@@ -308,6 +374,7 @@ for (const theme of ["light", "dark"]) test(`Safari has fixed controls, native i
     return Math.round(footer.getBoundingClientRect().bottom - bar.getBoundingClientRect().bottom);
   })).toBe(0);
   await expect(details.getByRole('button', { name: /^Checkout/ })).toBeInViewport();
+  await expectContinuousDrawerBackground(page);
   await details.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(details).toBeHidden();
   const initial = await toolbar.boundingBox();

@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import type { PDPMobileDescriptionData } from "./components/PDPDescription/mobile/PDPMobileDescription.types";
 
 import type {
@@ -130,6 +130,7 @@ export interface ProductDetailPageProps
   extends Omit<ComponentProps<"div">, "children"> {
   contentMaxWidth?: number | string;
   header: HeaderProps;
+  headerContent?: ReactNode;
   footer?: FooterProps;
   breadcrumb: readonly ProductDetailBreadcrumbItem[];
   images: readonly ProductMediaGalleryItem[];

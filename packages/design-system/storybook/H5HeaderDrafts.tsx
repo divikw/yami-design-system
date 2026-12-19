@@ -54,7 +54,13 @@ function HomeSearch({ locale }: { locale: HeaderLocale }) {
   )
 }
 
-export function H5V1Header({ layout, locale, categoryHref }: { layout: 'home' | 'beauty' | 'standard' | 'content'; locale: HeaderLocale; categoryHref?: string }) {
+export function H5V1Header({ layout, locale, categoryHref, searchHref, cartHref }: {
+  layout: 'home' | 'beauty' | 'standard' | 'content'
+  locale: HeaderLocale
+  categoryHref?: string
+  searchHref?: string
+  cartHref?: string
+}) {
   const site = headerStorefront[locale]
   const zh = locale === 'zh'
 
@@ -77,9 +83,9 @@ export function H5V1Header({ layout, locale, categoryHref }: { layout: 'home' | 
             </span>
           )}
           {(layout === 'beauty' || layout === 'standard') && (
-            <span className={styles.action}>
+            <a className={styles.action} href={searchHref}>
               <img className={styles.icon} src={searchIcon} alt={site.searchLabel} width={24} height={24} />
-            </span>
+            </a>
           )}
           {layout === 'content' && (
             <span className={styles.action}>
@@ -87,9 +93,9 @@ export function H5V1Header({ layout, locale, categoryHref }: { layout: 'home' | 
             </span>
           )}
           {(layout === 'standard' || layout === 'content') && (
-            <span className={styles.action}>
+            <a className={styles.action} href={cartHref}>
               <img className={styles.icon} src={cartIcon} alt={site.cart} width={24} height={24} />
-            </span>
+            </a>
           )}
         </div>
       </div>

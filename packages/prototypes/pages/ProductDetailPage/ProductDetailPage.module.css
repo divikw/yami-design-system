@@ -1087,6 +1087,11 @@
     display: none;
   }
 
+  .gallery :global([data-slot="product-media-gallery-thumbnail"]),
+  .gallery :global([data-slot="product-media-preview-thumbnails"]) > button {
+    border-radius: var(--radius-tag-primary);
+  }
+
   .gallery :global([data-slot="product-media-gallery-stage"]) {
     border-start-start-radius: var(--radius-surface-none);
     border-start-end-radius: var(--radius-surface-none);
@@ -1147,6 +1152,11 @@
 
   .productInfo {
     display: contents;
+  }
+
+  .title {
+    font-size: var(--font-size-heading-sm);
+    line-height: var(--line-height-heading-sm);
   }
 
   .productSummary,
