@@ -6,7 +6,8 @@ Accepted by the repository owner on 2026-08-07. Extended to the Docsite target
 on 2026-08-29 as part of the approved phase-one implementation plan, then
 updated on 2026-09-02 to enable automatic Git deployments for Docsite.
 Extended on 2026-09-03 at the owner's request to enable automatic Git
-deployments for Canvas and Storybook as well.
+deployments for Canvas and Storybook as well. On 2026-12-19, the owner chose
+CI-gated releases for affected sites and manual PR previews.
 
 ## Context
 
@@ -23,14 +24,10 @@ separate rights boundary.
 
 - Canvas, Storybook and Docsite may run as separate public Vercel Production
   deployments.
-- Canvas, Storybook and Docsite enable automatic Git deployments through each
-  application's `vercel.json`. The change takes effect when the configuration
-  reaches the connected repository; a local edit alone does not activate hosted
-  deployments.
-- The Vercel projects are linked to `divikwu/yami-design-system` for repository
-  provenance and monorepo source selection. Non-production branch pushes and
-  pull requests can create Preview deployments; updates to production branch
-  `main` can create Production deployments for each application.
+- GitHub Actions publishes affected sites only after CI succeeds on the current
+  `main` commit. Each Vercel project follows its own production branch.
+  Maintainers can request previews of same-repository PRs that pass CI.
+  See the [deployment policy](../deployment/vercel-protection.md).
 - Approval for publishing belongs before the push or merge that triggers it.
   Once that action is authorized, the automatic build needs no separate manual
   deployment. Report the deployment status and source commit before declaring
@@ -45,9 +42,9 @@ separate rights boundary.
   the user.
 - Public availability is not asset-rights clearance. The restrictions in
   `docs/migration/asset-rights.csv` and asset-specific notices remain active.
-- Docsite uses the Vercel project name `yami-design-system-docsite` with Root
+- Docsite uses the Vercel project name `yds-docsite` with Root
   Directory `apps/docsite` and the public Production alias
-  `yami-design-system-docsite.vercel.app`.
+  `yds-docsite.vercel.app`.
 
 ## Unresolved release risk
 
