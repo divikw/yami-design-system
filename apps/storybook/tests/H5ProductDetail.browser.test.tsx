@@ -161,15 +161,19 @@ test.each([V1.args.id, V2.args.id])("H5 PDP %s keeps image selection through pre
     await expect.poll(() => gallery.querySelector("dialog")).toBeNull();
     if (id === "v2") {
       const rail = thumbs[19]!.parentElement!;
-      await expect.poll(() => thumbs[19]!.getBoundingClientRect().bottom).toBe(rail.getBoundingClientRect().bottom);
-      expect(rail.hasAttribute("data-fade-top")).toBe(true);
-      expect(rail.hasAttribute("data-fade-bottom")).toBe(false);
+      // The final scroll event can update the fades a frame after the rail reaches its edge.
+      const fades = () => ({
+        top: rail.hasAttribute("data-fade-top"),
+        bottom: rail.hasAttribute("data-fade-bottom"),
+      });
+      await expect.poll(() => ({
+        gap: rail.getBoundingClientRect().bottom - thumbs[19]!.getBoundingClientRect().bottom,
+        ...fades(),
+      })).toEqual({ gap: 0, top: true, bottom: false });
       expect(gallery.dataset.activeIndex).toBe("19");
       expect(window.scrollY).toBe(0);
       await userEvent.keyboard("{ArrowLeft}".repeat(19));
-      await expect.poll(() => rail.scrollTop).toBe(0);
-      expect(rail.hasAttribute("data-fade-top")).toBe(false);
-      expect(rail.hasAttribute("data-fade-bottom")).toBe(true);
+      await expect.poll(() => ({ gap: rail.scrollTop, ...fades() })).toEqual({ gap: 0, top: false, bottom: true });
       expect(gallery.dataset.activeIndex).toBe("0");
 
       // Hold a swipe halfway and check both sides of the seam at the top edge.
