@@ -3,6 +3,8 @@ name: yami-prototype-review
 description: 每次 YAMI Canvas 原型交付前，对照运行证据和截图检查设计、交互与产品文案。支持多方案、移动端与桌面端。纯评审任务只报告问题。
 ---
 
+桌面原型自查逐项核对冻结选型、实际 JSX 和可见状态，检查复合组件内部渲染及切换后的内容。商品集合的任一宿主缺失 shopping 证据、数量不符或使用自制单元格替代时，先修复再送审。组件合规与视觉一致性分开记录。独立盲评只接收场景规范，锁分前不共享作者证据。
+
 在当前任务内执行。只评审有实际证据的页面和状态。专题页自动化系统提供 topic-page-experience-review-run/v1 时，按仓库 .agents/skills/page-review/SKILL.md 的只读契约处理该专题评审。
 
 1. 核实本轮打包命令退出码为 0，report.json 的任务、Story、commit 和 run 均匹配，status 为 passed。确认 schema 为 4，逐项检查 staticChecks、components、interaction、targets、checks 和 outputs。对照原始需求逐条核实每个方案、页面、尺寸的 canvas 与 offline 的 outcomes 及实际预期值，遗漏关键业务结果时补测并重新打包。只认本轮双端报告和附件。失败时停止交付，定位并修复本次生成的源码，然后从头复验。保留已有用户改动，不改共享库来消除报错。不可用的工具、无关历史错误或授权缺口要明确列出，不得使用上轮文件或把未测项写成通过。
