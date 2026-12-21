@@ -1,0 +1,43 @@
+# Multica UXD 发布与恢复
+
+YAMI Design System 仓库是以下 5 个已绑定 Skill 和设计版本配置的维护入口。只在此处编辑源文件。UXD 接收构建结果，保留原 Skill ID、Agent 绑定和历史修订。发布由维护人在运行控制器的 Mac 上手动执行。CI 通过 `pnpm test` 运行离线测试，不向 UXD 写入。
+
+| 维护位置 | 范围 |
+| --- | --- |
+| [ux-writing](../../.agents/skills/ux-writing/SKILL.md) | UX Writer 使用的完整文案包。沿用 [打包脚本](../distribution/pack-ux-writing.py) 和仓库文案数据，生成的引用文件随包校验。 |
+| [skills](./skills/) | Product Designer 绑定的 modern-web-guidance、yami-component-workflow、yami-design-delivery 和 yami-prototype-review。 |
+| [uxd.json](./uxd.json) | 工作区、项目、Skill 与 Agent 的映射、设计仓库提交、桌面工具、控制器、报告格式和评分协议版本。 |
+| [integrate.mjs](./integrate.mjs) 和 [runtime.mjs](./runtime.mjs) | 现有 v4 控制器的接入逻辑、工作流取值、运行检查和周期版本锁定。 |
+
+独立评审仍由 Design Reviewer 执行。发布器保留项目原有状态、负责人和人工定稿条件，不创建工单，不改动未绑定的旧文案 Skill。其他仓库 Skill 由设计流程按指定 Git 提交读取。
+
+## 日常发布
+
+在仓库根目录执行。要求 Node 24、pnpm、Python 3、Git，线上命令还需要已登录 UXD 并有管理权限的 Multica CLI 和本机已接入的 v4 控制器。首次接入需要匹配的 v4 项目配置、评审器和工具目录。核对项目与工作区后用 `pnpm multica:uxd init` 保存线上基线并安装本机适配代码。已接入的机器无需再初始化。
+
+1. 修改对应源文件。如果文案数据变动，先执行 `pnpm pack:ux-writing` 并核对生成的引用文件。
+2. 执行 `pnpm test:multica` 和 `pnpm multica:uxd build`。构建在临时目录内校验文案包和回归用例，列出各包文件数与 SHA-256 摘要。
+3. PR 合并后执行 `git fetch origin main`，在目标合并提交的干净检出目录运行 `pnpm multica:uxd diff`。核对 `targetRef`、本次预期变化和线上变动。
+4. 确认变更范围后执行 `pnpm multica:uxd publish`。仅当确实要移除线上多余文件时使用 `publish --prune`。工具先检查设计队列、Agent 和待处理工单，按修订号逐文件写入并回读。工作流改动会预演，涉及工单迁移时停止。无差异时重复执行不会生成新修订。
+5. 执行 `pnpm multica:uxd verify`。它要求仓库构建、线上内容、当前发布记录一致，再用已验证的线上回读文件跑文案回归，并执行控制器检查。
+
+`diff` 退出码 0 表示一致，2 表示有差异或未完成的发布，1 表示命令或前置检查失败。请分别看以下字段。
+
+- `delta` 列出从线上到当前仓库目标需要改动的文件和配置。
+- `drift` 列出相对已登记状态的非预期变化。出现此项时停止发布，核实变动来源并在仓库中审查要保留的内容。绑定不匹配等错误也会直接阻断。
+- `interrupted` 指向未完成操作的恢复点。先处理这次操作，再发布其他改动。
+- `source` 描述已发布来源。旧记录的 `workingTree: true` 表示来源包含工作区变动，恢复该版本需要保留快照。新发布会拒绝有未提交变动的发布源和未进入 `origin/main` 的提交。
+
+## 设计版本
+
+`uxd.json` 中的 `design.ref` 默认为 `HEAD`。发布时解析为本次检出的完整提交号，写入项目资源与运行记录。后续 Git 更新不会自动改变 UXD。若需要独立固定设计版本，配置已进入主线且包含 page-design 的完整提交号。切换桌面工具前需在本机备好相应目录和可执行入口。协议限定为现有 v4、schema 4 和 pilot-1，升级协议或适配代码需要同时迁移并测试控制器。
+
+发布同步项目资源、工作流、Product Designer 的版本读取指令和本机 `v4/config/release.json`。控制器在分发前检查线上配置。每个设计周期记录 `designId`，同一周期提交或返工遇到不同设计版本会停止。先完成当前周期，或恢复相符版本。若设计提交和其他配置均不变，单独更改 UX Writer 的文案包不改变设计周期标识。旧流程保留原版本。
+
+## 回滚与中断恢复
+
+快照目录为 `~/.local/share/multica/yami-releases/uxd/`。其中包含私有工作流、指令与 Skill 正文，应留在受控本机并安全备份，勿复制到 Git。保留旧版桌面工具。首次接入前的本机文件另存于 `before-integration/`。
+
+使用发布输出的 `previous` 或该目录带时间戳的快照文件名，省略 `.json`。执行 `pnpm multica:uxd rollback <快照名>` 后再执行 `pnpm multica:uxd diff`。回滚恢复该快照的内容、版本配置与工作流，保留接入机制，修订号继续增加。若仓库还保留新版，预期 `drift` 为空且 `delta` 显示新版差异。待仓库与要使用的版本一致后再运行 `verify`。
+
+跨文件和工作流的发布分步执行。`write.lock` 防止本机并发写入，`pending.json` 记录已核验的进度。发生中断时先确认没有进程仍在执行，核对 `diff`。进度与线上完全一致时，可用 `interrupted` 指定的快照回滚。如果线上另有改动、运行文件校验失败或锁仍存在，保留现场，核对进程、快照和远端修订历史。不要删除版本记录、重新初始化或强行覆盖他人的修改。
