@@ -39,6 +39,8 @@ test("the standalone ZIP includes the three workflows linked from the skill", (t
     assert.equal(read(path.join(installed, file)), read(path.join(skill, file)));
   }
   assert.equal(read(path.join(installed, checker)), read(path.join(skill, checker)));
+  const context = "scripts/multica_context.py";
+  assert.equal(read(path.join(installed, context)), read(path.join(skill, context)));
   const result = checkCopy(installed, {
     source: "再买 $%{remaining} 可免运费",
     texts: { "zh-Hant": "再買 $%{remaining} 即可免運費", ja: "送料無料まであと$%{remaining}" },
@@ -92,6 +94,15 @@ test("literal counts preserve templates, empty strings and whitespace without va
   for (const bad of [{ samples }, { source: en }, { texts: { en: null } }, { mode: "unknown" }]) {
     checkCopy(skill, { mode: "count", texts, ...bad }, 1);
   }
+});
+
+test("count mode exposes whitespace code points even when character counts match", () => {
+  const texts = { mixed: "🛒\u00a0X  Y\t", plain: "🛒 X  Y\t", narrow: "a\u202fb" };
+  const { results } = checkCopy(skill, { mode: "count", texts });
+  assert.deepEqual(results.mixed[0].whitespace, [[1, "U+00A0"], [3, "U+0020"], [4, "U+0020"], [6, "U+0009"]]);
+  assert.equal(results.plain[0].characters, results.mixed[0].characters);
+  assert.deepEqual(results.plain[0].whitespace[0], [1, "U+0020"]);
+  assert.deepEqual(results.narrow[0].whitespace, [[1, "U+202F"]]);
 });
 
 test("validation never reports unsupported brace placeholders as verified", () => {

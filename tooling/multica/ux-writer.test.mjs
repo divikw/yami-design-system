@@ -1,4 +1,8 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import test from "node:test";
 import { stamp } from "./runtime.mjs";
 import { names } from "./skills.mjs";
@@ -14,15 +18,58 @@ function docs(cmd, op, title) {
   return { docs: [{ workspace_id: uuid(4), id: uuid(5), title }, { workspace_id: workspace, id, title }] };
 }
 const updated = resolveWriter(docs, workspace);
+const contextArgs = updated.instructions.match(/multica_context\.py (\S+) (\S+) (\S+)/)?.slice(1);
 
 test("render two workspace-specific lookups without ambiguous or cross-workspace matches", () => {
-  const commands = [...updated.instructions.matchAll(/multica doc get (\S+) --workspace-id (\S+) --output json/g)];
-  assert.deepEqual(commands.map(m => m.slice(1)), [[uuid(1), workspace], [uuid(2), workspace]]);
+  assert.deepEqual(contextArgs, [workspace, uuid(1), uuid(2)]);
   assert(!updated.instructions.includes("{{"));
   for (const bad of [[], [1, 2]]) {
     assert.throws(() => resolveWriter((...args) => ({ docs: bad.map(() => docs(...args).docs[1]) }), workspace), /重名/);
   }
   assert.throws(() => resolveWriter(docs, "bad workspace"));
+});
+
+test("Multica reads the entry, requested workflows and scoped, filtered docs once per task", (t) => {
+  const folder = mkdtempSync(path.join(tmpdir(), "writer-docs-"));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  const log = path.join(folder, "calls");
+  const cli = path.join(folder, "mock cli");
+  writeFileSync(cli, `#!/usr/bin/env python3
+import json, sys
+_, cmd, action, doc, scope, space, flag, fmt = sys.argv
+assert [cmd, action, scope, space, flag, fmt] == ["doc", "get", "--workspace-id", "${workspace}", "--output", "json"]
+with open("calls", "a") as f: print(doc, file=f)
+print(json.dumps({"id":doc, "workspace_id":space, "revision":7, "content":"unrelated passage\\nTarget copy " + doc}))
+`, { mode: 0o700 });
+  const skill = path.resolve(import.meta.dirname, "../../.agents/skills/ux-writing");
+  const file = name => readFileSync(path.join(skill, name), "utf8").trim();
+  function run(mode, keys = [], flows = [], term = "target") {
+    writeFileSync(log, "");
+    const out = execFileSync("python3", [path.join(skill, "scripts/multica_context.py"), ...contextArgs, mode, term],
+      { cwd: folder, env: { ...process.env, MULTICA_CLI_PATH: cli }, encoding: "utf8" });
+    assert.ok(out.includes(file("SKILL.md")));
+    for (const flow of ["writing", "review", "localization"]) {
+      assert.equal(out.includes(file("workflows/" + flow + ".md")), flows.includes(flow));
+    }
+    assert.deepEqual(readFileSync(log, "utf8").trim().split("\n").filter(Boolean).sort(), keys.map(uuid).sort());
+    assert.ok(!out.includes("unrelated passage"));
+    return out;
+  }
+  for (const mode of ["count", "layout", "given"]) run(mode);
+  const review = run("review", [1, 2], ["review"]);
+  for (const key of [1, 2]) assert.ok(review.includes("Target copy " + uuid(key)));
+  run("write", [1, 2], ["writing"]);
+  run("translate", [1, 2], ["localization"]);
+  run("write-i18n", [1, 2], ["writing", "localization"]);
+  run("review-i18n", [1, 2], ["review", "localization"]);
+  run("catalog", [2]);
+  run("standard", [1]);
+  run("verify", [1, 2]);
+  assert.ok(run("catalog", [2], [], "absent").includes("no_match"));
+  writeFileSync(cli, "#!/bin/sh\nexit 1\n");
+  const failed = execFileSync("python3", [path.join(skill, "scripts/multica_context.py"), ...contextArgs, "catalog", "save"],
+    { cwd: folder, env: { ...process.env, MULTICA_CLI_PATH: cli }, encoding: "utf8" });
+  assert.ok(failed.includes("unavailable") && !failed.includes("no_match"));
 });
 
 test("legacy writer adoption pins the reviewed definition in a separate, tamper-checked recovery point", () => {

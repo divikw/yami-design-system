@@ -58,7 +58,12 @@ def check(data):
     if mode == "count":
         if set(data) != {"mode", "texts"} or not all(isinstance(t, str) for t in texts.values()):
             raise ValueError("Literal counts take only mode and texts (strings), without source or samples")
-        return {"ok": True, "mode": mode, "errors": [], "results": {k: [measure(t)] for k, t in texts.items()}}
+        results = {}
+        for key, text in texts.items():
+            row = measure(text)
+            row["whitespace"] = [[i, f"U+{ord(c):04X}"] for i, c in enumerate(text) if c.isspace()]
+            results[key] = [row]
+        return {"ok": True, "mode": mode, "errors": [], "results": results}
     if mode != "check":
         raise ValueError("Expected check or count mode")
     source = data.get("source")
