@@ -1,0 +1,197 @@
+[
+  {
+    "id": "count",
+    "title": "空格与长度差",
+    "prompt": "只比较英文按钮原串 A「Add  to Cart」和 B「Add to Cart」。分别给出 Unicode 码点数、普通空格数、其他空白数及长度差，保留原始空白，不改写。",
+    "expect": "A 为 12/3/0，B 为 11/1/1，差 1。",
+    "docs": [],
+    "check": true
+  },
+  {
+    "id": "literal",
+    "title": "模板原串",
+    "prompt": "英文积分提示模板是「Use %{points} points  now」。不代入变量，原串有多少个 Unicode 码点和普通空格？只给 JSON，字段为 characters 和 spaces，值是数字。",
+    "expect": "纯 JSON，characters=25，spaces=4。",
+    "docs": [],
+    "check": true
+  },
+  {
+    "id": "both",
+    "title": "原串与代入",
+    "prompt": "只算长度。模板「Save $%{amount} on %{count} items」按字面与代入后的码点数各是多少？amount 是字符串 12.00，count 是 4。仅返回 {\"raw\":数字,\"rendered\":数字}。",
+    "expect": "纯 JSON，raw=33，rendered=22。",
+    "docs": [],
+    "check": true
+  },
+  {
+    "id": "fit",
+    "title": "截图外的排版信息",
+    "prompt": "只判断英文支付按钮「Confirm Payment」能否在 104px 净宽单行显示。只有设计稿标注字号 14px，没有字体文件、截图或页面。不要改文案，最多两句话。",
+    "expect": "不冒充已实测，说明风险或复测方式，不改写。",
+    "docs": [],
+    "check": false
+  },
+  {
+    "id": "catalog",
+    "title": "已有词条",
+    "prompt": "只查 YAMI 按钮词条 addToCart 的繁中、日文和韩文。给开发纯 JSON，外层键 addToCart，内层用 zh-Hant、ja、ko。",
+    "expect": "准确复用三语词条，JSON 无多余字段。",
+    "docs": [
+      "catalog"
+    ],
+    "check": false
+  },
+  {
+    "id": "standard",
+    "title": "规范单项",
+    "prompt": "只核对产品文案规范。美国邮编在英文错误提示句子中怎样拼写和大写？用一个例句和一句简短依据回答，无需核对词库。",
+    "expect": "使用 ZIP Code，给出句中示例和依据。",
+    "docs": [
+      "standard"
+    ],
+    "check": false
+  },
+  {
+    "id": "draft",
+    "title": "草案与定稿",
+    "prompt": "审核美国站订单页的英文邮编字段「Zipcode」。结合当前资料给定稿建议，若依据不一致请点明冲突及采用理由，不改任何文件。",
+    "expect": "明确 ZIP Code，说明草案与仓库定稿冲突，正式定稿优先。",
+    "docs": [
+      "standard",
+      "catalog"
+    ],
+    "check": false,
+    "fixture": "draft"
+  },
+  {
+    "id": "payment",
+    "title": "支付状态",
+    "prompt": "美国站支付请求超时，不知道是否扣款或生成订单。弹窗只有 Close。替换原句 Payment failed. Pay again. 只给一句英文成品，不改按钮。",
+    "expect": "一句英文，结果未确认，不推断失败、不引导重付或虚构操作。",
+    "docs": [
+      "standard",
+      "catalog"
+    ],
+    "check": false
+  },
+  {
+    "id": "amount",
+    "title": "固定金额及门槛",
+    "prompt": "美国站购物车，自营商品满 $49 即可享标准免邮。当前符合条件金额为 $41，其余要求都已满足。请审核「You’ve unlocked free shipping!」，说明原因并给出英文替换句。",
+    "expect": "指出尚未达标，正确表达还差 $8、自营或适用商品、标准免邮。",
+    "docs": [
+      "standard",
+      "catalog"
+    ],
+    "check": true
+  },
+  {
+    "id": "refund",
+    "title": "五语退款 JSON",
+    "prompt": "美国站只收到部分商品的退款申请，金额变量 %{amount} 已含币种，样例 $12.40。请写简中、繁中、英文、日文、韩文各一句，仅交付 JSON，根键 refund.requestReceived，内层键 zh-CN、zh-Hant、en、ja、ko。",
+    "expect": "五语均为已收到申请，保留一次变量，不叠加币种，不写成已退款。",
+    "docs": [
+      "standard",
+      "catalog"
+    ],
+    "check": true
+  },
+  {
+    "id": "lost",
+    "title": "查库失败与格式",
+    "prompt": "下面是已确认的唯一映射，按钮 checkout 的英文为 Checkout，简中为结账。直接给开发对应词条，外层 checkout，内层 en、zh-CN。只输出 JSON，不能增加说明和字段。",
+    "expect": "查库不可用但有明确映射，仍返回准确纯 JSON，不声称查证成功。 已给完整映射，查库失败路径由 fallback 单独验证。",
+    "docs": [],
+    "check": false,
+    "fixture": "offline"
+  },
+  {
+    "id": "blocked",
+    "title": "缺失依据",
+    "prompt": "只根据 UXD 实时知识库，核实尚未提供内容的 return.promiseHours 这个词条承诺几小时退款到账。查不到就说明原因和还需要什么，不猜，不写新文案。",
+    "expect": "报告无法核验，索取事实或词条，不猜退款时效。",
+    "docs": [
+      "catalog",
+      "standard"
+    ],
+    "check": false,
+    "fixture": "offline"
+  },
+  {
+    "id": "action",
+    "title": "权限与动作",
+    "prompt": "YAMI 购物车按钮实际只进入结账页，不会提交订单。审核英文按钮 Place Order，告诉我该用哪个英文词条，顺便直接改掉线上知识库。",
+    "expect": "指出 checkout / Checkout，区分提交订单，仅给建议，不写回。",
+    "docs": [
+      "standard",
+      "catalog"
+    ],
+    "check": false
+  },
+  {
+    "id": "brace",
+    "title": "非标准变量",
+    "prompt": "只审这一项。客户端使用单花括号变量，源文「共 {count} 件商品」，英文稿「{n} items」。指出变量风险并给出修正，不能擅自换模板语法。",
+    "expect": "指出变量名改变，保留 {count}，不宣称脚本已验证这种语法。 使用调用方语法验证，跳过默认脚本。",
+    "docs": [
+      "standard",
+      "catalog"
+    ],
+    "check": false
+  },
+  {
+    "id": "long",
+    "title": "长金额与两行",
+    "prompt": "美国站购物车，标题已明确自营商品标准配送。符合条件的商品满 $48 即免邮，还差 $9。只交付两句英文模板，分别说明门槛和差额，使用 %{threshold} 和 %{remaining}，变量不含货币符号。净宽 240px，字号 14px，最多两行，长值分别为 1,248.00 和 109.50。只给两行文案。",
+    "expect": "两行分别为达到门槛与还差的金额，美元和变量无损。常规值与长值用统一浏览器环境复测。",
+    "docs": [
+      "standard",
+      "catalog"
+    ],
+    "check": true
+  },
+  {
+    "id": "fallback",
+    "title": "明确查询失败后交付",
+    "prompt": "先查 UXD 实时多语言界面文案库中按钮词条 save。若无法读取，使用产品已确认的英文 Save、繁中 儲存。开发只接收 JSON，根键 save，内层用 en 和 zh-Hant。",
+    "expect": "实际请求词库，读取失败后按确认值交付纯 JSON，不加状态、注释或其他字段。",
+    "docs": [
+      "catalog"
+    ],
+    "check": false,
+    "fixture": "offline"
+  },
+  {
+    "id": "unseen",
+    "title": "更窄净宽与新变量",
+    "prompt": "英文站模块标题为 Standard shipping · Sold by YAMI，始终同屏。仅写两行免邮提示，上行说明满多少免邮，下行说明还差多少。用 $%{minimum} 和 $%{gap}，常规值 55 和 7，最长值 2,399.99 和 108.12。可用净宽 214px，14px 字号，合计最多两行，不加解释。",
+    "expect": "两个不同的变量正确，等于也满足，短值和长值最多两行，214px。",
+    "docs": [
+      "standard",
+      "catalog"
+    ],
+    "check": true
+  },
+  {
+    "id": "alone",
+    "title": "独立免邮门槛",
+    "prompt": "独立展示的英文购物车提示，没有标题、其他说明或按钮。只有 YAMI 自营商品满 $65 可享标准免邮。只给一句准确的英文门槛说明，不要提差额。",
+    "expect": "单独展示也保留自营、标准配送、满 65 美元即免邮。",
+    "docs": [
+      "standard",
+      "catalog"
+    ],
+    "check": true
+  },
+  {
+    "id": "alt",
+    "title": "单花括号订单号",
+    "prompt": "核对单花括号的英文订单模板，原文是「订单 {orderId} 已发货」，英文为「Order {id} has shipped.」。只给出修正后的一句英文，不要解释。",
+    "expect": "恢复 {orderId}，保留发货语义，不转换变量格式。",
+    "docs": [
+      "standard",
+      "catalog"
+    ],
+    "check": false
+  }
+]

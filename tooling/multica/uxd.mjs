@@ -8,6 +8,7 @@ import { spec, root, read, names, liveSkill, changes, equal, sources, fingerprin
 import { guideFor, install, installation, renderWorkflow } from "./integrate.mjs";
 import { readHooks, buildHooks, writeHooks } from "./component-hooks.mjs";
 import { stamp } from "./runtime.mjs";
+import { resolveWriter, syncWriter, writerBaseline, writerDefinition, writerSource } from "./ux-writer.mjs";
 
 const home = path.join(os.homedir(), ".local/share/multica");
 const dir = path.join(home, "yami-pipeline/v4");
@@ -57,10 +58,12 @@ function connect() {
       bindings[name] = matches[0].id;
     }
     const designer = people.find(a => a.name === "Product Designer");
+    const writerId = bindings["ux-writing"];
+    const writer = writerDefinition(people.find(a => a.id === writerId), writerId);
     const r = repo(), w = stages();
     assert.equal(w.steps.find(s => s.status_key === "in_progress").handler.id, designer.id);
     return { workspace, project, workflow, designer: designer.id, bindings, resource: r.id, skills,
-      instructions: designer.instructions, steps: w.steps, ref: r.resource_ref.ref };
+      writer, instructions: designer.instructions, steps: w.steps, ref: r.resource_ref.ref };
   }
   function idle() {
     assert(!fs.readdirSync(path.join(dir, "queue")).length, "仍有设计包在处理");
@@ -70,6 +73,7 @@ function connect() {
     assert(!tasks.issues.length, "项目仍有待办或在制工单");
   }
   function configure(before, after, checkpoint) {
+    syncWriter(cli, before.bindings["ux-writing"], before.writer, after.writer, checkpoint);
     if (before.ref !== after.ref) {
       const r = repo();
       assert(r.id === before.resource && r.resource_ref.ref === before.ref);
@@ -98,7 +102,7 @@ function connect() {
       } finally { fs.unlinkSync(file); }
     }
   }
-  return { snapshot, stages, idle, configure, get, write: call };
+  return { snapshot, stages, idle, configure, get, write: call, writer: () => resolveWriter(cli, workspace) };
 }
 
 function makeRecord(live, design, source, guide, hooks) {
@@ -110,14 +114,16 @@ function makeRecord(live, design, source, guide, hooks) {
   const components = installation(dir, design, guide, hooks);
   const rules = { design, components, steps: stamp(live.steps), instructions: stamp(live.instructions) };
   const designId = stamp([rules, skills.filter(s => s.agent === designer).map(s => s.sha256)]);
-  return { ...rules, designId, skills, source, workspace, project, resource, workflow, designer, pending };
+  // Writer changes do not invalidate a pinned Product Designer cycle.
+  const writer = live.writer ? { writer: stamp(live.writer) } : {};
+  return { ...rules, ...writer, designId, skills, source, workspace, project, resource, workflow, designer, pending };
 }
 
-export function plan(live, packages, design) {
+export function plan(live, packages, design, writer = live.writer) {
   assert(/^[a-f0-9]{40}$/.test(design.ref) && /^v4-[a-f0-9]{8}$/.test(design.desktop));
   assert(design.controller === "v4" && design.schema === 4 && design.rubric === "pilot-1", "版本与现有验收协议不兼容");
   const mapped = renderWorkflow(live.steps, live.instructions, { url: design.repository, ref: live.ref });
-  const next = { ...live, skills: packages, steps: mapped.steps, instructions: mapped.designer, ref: design.ref };
+  const next = { ...live, writer, skills: packages, steps: mapped.steps, instructions: mapped.designer, ref: design.ref };
   return next;
 }
 
@@ -133,6 +139,8 @@ export function difference(left, right) {
   for (const key of ["ref", "instructions", "steps", "bindings", "designer", "resource", "workflow", "workspace", "project"]) {
     if (!equal(left[key], right[key])) diff[key] = "changed";
   }
+  const fields = ["description", "instructions"].filter(key => left.writer?.[key] !== right.writer?.[key]);
+  if (fields.length) diff.writer = fields;
   return diff;
 }
 
@@ -155,9 +163,11 @@ export function checkSource(source, actual = source) {
   assert(equal(source, actual), "发布过程中源文件或提交发生变化，停止写入");
 }
 
+const snapshotId = action => new Date().toISOString().replace(/[:.]/g, "-") + "-" + action;
+
 function finish(api, live, design, source, action) {
   const record = makeRecord(live, design, source);
-  const id = new Date().toISOString().replace(/[:.]/g, "-") + "-" + action;
+  const id = snapshotId(action);
   const state = { id, live, record, guide: guideText() };
   const workflow = api.stages();
   assert(equal(workflow.steps, live.steps));
@@ -170,8 +180,8 @@ function finish(api, live, design, source, action) {
 }
 
 function report(state) {
-  const { designId, design, skills, source } = state.record;
-  return { snapshot: state.id, designId, design, skills, source };
+  const { designId, design, skills, source, writer } = state.record;
+  return { snapshot: state.id, designId, design, skills, source, writer };
 }
 
 export function apply(api, live, wanted, checkpoint) {
@@ -189,7 +199,8 @@ export function apply(api, live, wanted, checkpoint) {
 function execute(command, arg) {
   if (command === "build") {
     const all = sources(true);
-    return names.map(name => ({ name, sha256: fingerprint(all[name]), files: Object.keys(all[name].files).length }));
+    const bundles = names.map(name => ({ name, sha256: fingerprint(all[name]), files: Object.keys(all[name].files).length }));
+    return [...bundles, { name: spec.skills["ux-writing"], templateSha256: stamp(writerSource) }];
   }
   const api = connect();
   const live = api.snapshot();
@@ -206,7 +217,8 @@ function execute(command, arg) {
   }
   const base = read(current);
   const interrupted = fs.existsSync(pending) ? read(pending) : null;
-  const expected = interrupted?.live ?? base.live;
+  const registered = interrupted ? base : writerBaseline(base, live.writer);
+  const expected = interrupted?.live ?? registered.live;
   const drift = difference(live, expected);
   if (!equal(read(config), base.record)) drift.release = "changed";
   const installed = readHooks(dir);
@@ -228,6 +240,8 @@ function execute(command, arg) {
     nextGuide = target.guide ?? guideFor(guide, target.record.design.ref, true);
     hooks = fs.existsSync(backup(target.record)) ? read(backup(target.record)) : original;
     assert(equal(makeRecord(target.live, target.record.design, target.record.source, nextGuide, hooks), target.record), "目标运行时或快照校验失败");
+    // Older snapshots never owned the writer. Preserve the current definition in that case.
+    target.live.writer ??= live.writer;
   }
   const source = target?.record.source ?? snapshotSource();
   const design = target?.record.design ?? resolveDesign(spec.design, source.commit);
@@ -237,13 +251,14 @@ function execute(command, arg) {
     if (design.ref !== source.commit) git("merge-base", "--is-ancestor", design.ref, "origin/main");
     git("cat-file", "-e", design.ref + ":.agents/skills/page-design/SKILL.md");
   }
-  const wanted = target?.live ?? plan(live, sources(command === "publish"), design);
+  const wanted = target?.live ?? plan(live, sources(command === "publish"), design, api.writer());
   const delta = difference(live, { ...wanted, skills: Object.fromEntries(names.map(n => [n, { ...wanted.skills[n], revision: null }])) });
+  if (registered !== base) delta.writerBaseline = "new";
   if (!hooks && !drift.runtime) hooks = buildHooks(original);
   if (hooks && !equal(installed,hooks)) delta.controller = "changed";
   if (!equal(base.record.design, design)) delta.design = "changed";
   if (nextGuide !== guide) delta.guide = "changed";
-  const result = { ...report(base), targetRef: design.ref, drift, delta, interrupted: interrupted?.base };
+  const result = { ...report(base), targetRef: design.ref, targetWriter: stamp(wanted.writer), drift, delta, interrupted: interrupted?.base };
   if (command === "diff") {
     if (Object.keys(drift).length || Object.keys(delta).length || interrupted) process.exitCode = 2;
     return result;
@@ -268,9 +283,13 @@ function execute(command, arg) {
   if (!rollback) checkSource(source, snapshotSource());
   if (fs.existsSync(backup(base.record))) assert(equal(read(backup(base.record)), original), "控制器备份冲突");
   else save(backup(base.record),original);
-  const checkpoint = data => save(pending, { base: base.id, live: data, before:original, after:hooks });
+  if (registered !== base) {
+    registered.id = snapshotId("baseline");
+    save(path.join(local, registered.id + ".json"), registered);
+  }
+  const checkpoint = data => save(pending, { base: registered.id, live: data, before:original, after:hooks });
   checkpoint(live);
-  console.error("恢复点 " + base.id);
+  console.error("恢复点 " + registered.id);
   const final = apply(api, live, wanted, checkpoint);
   const after = api.snapshot();
   assert(equal(final, after), "发布后回读异常，已保留恢复点");
@@ -287,7 +306,7 @@ function execute(command, arg) {
   assert(equal(readHooks(dir),hooks), "控制器安装回读不一致");
   const next = finish(api, after, design, source, command);
   fs.unlinkSync(pending);
-  return { ...report(next), changed: delta, previous: base.id };
+  return { ...report(next), changed: delta, previous: registered.id };
 }
 
 if (import.meta.main) {

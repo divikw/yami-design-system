@@ -1,9 +1,10 @@
 # Multica UXD 发布与恢复
 
-YAMI Design System 仓库是以下 5 个已绑定 Skill 和设计版本配置的维护入口。只在此处编辑源文件。UXD 接收构建结果，保留原 Skill ID、Agent 绑定和历史修订。发布由维护人在运行控制器的 Mac 上手动执行。CI 通过 `pnpm test` 运行离线测试，不向 UXD 写入。
+YAMI Design System 仓库维护 UX Writer 定义、5 个已绑定 Skill 和设计版本配置。只在此处编辑源文件。UXD 接收构建结果，保留原 Skill ID、Agent 绑定和历史修订。发布由维护人在运行控制器的 Mac 上手动执行。CI 通过 `pnpm test` 运行离线测试，不向 UXD 写入。
 
 | 维护位置 | 范围 |
 | --- | --- |
+| [UX Writer](./ux-writer.md) | Agent 的角色、查库方式和权限边界。简介在 `uxd.json` 的 `writerDescription`。发布时用工作区和两份知识库文档的实际 ID 渲染模板。 |
 | [ux-writing](../../.agents/skills/ux-writing/SKILL.md) | UX Writer 使用的完整文案包。沿用 [打包脚本](../distribution/pack-ux-writing.py) 和仓库文案数据，生成的引用文件随包校验。 |
 | [skills](./skills/) | Product Designer 绑定的 modern-web-guidance、yami-component-workflow、yami-design-delivery 和 yami-prototype-review。 |
 | [uxd.json](./uxd.json) | 工作区、项目、Skill 与 Agent 的映射、设计仓库提交、桌面工具、控制器、报告格式和评分协议版本。 |
@@ -27,6 +28,14 @@ YAMI Design System 仓库是以下 5 个已绑定 Skill 和设计版本配置的
 - `drift` 列出相对已登记状态的非预期变化。出现此项时停止发布，核实变动来源并在仓库中审查要保留的内容。绑定不匹配等错误也会直接阻断。
 - `interrupted` 指向未完成操作的恢复点。先处理这次操作，再发布其他改动。
 - `source` 描述已发布来源。旧记录的 `workingTree: true` 表示来源包含工作区变动，恢复该版本需要保留快照。新发布会拒绝有未提交变动的发布源和未进入 `origin/main` 的提交。
+
+## UX Writer 版本与回归
+
+离线构建列出 Agent 模板和简介的摘要。联网预检在 UXD 工作区按完整标题查找规范和词库。缺失、重名或标识无效时停止。标题变化需同步核对 [文档映射](./ux-writer.mjs)。`diff` 的 `writer`、`targetWriter` 分别表示已登记和待发布的渲染结果摘要，`delta.writer` 列出变化字段。Agent 通过 `ux-writing` 的现有绑定定位。发布前重读，单次更新简介与指令，回读成功后记录进度。保留权限、模型、其他设置及绑定。单独更新文案定义不参与设计周期标识计算。
+
+首次升级旧发布记录时，工具仅接受已核对的 Revision 26 配套 Agent 定义摘要。`writerBaseline: new` 表示发布前将另存一份包含旧定义的基线。使用发布输出的 `previous` 可一并恢复 Agent 和 Skill。更早且不含 Agent 的历史快照只恢复其原有范围，保留当前 UX Writer。无需重新初始化。后续 `verify` 比对 Agent 定义、仓库、快照和线上回读。现有设计控制器的周期检查仍独立运行。
+
+[文案任务集](./evals/ux-writer.json) 包含提问、验收要点、查库与脚本预期。比较版本时每次使用独立会话，只向模型提供提问、相应版本的 Agent 和 Skill。草案冲突与资料不可用用只读模拟接口复现。分开记录答案准确性、格式、工具调用和耗时。长金额任务用同一字体和布局实测常规值与长值。模型实测独立于离线 CI。
 
 ## 设计版本
 
