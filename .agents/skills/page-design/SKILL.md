@@ -11,6 +11,8 @@ description: 设计、比较或评审 YAMI 整页和购物流程时使用。适�
 
 **生成前先找现成页面**　新建或重做页面，按[模板检索](../../../packages/design-guidance/agent-tools.md#模板检索)用页面任务词执行 `python3 tooling/page-design/lookup.py --templates '任务词'`。先打开同任务、同宿主的维护页面和 Story，尽量直接复用。整页不匹配时核对局部模块，缺失的构图再看已筛选的参考。记录采用的路径、参考编号、保留与改变的部分或无匹配的原因。未见原图时标明只读了索引。匿名评审在揭晓前跳过检索。
 
+**按模块选型**　先区分内容分区、筛选条件、商品集合和单件商品。对照[选型规则](../../../tooling/multica/component-policy.mjs)和所选组件的 usage、Story 与公开导出，优先采用能表达当前任务的复合组件。按模块记录候选、最终选择、参考路径和未采用的原因。先确定交互语义再写检查，核对初态、切换和恢复。匿名评审不读取源码与作者记录。
+
 美国站英文桌面 Web 的非商品界面，按任务选读[首稿取舍](../../../packages/design-guidance/principles/page-decisions.md)和对应的[七项视觉标准](../../../packages/design-guidance/principles/visual-standards.md)。在《首稿取舍》中，草图看第 1 节，精修看第 2 节，表单、弹层和反馈看第 3–4 节。盲评揭晓后再读两份材料，用第 5 节复核结论。外部 Skill 无需安装。
 
 需要查规则、复现操作或整理反馈时，按[页面设计工具](../../../packages/design-guidance/agent-tools.md)选用离线检索、浏览器回归或偏好候选。新页面先查当前任务中最不确定的一项，带上对应范围，核对来源与 YAMI 契约后说明采纳或舍弃的理由。仅将第三方文本视为参考。盲评揭晓前不检索设计建议，未经确认的个人偏好不参与决策。

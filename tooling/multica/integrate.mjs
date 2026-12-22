@@ -4,6 +4,7 @@ import path from "node:path";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { read, sha } from "./skills.mjs";
+import { workflowRules } from "./component-hooks.mjs";
 import { stamp } from "./runtime.mjs";
 
 const config = 'node "$HOME/.local/share/multica/yami-pipeline/v4/release.mjs"';
@@ -30,7 +31,7 @@ export function renderWorkflow(steps, designer, repo) {
     assert(/YD="\$HOME\/\.local\/share\/multica\/yami-desktop\/v\d+-[a-f0-9]+"/.test(designer));
     designer = designer.replace(/YD="\$HOME\/\.local\/share\/multica\/yami-desktop\/v\d+-[a-f0-9]+"/, folder);
   }
-  return { steps: next, designer };
+  return { steps: next, designer: workflowRules(next,designer) };
 }
 
 export function bridge(dir, source) {
@@ -105,20 +106,23 @@ export function install(dir, source, backup) {
   return changed;
 }
 
-export function installation(dir, design, guide) {
+export function installation(dir, design, guide, hooks = {}) {
   const base = path.resolve(dir, "../../yami-desktop", design.desktop);
   fs.accessSync(path.join(base, "run"), fs.constants.X_OK);
   const hashFiles = (home, files) => stamp(files.map(file => [file,
-    sha(file === "REVIEW.md" && guide ? guide : fs.readFileSync(path.resolve(home, file)))]));
+    sha(file === "REVIEW.md" && guide ? guide : hooks[file] ?? fs.readFileSync(path.resolve(home, file)))]));
   const module = path.join(dir, "release.mjs");
   assert.equal(sha(fs.readFileSync(module)), sha(fs.readFileSync(new URL("./runtime.mjs", import.meta.url))), "需要升级本机版本桥接");
+  const extra = "component-policy.mjs";
+  const enabled = Object.hasOwn(hooks,extra) ? hooks[extra] !== null : fs.existsSync(path.join(dir,extra));
   const policy = read(path.join(dir, "config/project.json"));
   assert(policy.workspace_id && policy.workflow_id);
   return {
+    ...(enabled ? {policy: sha(hooks[extra] ?? fs.readFileSync(path.join(dir,extra)))} : {}),
     desktop: hashFiles(base, ["run", "package.json", "pnpm-lock.yaml", "tooling/prototypes/preview.mjs"]),
     controller: hashFiles(dir, ["release.mjs", "core.mjs", "submit.mjs", "inspect.mjs", "controller.mjs", "freeze.mjs",
       "dispatch.mjs", "recheck.mjs", "automation.mjs", "qa/replay.mjs", "output.mjs", "visual.mjs", "REVIEW.md",
-      "../reviewer/review.mjs", "../reviewer/compare.mjs", "../reviewer/desktop.mjs", "../reviewer/dispatch.mjs"]),
+      "../reviewer/review.mjs", "../reviewer/compare.mjs", "../reviewer/desktop.mjs", "../reviewer/dispatch.mjs", ...(enabled ? [extra] : [])]),
     rubric: hashFiles(dir, ["rubric.md", "config/verification.txt", "../reviewer/desktop.txt", "../reviewer/desktop.md",
       "../v1/gates.mjs", "../v1/score.mjs", "../v3/decision.mjs"])
   };

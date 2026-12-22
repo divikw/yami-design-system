@@ -41,3 +41,17 @@ YAMI Design System 仓库是以下 5 个已绑定 Skill 和设计版本配置的
 使用发布输出的 `previous` 或该目录带时间戳的快照文件名，省略 `.json`。执行 `pnpm multica:uxd rollback <快照名>` 后再执行 `pnpm multica:uxd diff`。回滚恢复该快照的内容、版本配置与工作流，保留接入机制，修订号继续增加。若仓库还保留新版，预期 `drift` 为空且 `delta` 显示新版差异。待仓库与要使用的版本一致后再运行 `verify`。
 
 跨文件和工作流的发布分步执行。`write.lock` 防止本机并发写入，`pending.json` 记录已核验的进度。发生中断时先确认没有进程仍在执行，核对 `diff`。进度与线上完全一致时，可用 `interrupted` 指定的快照回滚。如果线上另有改动、运行文件校验失败或锁仍存在，保留现场，核对进程、快照和远端修订历史。不要删除版本记录、重新初始化或强行覆盖他人的修改。
+
+## 组件选型与验收
+
+在 [component-policy.mjs](./component-policy.mjs) 维护场景、受理说明、盲评条款和可执行检查。发布时将同一份策略交给控制器。组件 API 和使用边界仍以任务版本的 Catalog、usage 和 Story 为准。新需求由受理人先选场景，匿名简报之外单独冻结清单。原需求已有清单时必须与其一致。例如：
+
+```text
+COMPONENT_PLAN_BEGIN
+{"sections":["all","featured"],"products":{"count":4,"lists":1,"after":{"featured":2}},"links":{"view-tea":"Green Tea"}}
+COMPONENT_PLAN_END
+```
+
+- 同级分区用 sections，独立开关用 filters。检查选中语义分别用 selected 和 pressed。links 用标题定位商品链接，保持键盘和返回焦点。products.after 的每个动作都从全新初态执行。初始为空或异步加载的集合需要单独设计状态验收，不能将缺证当成已通过。
+- Product Designer 提交前检查本轮源码包、预览输入、四档离线界面和两种宿主的商品检测结果。控制器在创建独立评审任务之前再次运行。组件不符时先本地修复，合规失败不能靠分数放行。其他模块说明具体选型和理由，特殊豁免须在原始需求记录。原型动态路径、未覆盖的组件及真实服务仍需另外核验。
+- 盲评只接收对应场景的通用可观察规范。封存后才将组件证据、业务结果、独立评分与复验结论合并到交付材料。控制器备份保存在本机发布目录的 hooks 文件中，回滚同步恢复适配代码、工作流和 Skill。保留历史快照和对应备份。

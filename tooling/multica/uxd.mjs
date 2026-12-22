@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { spec, root, read, names, liveSkill, changes, equal, sources, fingerprint, reconcile, writingPackage } from "./skills.mjs";
 import { guideFor, install, installation, renderWorkflow } from "./integrate.mjs";
+import { readHooks, buildHooks, writeHooks } from "./component-hooks.mjs";
 import { stamp } from "./runtime.mjs";
 
 const home = path.join(os.homedir(), ".local/share/multica");
@@ -100,13 +101,13 @@ function connect() {
   return { snapshot, stages, idle, configure, get, write: call };
 }
 
-function makeRecord(live, design, source, guide) {
+function makeRecord(live, design, source, guide, hooks) {
   const skills = names.map(name => {
     const s = live.skills[name];
     return { name, id: s.id, revision: s.revision, agent: live.bindings[name], sha256: fingerprint(s), count: Object.keys(s.files).length };
   });
   const { workspace, project, resource, workflow, designer } = live;
-  const components = installation(dir, design, guide);
+  const components = installation(dir, design, guide, hooks);
   const rules = { design, components, steps: stamp(live.steps), instructions: stamp(live.instructions) };
   const designId = stamp([rules, skills.filter(s => s.agent === designer).map(s => s.sha256)]);
   return { ...rules, designId, skills, source, workspace, project, resource, workflow, designer, pending };
@@ -136,7 +137,7 @@ export function difference(left, right) {
 }
 
 export function snapshotSource() {
-  const inputs = ["package.json", "tooling/multica", ".agents/skills/ux-writing",
+  const inputs = ["package.json", "tooling/multica", ".agents/skills/page-design", ".agents/skills/ux-writing",
     "tooling/distribution/pack-ux-writing.py", "tooling/distribution/ux-writing.test.mjs",
     "packages/design-system/content", "packages/design-system/copy"];
   return { commit: git("rev-parse", "HEAD"), workingTree: Boolean(git("status", "--porcelain", "-uall", "--", ...inputs)) };
@@ -208,7 +209,12 @@ function execute(command, arg) {
   const expected = interrupted?.live ?? base.live;
   const drift = difference(live, expected);
   if (!equal(read(config), base.record)) drift.release = "changed";
-  if (!equal(installation(dir, base.record.design), base.record.components)) drift.runtime = "changed";
+  const installed = readHooks(dir);
+  const original = interrupted?.before ?? installed;
+  const allowed = Object.keys(installed).every(k => installed[k] === original[k] || installed[k] === interrupted?.after?.[k]);
+  if (!allowed || !equal(installation(dir, base.record.design, undefined, original), base.record.components)) drift.runtime = "changed";
+  const backup = record => path.join(local,"hooks-" + record.components.controller + ".json");
+  let hooks;
   const rollback = command === "rollback";
   const guide = guideText();
   let nextGuide = guideFor(guide, base.record.design.ref);
@@ -220,7 +226,8 @@ function execute(command, arg) {
     assert.equal(target.live.ref, target.record.design.ref, "快照提交与资源版本不一致");
     for (const key of ["workspace", "project", "resource", "designer", "workflow", "bindings"]) assert(equal(live[key], target.live[key]));
     nextGuide = target.guide ?? guideFor(guide, target.record.design.ref, true);
-    assert(equal(makeRecord(target.live, target.record.design, target.record.source, nextGuide), target.record), "目标运行时或快照校验失败");
+    hooks = fs.existsSync(backup(target.record)) ? read(backup(target.record)) : original;
+    assert(equal(makeRecord(target.live, target.record.design, target.record.source, nextGuide, hooks), target.record), "目标运行时或快照校验失败");
   }
   const source = target?.record.source ?? snapshotSource();
   const design = target?.record.design ?? resolveDesign(spec.design, source.commit);
@@ -232,6 +239,8 @@ function execute(command, arg) {
   }
   const wanted = target?.live ?? plan(live, sources(command === "publish"), design);
   const delta = difference(live, { ...wanted, skills: Object.fromEntries(names.map(n => [n, { ...wanted.skills[n], revision: null }])) });
+  if (!hooks && !drift.runtime) hooks = buildHooks(original);
+  if (hooks && !equal(installed,hooks)) delta.controller = "changed";
   if (!equal(base.record.design, design)) delta.design = "changed";
   if (nextGuide !== guide) delta.guide = "changed";
   const result = { ...report(base), targetRef: design.ref, drift, delta, interrupted: interrupted?.base };
@@ -257,7 +266,9 @@ function execute(command, arg) {
   installation(dir, design);
   api.idle();
   if (!rollback) checkSource(source, snapshotSource());
-  const checkpoint = data => save(pending, { base: base.id, live: data });
+  if (fs.existsSync(backup(base.record))) assert(equal(read(backup(base.record)), original), "控制器备份冲突");
+  else save(backup(base.record),original);
+  const checkpoint = data => save(pending, { base: base.id, live: data, before:original, after:hooks });
   checkpoint(live);
   console.error("恢复点 " + base.id);
   const final = apply(api, live, wanted, checkpoint);
@@ -272,6 +283,8 @@ function execute(command, arg) {
     fs.writeFileSync(instructionsFile + ".new", nextGuide, { flag: "wx", mode: 0o600 });
     fs.renameSync(instructionsFile + ".new", instructionsFile);
   }
+  writeHooks(dir,installed,hooks);
+  assert(equal(readHooks(dir),hooks), "控制器安装回读不一致");
   const next = finish(api, after, design, source, command);
   fs.unlinkSync(pending);
   return { ...report(next), changed: delta, previous: base.id };
