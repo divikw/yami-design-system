@@ -71,6 +71,36 @@ test("copy comparisons preserve repeated spaces and nonbreaking spaces", () => {
   }
 });
 
+test("literal counts preserve templates, empty strings and whitespace without validating or substituting", () => {
+  const en = "Spend $%{remaining} more";
+  const texts = { en, empty: "", blanks: " \t\u00a0 ", other: "{count} ✅" };
+  const counted = checkCopy(skill, { mode: "count", texts });
+  assert.equal(counted.mode, "count");
+  for (const [key, text] of Object.entries(texts)) {
+    const [row] = counted.results[key];
+    assert.equal(row.text, text);
+    assert.equal(row.characters, [...text].length);
+  }
+  assert.deepEqual([counted.results.blanks[0].spaces, counted.results.blanks[0].other_whitespace], [2, 2]);
+  const data = { source: en, texts: { en } };
+  checkCopy(skill, data, 1);
+  const samples = [{ remaining: "8.00" }];
+  const [rendered] = checkCopy(skill, { ...data, samples }).results.en;
+  assert.equal(rendered.text, "Spend $8.00 more");
+  assert.equal(rendered.characters, 16);
+  assert.equal(counted.results.en[0].characters, 24);
+  for (const bad of [{ samples }, { source: en }, { texts: { en: null } }, { mode: "unknown" }]) {
+    checkCopy(skill, { mode: "count", texts, ...bad }, 1);
+  }
+});
+
+test("validation never reports unsupported brace placeholders as verified", () => {
+  for (const source of ["Use {count} coupons", "Use {{count}} coupons", "Use ${count} coupons"]) {
+    checkCopy(skill, { source, texts: { en: "Use {n} coupons" } }, 1);
+    checkCopy(skill, { source: "Coupons", texts: { en: source } }, 1);
+  }
+});
+
 test("a corrected shipping gap uses the verified offer as its currency baseline", () => {
   const original = "You’ve unlocked free shipping!";
   const en = "Spend $8 more on eligible items for free standard shipping.";

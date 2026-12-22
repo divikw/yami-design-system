@@ -13,6 +13,8 @@ SLOT = re.compile(r"%\{([^{}\s]+)\}(?!\})")
 def variables(template):
     if not isinstance(template, str) or not template.strip() or "%{" in SLOT.sub("", template):
         raise ValueError("Expected a nonempty string with valid %{name} placeholders")
+    if re.search(r"\{[^{}\s]+\}", SLOT.sub("", template)):
+        raise ValueError("Only %{name} placeholders are supported. Use count mode for literal text.")
     return Counter(SLOT.findall(template))
 
 
@@ -33,8 +35,8 @@ def currency_slots(template):
     return bindings
 
 
-def measure(template, sample):
-    text = SLOT.sub(lambda m: str(sample[m[1]]), template)
+def measure(template, sample=None):
+    text = template if sample is None else SLOT.sub(lambda m: str(sample[m[1]]), template)
     symbols = Counter(c for c in text if unicodedata.category(c) == "Sc")
     spaces = text.count(" ")
     return {
@@ -49,12 +51,19 @@ def measure(template, sample):
 def check(data):
     if not isinstance(data, dict):
         raise ValueError("Expected a JSON object")
-    source = data.get("source")
-    required = variables(source)
     texts = data.get("texts")
-    samples = data.get("samples", [{}])
     if not isinstance(texts, dict) or not texts:
         raise ValueError("Provide texts keyed by locale")
+    mode = data.get("mode", "check")
+    if mode == "count":
+        if set(data) != {"mode", "texts"} or not all(isinstance(t, str) for t in texts.values()):
+            raise ValueError("Literal counts take only mode and texts (strings), without source or samples")
+        return {"ok": True, "mode": mode, "errors": [], "results": {k: [measure(t)] for k, t in texts.items()}}
+    if mode != "check":
+        raise ValueError("Expected check or count mode")
+    source = data.get("source")
+    required = variables(source)
+    samples = data.get("samples", [{}])
     if not isinstance(samples, list) or not samples:
         raise ValueError("Provide at least one sample")
     for sample in samples:

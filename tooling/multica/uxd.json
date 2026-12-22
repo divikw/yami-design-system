@@ -1,6 +1,7 @@
 {
   "workspace": "uxd",
   "project": "YAMI Design Pipeline",
+  "writerDescription": "为 YAMI App、H5 和 PC 撰写、审核和翻译五语界面文案，核对交易语义、变量与显示空间。",
   "design": {
     "repository": "https://github.com/divikw/yami-design-system.git",
     "ref": "HEAD",
