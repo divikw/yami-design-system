@@ -2,7 +2,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 
 const rules = {
@@ -91,11 +90,11 @@ export function locate(root, id, plan) {
   return root.getByTestId(id).filter({visible:true});
 }
 
-export function sourceEvidence(ts, archive, inputs) {
+export function sourceEvidence(ts, files, inputs) {
   const used = new Set();
-  const names = execFileSync("unzip", ["-Z1",archive], {encoding:"utf8"}).trim().split("\n");
-  for (const name of names.filter(n => /^packages\/prototypes\/design\/[\w./-]+\.[jt]sx$/.test(n))) {
-    const bytes = execFileSync("unzip", ["-p",archive,name], {maxBuffer:8000000});
+  for (const [name, data] of Object.entries(files)) {
+    if (!/^packages\/prototypes\/design\/[\w./-]+\.[jt]sx$/.test(name)) continue;
+    const bytes = Buffer.from(data);
     assert.equal(digest(bytes), inputs[name], "源码与预览输入不符 " + name);
     const source = ts.createSourceFile(name, bytes.toString(), ts.ScriptTarget.Latest);
     const imports = new Map();
@@ -168,7 +167,7 @@ export async function measure(page, plan, fresh) {
   return {info,errors};
 }
 
-export async function audit(dir, plan, {ts,chromium,load}) {
+export async function audit(dir, plan, {ts,chromium,load,unzipSync}) {
   const report = JSON.parse(fs.readFileSync(path.join(dir,"report.json")));
   assert(/^UX-\d+$/.test(report.id));
   const file = suffix => {
@@ -177,7 +176,8 @@ export async function audit(dir, plan, {ts,chromium,load}) {
     return file;
   };
   const html = fs.readFileSync(file(".html"));
-  const used = sourceEvidence(ts,file("-source.zip"),report.inputs);
+  const files = unzipSync(fs.readFileSync(file("-source.zip")), {filter: entry => /\.[jt]sx$/.test(entry.name)});
+  const used = sourceEvidence(ts,files,report.inputs);
   const issues = [];
   for (const [key,[component]] of Object.entries(rules)) {
     if (!plan[key]) continue;
@@ -215,8 +215,10 @@ export async function preflight(dir, plan) {
   const expected = versions().components.policy;
   assert(expected && digest(fs.readFileSync(import.meta.filename)) === expected, "组件规则版本漂移");
   const { chromium,load } = await import("./qa/replay.mjs");
-  const ts = createRequire(path.join(desktop(),"package.json"))("typescript");
-  const result = await audit(dir,plan,{ts,chromium,load});
+  const fromDesktop = createRequire(path.join(desktop(),"package.json"));
+  const ts = fromDesktop("typescript");
+  const { unzipSync } = fromDesktop("fflate");
+  const result = await audit(dir,plan,{ts,chromium,load,unzipSync});
   assert(result.pass, "组件合规拦截 · " + result.issues.join(" ／ "));
   return result;
 }

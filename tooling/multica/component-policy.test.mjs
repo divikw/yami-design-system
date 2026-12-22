@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import fs from "node:fs";
 import os from "node:os";
-import { execFileSync } from "node:child_process";
+import { zipSync, unzipSync } from "fflate";
 import ts from "typescript";
 import { locate, rubric, selectPlan, sourceEvidence } from "./component-policy.mjs";
 import { workflowRules, readHooks, writeHooks } from "./component-hooks.mjs";
@@ -59,16 +59,13 @@ function temporary(t) {
   return dir;
 }
 
-test("verify archived JSX usage and digest, ignore declarations, unused imports and lookalikes", t => {
-  const dir = temporary(t), entry = "packages/prototypes/design/example.tsx";
+test("verify archived JSX usage and digest, ignore declarations, unused imports and lookalikes", () => {
+  const entry = "packages/prototypes/design/example.tsx";
   const code = 'import {ProductList as Items, Tabs, type Breadcrumb} from "@yami/design-system";' +
     'import {ProductCard} from "./custom"; const view = <><Items products={data}/><ProductCard/></>;';
-  fs.mkdirSync(path.dirname(path.join(dir,entry)),{recursive:true});
-  fs.writeFileSync(path.join(dir,entry),code);
-  const zip = path.join(dir,"source.zip");
-  execFileSync("zip",["-q",zip,entry],{cwd:dir});
-  assert.deepEqual(sourceEvidence(ts,zip,{[entry]:sha(code)}),["ProductList"]);
-  assert.throws(()=>sourceEvidence(ts,zip,{[entry]:sha("other")}),/预览输入/);
+  const files = unzipSync(zipSync({[entry]:Buffer.from(code)}));
+  assert.deepEqual(sourceEvidence(ts,files,{[entry]:sha(code)}),["ProductList"]);
+  assert.throws(()=>sourceEvidence(ts,files,{[entry]:sha("other")}),/预览输入/);
 });
 
 test("upgrade and rollback controller files, do not overwrite a concurrent edit", t => {
