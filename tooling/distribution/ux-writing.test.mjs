@@ -207,3 +207,29 @@ test("all free-shipping examples show the threshold in the rule and the gap in t
     assert.deepEqual(render(progress).match(/\$\d+/g), ["$9"], locale + " remaining");
   }
 });
+
+test("format checks enforce the sentence budget on the complete reply, keeping decimals intact", () => {
+  const reply = (text, limit, status = 0) =>
+    checkCopy(skill, { mode: "format", texts: { reply: text }, max_sentences: limit }, status);
+  assert.equal(reply("It costs $1,249.50.", 1).results.reply[0].sentences, 1);
+  assert.equal(reply("We can’t confirm the status yet. Check back later.", 1, 1).results.reply[0].sentences, 2);
+  assert.equal(reply("无法确认。缺少字重。请在目标布局试排", 2, 1).results.reply[0].sentences, 3);
+  reply("尚未实测，可能折行。请等字体加载后试排。", 2);
+  reply("Enter a valid ZIP Code.", 0, 1);
+  reply("", 1, 1);
+  checkCopy(skill, { mode: "format", texts: { reply: "A\nB\nExtra" }, max_lines: 2 }, 1);
+  checkCopy(skill, { mode: "format", texts: { reply: "A\nB" }, max_lines: 2 });
+  checkCopy(skill, { mode: "format", texts: { reply: "A" }, source: "A", max_lines: 1 }, 1);
+});
+
+test("locale sentence limits apply after substitution without bypassing currency or variable checks", () => {
+  const data = { source: "申请金额 %{total}", samples: [{ total: "$9.90" }], max_sentences: 1 };
+  const texts = { en: "Request received for %{total}.", ja: "申請を受け付けました。金額は%{total}です。", ko: "신청했습니다. 금액은 %{total}입니다." };
+  const rejected = checkCopy(skill, { ...data, texts }, 1);
+  assert.deepEqual(rejected.errors.map(e => e.split(" ")[0]), ["ja", "ko"]);
+  const fixed = { ...texts, ja: "%{total}の申請を受け付けました。", ko: "%{total} 신청을 접수했습니다." };
+  const result = checkCopy(skill, { ...data, texts: fixed });
+  for (const rows of Object.values(result.results)) assert.equal(rows[0].sentences, 1);
+  checkCopy(skill, { ...data, texts: { en: "Request received for $%{total}." } }, 1);
+  checkCopy(skill, { ...data, texts: { en: "Request received." } }, 1);
+});

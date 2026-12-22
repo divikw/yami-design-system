@@ -48,6 +48,32 @@ def measure(template, sample=None):
     }
 
 
+def check_format(data, results, errors):
+    limits = {}
+    for field in ("sentences", "lines"):
+        key = "max_" + field
+        if key in data:
+            if type(data[key]) is not int or data[key] < 1:
+                raise ValueError(key + " must be a positive integer")
+            limits[field] = data[key]
+    if not limits and data.get("mode") == "format":
+        raise ValueError("Provide max_sentences or max_lines")
+    for locale, rows in results.items():
+        for i, row in enumerate(rows):
+            text = row["text"]
+            for field, limit in limits.items():
+                if field == "lines":
+                    count = len(text.splitlines())
+                else:
+                    # Short UI copy. Keep decimal points and dots inside words intact.
+                    parts = re.split(r"""(?:[。！？!?]+|\.+(?=\s|$|["'”’」』]))["'”’」』]*""", text)
+                    count = sum(bool(part.strip()) for part in parts)
+                row[field] = count
+                if not 1 <= count <= limit:
+                    errors.append(f"{locale} sample {i + 1}: {count} {field}, limit {limit}")
+    return {"ok": not errors, "errors": errors, "results": results}
+
+
 def check(data):
     if not isinstance(data, dict):
         raise ValueError("Expected a JSON object")
@@ -64,8 +90,14 @@ def check(data):
             row["whitespace"] = [[i, f"U+{ord(c):04X}"] for i, c in enumerate(text) if c.isspace()]
             results[key] = [row]
         return {"ok": True, "mode": mode, "errors": [], "results": results}
+    if mode == "format":
+        if set(data) - {"mode", "texts", "max_sentences", "max_lines"}:
+            raise ValueError("Use check mode to verify source, samples and variables")
+        if not all(isinstance(t, str) and t.strip() for t in texts.values()):
+            raise ValueError("Provide non-empty final strings")
+        return check_format(data, {k: [{"text": t}] for k, t in texts.items()}, [])
     if mode != "check":
-        raise ValueError("Expected check or count mode")
+        raise ValueError("Expected check, count or format mode")
     source = data.get("source")
     required = variables(source)
     samples = data.get("samples", [{}])
@@ -95,7 +127,7 @@ def check(data):
             compact = "".join(row["text"].split())
             if any(a in row["currency"] and b in row["currency"] for a, b in zip(compact, compact[1:])):
                 errors.append(f"{locale} sample {i + 1}: duplicate currency symbol")
-    return {"ok": not errors, "errors": errors, "results": results}
+    return check_format(data, results, errors)
 
 
 if __name__ == "__main__":

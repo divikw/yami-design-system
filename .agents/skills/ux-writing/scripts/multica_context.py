@@ -3,7 +3,9 @@
 import argparse
 import json
 import os
+import re
 import subprocess
+import sys
 from pathlib import Path
 from uuid import UUID
 
@@ -45,6 +47,64 @@ def lookup(workspace, doc_id, terms):
         return {"status": "unavailable"}
 
 
+def current_quotes():
+    """Read only the current direct message in an unambiguous Multica task directory."""
+    cwd = Path.cwd()
+    marker = cwd / ".multica/daemon_task_context.json"
+    if not marker.is_file():
+        return []
+    try:
+        task = json.loads(marker.read_text(encoding="utf-8"))
+        if task["managed_by"] != "multica-daemon-task" or not task["chat_session_id"]:
+            return []
+        raw = subprocess.check_output(
+            ["kiro-cli", "chat", "--list-sessions", "--format", "json"],
+            stdin=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=25, encoding="utf-8",
+        )
+        sessions = [s for group in json.loads(raw) if Path(group["cwd"]).resolve() == cwd
+                    for s in group["sessions"]]
+        if len(sessions) != 1:
+            return []
+        session = UUID(sessions[0]["sessionId"])
+        log = Path.home() / ".kiro/sessions/cli" / f"{session}.jsonl"
+        if log.is_symlink():
+            return []
+        latest = None
+        with log.open(encoding="utf-8") as stream:
+            for line in stream:
+                event = json.loads(line)
+                if event["kind"] == "Prompt":
+                    latest = event["data"]["content"]
+        if not latest or len(latest) != 1 or latest[0]["kind"] != "text":
+            return []
+        header, sep, body = latest[0]["data"].partition("\n\nUser message:\n")
+        if not sep or not header.endswith("Audience: direct room."):
+            return []
+        message, end, _ = body.partition("\n\nTo include a file or image you produced in your reply,")
+        if not end:
+            return []
+        return re.findall(r"「([^「」]*)」|“([^“”]*)”", message)
+    except (OSError, subprocess.SubprocessError, KeyError, ValueError, TypeError, AttributeError):
+        return []
+
+
+def count_quotes():
+    quotes = current_quotes()
+    if not quotes:
+        print("No unambiguous quoted input. Verify the original text before counting.")
+        return
+    texts = {str(i): a or b for i, (a, b) in enumerate(quotes, 1)}
+    raw = subprocess.check_output(
+        [sys.executable, str(ROOT / "scripts/check_copy.py")],
+        input=json.dumps({"mode": "count", "texts": texts}), encoding="utf-8",
+    )
+    counts = json.loads(raw)
+    for rows in counts["results"].values():
+        rows[0].pop("text")
+    print(json.dumps({"quoted_counts": counts}))
+    print("check_copy.py 已按引文顺序统计原串。直接使用结果，勿重新键入。代入后的长度另算。")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("workspace", *BOTH):
@@ -59,9 +119,17 @@ def main():
     print((ROOT / "SKILL.md").read_text(encoding="utf-8"))
     for name in workflows:
         print((ROOT / "workflows" / (name + ".md")).read_text(encoding="utf-8"))
+    if args.mode == "count":
+        count_quotes()
     for key in sources:
         excerpt = lookup(args.workspace, getattr(args, key), terms)
         print(json.dumps({"source": key, **excerpt}, ensure_ascii=False))
+
+    if args.mode not in ("count", "given", "catalog"):
+        print('发出前检查成品。用户限制句数或行数时，必须运行 check_copy.py。'
+              '整条回复用 {"mode":"format","max_sentences":1,"texts":{"reply":"成品"}}，按要求改上限。'
+              '有金额或变量时，在默认校验中加 max_sentences 或 max_lines，逐语检查。'
+              '超限则改写并重查，只交付通过的原句。')
 
 
 if __name__ == "__main__":

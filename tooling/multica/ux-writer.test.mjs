@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -148,4 +148,43 @@ test("a verified checkpoint can restore the old writer after an interrupted publ
   }), /interrupted/);
   syncWriter(cli, agent.id, checkpoint.writer, original, () => {});
   assert.deepEqual(writerDefinition(agent, agent.id), original);
+});
+
+test("count quoted text from the current direct message only, preserving invisible whitespace", t => {
+  const home = mkdtempSync(path.join(tmpdir(), "writer-count-"));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const cwd = path.join(home, "workdir");
+  const sessions = path.join(home, ".kiro/sessions/cli");
+  mkdirSync(sessions, { recursive: true });
+  mkdirSync(path.join(cwd, ".multica"), { recursive: true });
+  const cli = path.join(home, "kiro-cli");
+  const context = path.resolve(import.meta.dirname, "../../.agents/skills/ux-writing/scripts/multica_context.py");
+  const events = path.join(sessions, uuid(5) + ".jsonl");
+  const run = () => execFileSync("python3", [context, ...contextArgs, "count"], {
+    cwd, encoding: "utf8", env: { ...process.env, HOME: home, PATH: home + path.delimiter + process.env.PATH },
+  });
+  const prompt = text => JSON.stringify({ kind: "Prompt", data: { content: [{ kind: "text",
+    data: "You are running as a chat assistant for a Multica workspace.\nAudience: direct room.\n\nUser message:\n" +
+      text + "\n\nTo include a file or image you produced in your reply, run ..." }] } });
+  writeFileSync(cli, `#!/usr/bin/env python3
+import sys, json, os
+assert sys.argv[1:] == ["chat","--list-sessions","--format","json"]
+print(json.dumps([{"cwd":os.getcwd(), "sessions":[{"sessionId":"${uuid(5)}"}]}]))
+`, { mode: 0o700 });
+  writeFileSync(events, prompt("「prior-only」") + "\n" + prompt("比较「X  Y」和「X\u00a0Y」") + "\n");
+  assert.doesNotMatch(run(), /^\{"quoted_counts":/m);
+  writeFileSync(path.join(cwd, ".multica/daemon_task_context.json"),
+    JSON.stringify({ managed_by: "multica-daemon-task", chat_session_id: uuid(6), agent_id: uuid(7) }));
+  const result = run();
+  assert.ok(!result.includes("prior-only"));
+  const counts = JSON.parse(result.split("\n").find(l => l.startsWith('{"quoted_counts":'))).quoted_counts;
+  assert.equal(counts.ok, true);
+  assert.deepEqual(Object.values(counts.results).map(([r]) => [r.characters, r.spaces, r.other_whitespace]), [[4, 2, 0], [3, 0, 1]]);
+  writeFileSync(events, prompt("「prior-only」") + "\n" + prompt("No quote here") + "\n");
+  assert.ok(!run().includes("prior-only"));
+  writeFileSync(events, prompt("「other-directory」") + "\n");
+  writeFileSync(cli, `#!/bin/sh\necho '[{"cwd":"/other","sessions":[{"sessionId":"${uuid(5)}"}]}]'\n`);
+  assert.doesNotMatch(run(), /^\{"quoted_counts":/m);
+  writeFileSync(cli, "#!/bin/sh\necho '[]'\n");
+  assert.doesNotMatch(run(), /^\{"quoted_counts":/m);
 });
