@@ -102,7 +102,7 @@ def count_quotes():
     for rows in counts["results"].values():
         rows[0].pop("text")
     print(json.dumps({"quoted_counts": counts}))
-    print("check_copy.py 已按引文顺序统计原串。直接使用结果，勿重新键入。代入后的长度另算。")
+    print("check_copy.py 已按引文顺序统计原串。用标签或序号报告各项和差值，不复述原串，以免空白被替换。代入后的长度另算。")
 
 
 def main():
@@ -125,7 +125,13 @@ def main():
         excerpt = lookup(args.workspace, getattr(args, key), terms)
         print(json.dumps({"source": key, **excerpt}, ensure_ascii=False))
 
-    if args.mode not in ("count", "given", "catalog"):
+    if args.mode in ("catalog", "given"):
+        print("只要 JSON 时直接输出可解析的 JSON，不加查库状态、来源、前言或代码围栏。")
+    elif args.mode == "layout":
+        print('仅判断能否放下且缺少目标字体时，用一句话说明无法确定和如何实测，不猜像素宽度。'
+              '运行 check_copy.py 核对整句，按用户要求调整上限。例如 {"mode":"format","max_sentences":1,"texts":{"reply":"完整答复"}}。'
+              '逐字复制通过的 text，保留标点。')
+    elif args.mode != "count":
         print('发出前检查成品。用户限制句数或行数时，必须运行 check_copy.py。'
               '整条回复用 {"mode":"format","max_sentences":1,"texts":{"reply":"成品"}}，按要求改上限。'
               '有金额或变量时，在默认校验中加 max_sentences 或 max_lines，逐语检查。'

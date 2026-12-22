@@ -55,21 +55,27 @@ print(json.dumps({"id":doc, "workspace_id":space, "revision":7, "content":"unrel
     assert.ok(!out.includes("unrelated passage"));
     return out;
   }
-  for (const mode of ["count", "layout", "given"]) run(mode);
+  run("count");
+  const layout = run("layout");
+  assert.match(layout.split(file("SKILL.md")).pop(), /缺少.*字体.*一句/);
+  assert.match(run("given"), /JSON.*查库状态/);
   const review = run("review", [1, 2], ["review"]);
   for (const key of [1, 2]) assert.ok(review.includes("Target copy " + uuid(key)));
   run("write", [1, 2], ["writing"]);
   run("translate", [1, 2], ["localization"]);
   run("write-i18n", [1, 2], ["writing", "localization"]);
   run("review-i18n", [1, 2], ["review", "localization"]);
-  run("catalog", [2]);
+  const catalog = run("catalog", [2]);
+  assert.match(catalog.split("Target copy").pop(), /JSON.*查库状态/);
   run("standard", [1]);
   run("verify", [1, 2]);
-  assert.ok(run("catalog", [2], [], "absent").includes("no_match"));
+  const lookup = out => out.split("\n").filter(l => l.startsWith('{"source":'))
+    .map(l => JSON.parse(l)).find(row => row.source === "catalog");
+  assert.equal(lookup(run("catalog", [2], [], "absent")).status, "no_match");
   writeFileSync(cli, "#!/bin/sh\nexit 1\n");
   const failed = execFileSync("python3", [path.join(skill, "scripts/multica_context.py"), ...contextArgs, "catalog", "save"],
     { cwd: folder, env: { ...process.env, MULTICA_CLI_PATH: cli }, encoding: "utf8" });
-  assert.ok(failed.includes("unavailable") && !failed.includes("no_match"));
+  assert.deepEqual(lookup(failed), { source: "catalog", status: "unavailable" });
 });
 
 test("legacy writer adoption pins the reviewed definition in a separate, tamper-checked recovery point", () => {
@@ -178,6 +184,7 @@ print(json.dumps([{"cwd":os.getcwd(), "sessions":[{"sessionId":"${uuid(5)}"}]}])
   const result = run();
   assert.ok(!result.includes("prior-only"));
   const counts = JSON.parse(result.split("\n").find(l => l.startsWith('{"quoted_counts":'))).quoted_counts;
+  assert.match(result.split('{"quoted_counts":').pop(), /标签.*不复述原串/);
   assert.equal(counts.ok, true);
   assert.deepEqual(Object.values(counts.results).map(([r]) => [r.characters, r.spaces, r.other_whitespace]), [[4, 2, 0], [3, 0, 1]]);
   writeFileSync(events, prompt("「prior-only」") + "\n" + prompt("No quote here") + "\n");
