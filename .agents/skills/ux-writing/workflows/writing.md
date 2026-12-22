@@ -1,21 +1,20 @@
 # 撰写与改写
 
-从顾客要做的决定出发，结合[共用规则](../SKILL.md)核对事实、词条和展示空间。
+按[共用规则](../SKILL.md)核对事实、词条和展示空间。单个位置默认给一版首选。多个位置按触发条件、位置和语言对应。
 
-1. 确认端、语言、界面位置、触发条件、系统状态及下一步操作。改写时保留原有的条件和操作结果。影响用词的事实不明确时，说明缺什么，先交付可以确定的部分。
-2. 查找适用词条和[界面文案模板](../references/content/copy-patterns.md)。没有合适词条时，按[品牌语气](../references/content/voice.md)起草。标题交代结果，说明补充必要条件，按钮说清下一步。只写当前场景需要的部分。
-3. 对照[产品文案规范](../references/content/product-copy.md)检查组件用词、大小写、标点、数字、动态值和无障碍名称。把标题、正文和操作放回同一状态检查。按共用规则通读并复述含义，涉及变量时运行自动检查。
+## 界面文案
 
-例如，购物车主按钮只进入结账流程时用 `checkout`（结账 / Checkout）。点击后创建订单时才用 `placeOrder`（提交订单 / Place Order）。[按钮词条](../references/copy/ui/buttons.i18n.json)
+查找适用词条和[界面模板](../references/content/copy-patterns.md)，没有合适词条时按[品牌语气](../references/content/voice.md)起草。标题交代结果，说明补充必要条件，按钮说清下一步。连起来读，删去重复内容。英文按钮用 Title Case，错误和辅助说明用 sentence case。[语言格式](../references/content/casing-numerals.md)
 
-支付渠道未返回扣款回执时，中文可写“暂时无法确认付款结果。”，英文可写“We can’t confirm your payment yet.” 只有页面提供订单查询入口时才引导查看订单，避免让顾客重复付款。
+- **搜索和库存**。分清当前筛选无结果、当前规格售罄和整件商品下架。错误提示说明要处理的字段或问题，以及可行的修正方法。
+- **结账和付款**。购物车进入结账用 `checkout`，点击创建订单才用 `placeOrder`。[按钮词条](../references/copy/ui/buttons.i18n.json) 付款请求超时可写“We can’t confirm your payment yet.” 有订单查询入口时才引导查看订单。
+- **免邮和售后**。同屏已给门槛时，进度优先写符合条件的商品还差多少。运费未定时说明何时可知。只收到退款申请时不写成已退款，说明到账时间须有当前退款方式的依据。
+- **表单和无障碍**。图标按钮的读屏名称描述当前可执行的动作。表单填入内容后仍能识别字段名称。索取个人信息时说明已确认的用途，标明选填项。
 
-若已确认部分退款正在处理，且 `%{amount}` 自带币种符号，可写 `Your partial refund of %{amount} is being processed.` 若只收到申请，就只说明收到申请。保留需要顾客知道的处理方和条件，不推断到账日期。
+## 规范与专题
 
-## 交付
+起草规范时先说明规则帮助顾客判断什么，再界定适用条件，用容易混淆的场景示范边界。[规范写作结构](../references/content/writing-standards.md)
 
-单个位置默认给一版首选。多个位置按触发条件、界面位置和语言对应。需要多语新稿时，同时按[本地化流程](localization.md)逐语言核对。
+已有专题方案时按商品、受众和页面任务撰写。生成 Topic Generator 正式提案且目标语言为英文或简中时，若项目已安装 `content-writing` 则交给该技能。其他语言可按方案直接撰写。
 
-起草可复用的写作规范时，先说明规则帮助顾客判断什么，再界定适用条件，给出具体写法和能看出边界的例子。[规范写作结构](../references/content/writing-standards.md)
-
-发送前逐项检查最终回复。用户只要一句时，保留可直接粘贴到界面的那一句，删掉前言、解释、出处、备选和测试记录。同一请求还包含审核时，审核依据只写在相应问题旁，单句所在部分仍只交付文案。用户另问理由时再解释。
+需要补充公开案例时按场景参考[结账文案](https://github.com/Vos91/agent-skills/blob/main/ecommerce-copywriting/references/checkout-copy.md)、[支付状态](https://github.com/jpoindexter/ux-flow-skills/blob/main/skills/flow-checkout/SKILL.md)、[界面审核](https://github.com/kinantid/skills/blob/main/skills/ux-writing/SKILL.md)、[结账透明度](https://shopify.dev/docs/apps/build/checkout/ux-for-checkout)和[表单标签](https://www.w3.org/WAI/tutorials/forms/labels/)。业务事实以 YAMI 为准。
