@@ -35,6 +35,8 @@ YAMI Design System 仓库维护 UX Writer 定义、5 个已绑定 Skill 和设�
 
 首次升级旧发布记录时，工具仅接受已核对的 Revision 26 配套 Agent 定义摘要。`writerBaseline: new` 表示发布前将另存一份包含旧定义的基线。使用发布输出的 `previous` 可一并恢复 Agent 和 Skill。更早且不含 Agent 的历史快照只恢复其原有范围，保留当前 UX Writer。无需重新初始化。后续 `verify` 比对 Agent 定义、仓库、快照和线上回读。现有设计控制器的周期检查仍独立运行。
 
+在 Multica 中，Agent 按任务调用包内的 [multica_context.py](../../.agents/skills/ux-writing/scripts/multica_context.py)。脚本按部署时解析的 ID，通过运行时的 `MULTICA_CLI_PATH` 只读查询。验收时看本次工具结果是否包含实际入口和对应流程正文。查库须核对来源、修订号和命中状态，区分未命中与不可用。仅看到命令、文件已安装或回复正确都不足以证明检查已执行。计数应额外比对原问和脚本入参的空白码点。
+
 [文案任务集](./evals/ux-writer.json) 包含提问、验收要点、查库与脚本预期。比较版本时每次使用独立会话，只向模型提供提问、相应版本的 Agent 和 Skill。草案冲突与资料不可用用只读模拟接口复现。分开记录答案准确性、格式、工具调用和耗时。长金额任务用同一字体和布局实测常规值与长值。模型实测独立于离线 CI。
 
 ## 设计版本
