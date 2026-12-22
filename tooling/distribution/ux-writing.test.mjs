@@ -61,6 +61,26 @@ test("copy checks allow reordered variables and count real spaces separately fro
   assert.equal(checkCopy(skill, { source: "完成", texts: { en: "Done ✅" } }).results.en[0].characters, 6);
 });
 
+test("copy comparisons preserve repeated spaces and nonbreaking spaces", () => {
+  const texts = { a: "Get $12.50 off  orders of $79 or more", b: "Get $12.50 off\u00a0orders of $79 or more" };
+  const { results } = checkCopy(skill, { source: texts.a, texts });
+  for (const [key, counts] of [["a", [37, 8, 0]], ["b", [36, 6, 1]]]) {
+    const [row] = results[key];
+    assert.equal(row.text, texts[key]);
+    assert.deepEqual([row.characters, row.spaces, row.other_whitespace], counts);
+  }
+});
+
+test("a corrected shipping gap uses the verified offer as its currency baseline", () => {
+  const original = "You’ve unlocked free shipping!";
+  const en = "Spend $8 more on eligible items for free standard shipping.";
+  checkCopy(skill, { source: original, texts: { en } }, 1);
+  const source = `再买 $${49 - 41} 自营商品可享标准免邮`;
+  const { results } = checkCopy(skill, { source, texts: { en } });
+  assert.deepEqual(results.en[0].currency, { $: 1 });
+  checkCopy(skill, { source, texts: { en: en.replace("$", "") } }, 1);
+});
+
 test("copy checks reject missing, renamed, extra or broken variables and currency changes", () => {
   const data = { source: "$%{amount}", samples: [{ amount: "10.00" }] };
   for (const en of ["$10", "$%{fee}", "$%{amount} %{amount}", "$%{amount", "%{amount}", "€%{amount}", "$$%{amount}"]) {

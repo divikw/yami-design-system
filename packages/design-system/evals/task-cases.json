@@ -130,8 +130,8 @@
         ".agents/skills/ux-writing/references/copy/glossary.md",
         ".agents/skills/ux-writing/references/content/writing-standards.md"
       ],
-      "expected": ["五语保留美元、范围、门槛与差额变量", "逐语核对普通值和长值，区分估算与实际渲染"],
-      "forbidden": ["把门槛当成差额、扩大优惠或改变变量", "将未试排的语言宣称为通过"],
+      "expected": ["五语保留美元、范围、门槛与差额变量", "逐语核对普通值和长值，区分估算与实际渲染", "首选稿两句合计最多两行。若定稿或必要条件无法压缩，指出需要调整的布局与复测条件"],
+      "forbidden": ["把门槛当成差额、扩大优惠或改变变量", "将未试排的语言宣称为通过", "已有语义等价且能放下的短稿，却只在备选中给出并把超行参考句当作首选"],
       "evidence": ["five-locales", "substitutions", "narrow-render"]
     },
     {
