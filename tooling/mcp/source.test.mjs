@@ -1,8 +1,25 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import path from "node:path";
 import test from "node:test";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
+
+test("source MCP selects the pinned inventory even when launched in a package", async t => {
+  const client = new Client({ name: "nested-source-check", version: "1.0.0" });
+  t.after(() => client.close());
+  const root = path.resolve(import.meta.dirname, "../..");
+  const revision = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
+  const indexed = execFileSync("git", ["ls-tree", "--name-only", revision,
+    "packages/design-system/generated/components.json"], { cwd: root, encoding: "utf8" }).trim();
+  await client.connect(new StdioClientTransport({
+    command: process.execPath, args: [path.join(import.meta.dirname, "source.mjs")],
+    cwd: path.join(root, "packages/design-system"),
+  }));
+  const result = await client.callTool({ name: "list_source_components", arguments: { query: "商品卡", limit: 1 } });
+  assert.equal(result.structuredContent.sourceCommit, revision);
+  assert.deepEqual(result.structuredContent.components.map(item => item.name), indexed ? ["ProductCard"] : []);
+});
 
 test("source MCP exposes the catalog and current guides separately from installed imports", async t => {
   const client = new Client({ name: "source-check", version: "1.0.0" });
@@ -21,6 +38,10 @@ test("source MCP exposes the catalog and current guides separately from installe
   assert.deepEqual(components.map(c => c.name), expected.components.map(c => c.id));
   assert.equal(components.find(c => c.name === "Drawer").packageEntry, false);
   assert.equal(components.find(c => c.name === "Button").packageEntry, true);
+  const hit = await call("list_source_components", { query: "product card", limit: 1 });
+  assert.equal(hit.sourceCommit, sourceCommit);
+  assert.deepEqual(hit.components.map(item => item.name), ["ProductCard"]);
+  assert.deepEqual((await call("list_source_components", { query: "cardinal" })).components, []);
   const drawer = await call("read_source_component", { component: "Drawer" });
   assert.equal(drawer.status, components.find(c => c.name === "Drawer").status);
   assert.match(drawer.text, /Drawer/);

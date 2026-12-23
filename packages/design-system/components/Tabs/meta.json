@@ -44,7 +44,7 @@
     "state": ["active", "inactive", "disabled", "focus-visible", "skeleton"]
   },
 
-  "exports": ["TabsList", "TabsTrigger", "TabsContent"],
+  "exports": ["Tabs", "TabsList", "TabsTrigger", "TabsContent"],
 
   "composition": {
     "requiredSlots": ["tabs", "tabs-list", "tabs-trigger"],

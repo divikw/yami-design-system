@@ -86,6 +86,7 @@
       }
     },
     "usageRef": { "const": "./usage.md" },
+    "exampleKind": { "enum": ["copyable", "demo", "fixture"] },
     "examples": {
       "type": "array",
       "minItems": 1,

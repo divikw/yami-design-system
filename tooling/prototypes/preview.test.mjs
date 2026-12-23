@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { mkdtemp, mkdir, writeFile, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -125,15 +126,11 @@ test("online delivery requires a protected company project and verifies the exac
   assert.equal(await publish(), url);
 });
 
-test("Multica replies carry both attachments and only include a link when it exists", async () => {
-  const { commentArgs } = await import("./preview.mjs");
-  const workspace = "11111111-1111-1111-1111-111111111111";
-  const args = commentArgs("UX-24", undefined, workspace, "thread-id");
-  assert.ok(commentArgs("UX-24", undefined, workspace, undefined, "run-id").join(" ").includes("QA run run-id"));
-  assert.ok(!args.join(" ").includes("在线预览"));
-  assert.ok(!args.join(" ").includes("页面顶部"));
-  assert.deepEqual(args.slice(-6), ["--attachment", "dist/preview/UX-24/UX-24.html",
-    "--attachment", "dist/preview/UX-24/UX-24-source.zip", "--parent", "thread-id"]);
-  assert.ok(commentArgs("UX-24", "https://example.vercel.app", workspace).join(" ").includes("[在线预览](https://example.vercel.app)"));
-  assert.throws(() => commentArgs("UX-24", undefined, undefined), /workspace/);
+test("the standalone preview CLI rejects external posting options before handling any artifacts", () => {
+  for (const args of [["--post"], ["--parent", "thread"], ["--team", "comment"]]) {
+    const result = spawnSync(process.execPath, ["tooling/prototypes/preview.mjs", "sample.stories.tsx", "QA-1", ...args],
+      { encoding: "utf8", env: { PATH: "" } });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /ERR_PARSE_ARGS_UNKNOWN_OPTION/);
+  }
 });

@@ -8,7 +8,7 @@ export async function packMcp({ root, dist, policy, provenance }) {
   const output = path.join(dist, "design-system-mcp-candidate");
   await fs.rm(output, { recursive: true, force: true });
   await fs.mkdir(output, { recursive: true });
-  for (const file of ["cli.mjs", "server.mjs", "snapshot.mjs"]) await fs.copyFile(path.join(root, "tooling/mcp", file), path.join(output, file));
+  for (const file of ["cli.mjs", "server.mjs", "snapshot.mjs", "lookup.mjs"]) await fs.copyFile(path.join(root, "tooling/mcp", file), path.join(output, file));
   await fs.chmod(path.join(output, "cli.mjs"), 0o755);
   await fs.copyFile(path.join(root, "packages/design-system/distribution/MCP.md"), path.join(output, "README.md"));
   const workspace = JSON.parse(await fs.readFile(path.join(root, "package.json"), "utf8"));

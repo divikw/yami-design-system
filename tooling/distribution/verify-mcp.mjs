@@ -79,6 +79,10 @@ export async function verifyMcp(directory, manifest, mcpManifest) {
       ]) {
         assert.ok(homeRules.text.includes(rule), `Missing storefront composition rule: ${rule}`);
       }
+      const match = await call("list_components", { query: "加购", limit: 1 });
+      assert.equal(match.components[0].name, "ProductCard");
+      assert.equal(match.components.length, 1);
+      assert.deepEqual((await call("list_components", { query: "FilterChip" })).components, []);
       const components = await call("list_components");
       assert.deepEqual(components.components.map((component) => component.name), manifest.entries.map((component) => component.name));
       for (const component of index.components) {

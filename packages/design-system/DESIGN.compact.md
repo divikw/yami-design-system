@@ -41,7 +41,7 @@ Beyond these five anchors: a 50→950 neutral ramp (`#FAFAFA → #0A0A0A`) for c
 ## Typography — 4 levels, GT Walsheim numerals
 
 - **GT Walsheim** — every digit, every price, every Latin character. Normal text uses 400; ordinary emphasis uses `--font-weight-emphasize`: EN 500 / CN and KO 600 via `lang`, at every breakpoint. Medium glyphs cover CSS 500–600 for Latin text within Chinese/Korean runs; 700 is not a semantic emphasis weight. Explicit serif titles use optical `Source Serif 4 Variable` + `Noto Serif SC` through `--font-family-serif` and keep their existing weight.
-- **Figma drafts, including Multica exports** — use Noto Sans SC for Simplified Chinese and GT Walsheim for Latin, digits and prices within mixed text. Check line breaks, clipping and truncation against the rendered product at matching widths.
+- **Figma drafts, including imported pages** — use Noto Sans SC for Simplified Chinese and GT Walsheim for Latin, digits and prices within mixed text. Check line breaks, clipping and truncation against the rendered product at matching widths.
 - **Native CJK body fonts** — PingFang SC on Apple platforms, Microsoft YaHei on Windows, system sans-serif on Android. No Chinese body webfont is downloaded. Mixed strings keep digits and Latin in GT Walsheim.
 - **Native Korean fonts** — inherited `lang="ko"` selects Apple SD Gothic Neo → Malgun Gothic → local Noto Korean fonts → system sans-serif through `--font-family-ko`. No Korean webfont download. Body 400 / emphasis request 600, with native weight matching. Nested EN/ZH language boundaries reset the family and emphasis; portals must declare their content language. App Download headings/coupon labels and shared ProductCard titles prefer word wrapping with emergency breaks; amounts stay single-line.
 - **Max 4 levels per page**: display / heading / body / caption (or equivalent). If you need a 5th, the page has a hierarchy problem.
@@ -60,7 +60,9 @@ Price format: `$12.99` (USD-leading). Discount: `$12.99  $19.99` (current red, o
 
 ---
 
-## Components — 9 primitives, 2 composites
+## Selected component examples
+
+For the source inventory see [the generated directory](./generated/components.md). For installed projects use the matching knowledge index.
 
 | Component | Variants | Note |
 |---|---|---|

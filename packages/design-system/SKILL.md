@@ -1,27 +1,18 @@
 ---
 name: yami-design-system
 version: 0.6.0-alpha.1
-updated: 2026-10-11
+updated: 2026-12-23
 audience: ai-agent
 purpose: Entry point for AI agents producing UI under the YAMI brand.
 ---
 
 # Yami Design System — AI Skill Manifest
 
-This file tells an AI agent (Claude Code, Cursor, OpenAI Codex, etc.) **how to use YAMI to produce production-grade UI** without violating brand or system rules. It is the canonical entry point — read this first, then follow its links.
+This is the canonical reference for YAMI UI in the source repository. For an installed package, check its version, public exports and matching knowledge snapshot before using a component. Source availability alone does not establish what a consumer can import.
 
 ---
 
-## When to use this skill
-
-Trigger this skill when the user asks to:
-
-- Generate any UI artifact (page, component, mockup HTML, JSX) "for YAMI", "in the YAMI style", "for 亚米", or "for the Asian grocery brand".
-- Implement a specific YAMI page: product list (PLP), product detail (PDP), cart, hero / promo banner, account, search results, etc.
-- Build or update a single component matching the YAMI catalog (Button, Card, Badge, Input, Checkbox, RadioGroup, Divider, AspectRatio, ProductCard, ProductList, HeroBanner, Tabs).
-- Validate that an existing artifact conforms to YAMI rules.
-
-Do **not** trigger when the request is for a different brand, a system-agnostic prototype, or content authoring that doesn't produce UI.
+Use the [workspace instructions](../../AGENTS.md) for task routing. This reference supplies shared design rules. Stop after answering a read-only contract question.
 
 ---
 
@@ -42,7 +33,7 @@ Stop after this if the user just wants a description or onboarding answer.
 
 ## Implementation read — full spec + rules (when actually generating code)
 
-Open [`DESIGN.md`](./DESIGN.md) (~860 lines). It is the **comprehensive spec + rules SSOT** in a single file (v0.2.0-alpha.2 consolidated the prior `DESIGN.extended.md` and rules-only `DESIGN.md` into one). It contains:
+Read the relevant sections of [`DESIGN.md`](./DESIGN.md) for the full design specification and rules.
 
 - **Full token tables** — colors, typography, spacing, radii, breakpoints, semantic aliases — every value tied to a real CSS variable from `generated/tokens.css`.
 - **Component anatomy** for the maintained components with `tokenBindings` summaries.
@@ -70,27 +61,7 @@ Rule markers live inline in `DESIGN.md` topic sections; full bilingual prose is 
 
 ## Components catalog
 
-The generated [`catalog.json`](./generated/catalog.json) is the current component inventory. Components ship as source-owned bundles under [`components/`](./components/); use each bundle's `meta.json`, `usage.md`, Story, and public export as its contract.
-
-| Name | Category | When to use |
-|---|---|---|
-| [`Button`](./components/Button/meta.json) | action | Perform actions; use ButtonLink for button-shaped navigation. **At most 1 emphasis per screen.** |
-| [`ButtonGroup`](./components/ButtonGroup/meta.json) | action | Related Button / ButtonLink entries; named group, consistent sizes, 8px gap. |
-| [`Card`](./components/Card/meta.json) | layout | Surface primitive. No border by default. |
-| [`Badge`](./components/Badge/meta.json) | display | Status / promo labels. Uses the semantic badge palette; keyboard focus has separate blue aliases. |
-| [`Input`](./components/Input/meta.json) | form | Text input. Keep state borders; use a separate 2px blue --focus-ring keyboard outline. |
-| [`Checkbox`](./components/Checkbox/meta.json) | form | Independent or multi-select choice. Neutral selected state. |
-| [`RadioGroup`](./components/RadioGroup/meta.json) | form | Exclusive selection with arrow-key navigation. |
-| [`Divider`](./components/Divider/meta.json) | layout | default (1px) / emphasis (2px); separate inverse boolean; horizontal or vertical. |
-| [`AspectRatio`](./components/AspectRatio/meta.json) | layout | Style-neutral ratio constraint for responsive media. |
-| [`ProductCard`](./components/ProductCard/meta.json) | composite | Canonical product tile. Composes Card + AspectRatio + Badge + ProductCardAddButton. |
-| [`ProductList`](./components/ProductList/meta.json) | composite | Responsive product collection with rail and waterfall layouts. |
-| [`HeroBanner`](./components/HeroBanner/meta.json) | composite | Responsive homepage campaign rail shared by PC and Mobile. |
-| [`Tabs`](./components/Tabs/meta.json) | navigation | Compound tab navigation. Triggers must sit inside `TabsList`. |
-| [`Pagination`](./components/Pagination/meta.json) | navigation | PC-only numbered pagination from 1024px. Controlled result updates or native links; hidden on mobile. |
-| [`Breadcrumb`](./components/Breadcrumb/meta.json) | navigation | Hierarchical links with explicit current-page semantics; preserves PDP and docsite styles. Pages own visibility. |
-
-Each `meta.json` declares props, variants, `tokenBindings` (which property of which selector reads which token), rules consumed, and a11y profile.
+The [source directory](./generated/components.md) and [machine index](./generated/components.json) list runtime exports and examples. Check [metadata](./generated/catalog.json) for maturity, token bindings and accessibility, [exports](./components/index.ts) and component types for public APIs, usage for behavior and examples for runnable code. Only source examples marked copyable target workspace public imports. Installed projects use their own [versioned inventory](./DISTRIBUTION.md#范围) and examples.
 
 ## Languages and direction
 
@@ -120,6 +91,8 @@ For a module heading stacked above its content, set the vertical spacing on thei
   dependencies, design constraints, and digests. See [ADR 009](../../docs/adr/009-agent-ready-contracts-and-distribution.md).
 
 ### Export a Storybook page to Figma
+
+Use this procedure only for an authorized export to a specified destination. A reference link alone does not authorize a write.
 
 Start Storybook with `pnpm dev:storybook`. Run `pnpm export:figma` with --list
 against that server to discover the available page, device and state by story ID.
@@ -202,8 +175,8 @@ When the user asks for a YAMI page or component:
 1. **Match the request to an existing page.** For PLP, PDP, search, home, or campaign work, inspect [`../prototypes/pages/`](../prototypes/pages/) and reuse the closest maintained page composition before adding a new one.
 2. **Read the used component contracts.** Inspect `meta.json`, `usage.md`, the relevant Story, and public exports before editing or composing components; metadata alone does not define usage boundaries. For actions, follow [Button usage](./components/Button/usage.md) and [ButtonGroup usage](./components/ButtonGroup/usage.md). Never re-declare `tokenBindings`.
    For horizontal lists, identify the intended scroll boundary before styling. A mobile page-edge list extends to the page edges and keeps the content inset inside the scroll container. A list inside a card or dialog uses the host's boundary. Follow the [horizontal list layout example](./components/HorizontalScrollList/usage.md#scroll-boundaries).
-3. **Reach for semantic aliases, not raw tokens.** Use `--text-emphasis` (not `--color-red-500`), `--button-primary` (not `--color-black-900`). Component-side aliasing is in `generated/tokens.css` under `/* Semantic Aliases */`.
-4. **Copy the Quick Start CSS / Tailwind v4 block** from [`DESIGN.md → Quick Start`](./DESIGN.md) into a fresh project if you need a standalone consumption surface.
+3. **Use semantic tokens.** For example, check `--text-emphasis` and `--button-primary` in [generated CSS](./generated/tokens.css) under both `:root` and `.dark`. Verify any relevant language and viewport overrides.
+4. **Load the matching styles.** In a consuming project, follow the installed package's [style entry points](./DISTRIBUTION.md#样式主题与语言) and reuse the existing theme. Treat the Quick Start examples as illustrations.
 5. **Refuse the Anti-patterns** in [`DESIGN.md → Anti-patterns AI agents repeatedly produce`](./DESIGN.md). When in doubt: refuse and explain.
 6. **Verify the result.** Follow the [checks for the scope of the change](#validate-your-output). For horizontal lists, use the [narrow-viewport checks](./components/HorizontalScrollList/usage.md#verification) in the actual page preview.
 

@@ -30,7 +30,10 @@
       "target": "components/HorizontalScrollList/useHorizontalScrollList.ts"
     }
   ],
-  "exports": [],
+  "exports": [
+    "HorizontalScrollList",
+    "useHorizontalScrollList"
+  ],
   "composes": [],
   "dependencies": {
     "runtime": [
@@ -75,5 +78,5 @@
     },
     "interactionCoverage": "covered"
   },
-  "contentDigest": "8d5ffda44989dc60cf121906ccbf3179db9127c589d0d6a04e96642fd432b065"
+  "contentDigest": "3b65dbe1fdc46426b2e656f483872110329c175aaf3554ac629d1c5a01e3d999"
 }

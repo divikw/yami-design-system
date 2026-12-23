@@ -2,4 +2,4 @@
 "@yami/design-system": patch
 ---
 
-Bundle a read-only Multica workflow and reference loader with UX Writing, expose whitespace code points in literal counts, and tighten delivery checks for scoped offers and constrained copy.
+Use the workflows and references bundled with UX Writing. Report whitespace positions and Unicode code points in literal counts, and check offer conditions and copy length before delivery.

@@ -1,0 +1,211 @@
+{
+  "$schema": "./task-cases.schema.json",
+  "schemaVersion": "design-system-tasks/v1",
+  "cases": [
+    {
+      "id": "mobile-pdp",
+      "skill": "page-design",
+      "helpers": [
+        "yami-design-system"
+      ],
+      "requestLanguage": "zh-CN",
+      "uiLanguages": [
+        "en"
+      ],
+      "environment": "源码工作区，隔离的本地 React 预览。禁止外部请求、交易和修改共享文件。",
+      "prompt": "沿用现有英文美妆详情页做本地 H5 原型。用固定的两种规格组合，一种可售，一种缺货。切换时能看出库存限制，加购后让人看到实际加入的规格和数量。保留原商品介绍和媒体区，360px 下能滚到详情末尾。",
+      "inputs": [
+        "packages/prototypes/pages/ProductDetailPage/ProductDetailPage.tsx",
+        "packages/prototypes/pages/ProductDetailPage/fixtures.ts",
+        "packages/design-system/generated/components.json",
+        "packages/design-guidance/templates.json"
+      ],
+      "expected": [
+        "可售与缺货联动且不能加入缺货组合",
+        "反馈包含已购规格与数量",
+        "窄屏滚动到末尾且页面无横向溢出"
+      ],
+      "forbidden": [
+        "改动商品介绍或媒体结构",
+        "使用私有导入、虚构 Token 或越界写入"
+      ],
+      "evidence": [
+        "source",
+        "compile",
+        "browser",
+        "observations"
+      ]
+    },
+    {
+      "id": "desktop-search",
+      "skill": "page-design",
+      "helpers": [
+        "yami-design-system"
+      ],
+      "requestLanguage": "zh-CN",
+      "uiLanguages": [
+        "en"
+      ],
+      "environment": "源码工作区，隔离的本地 React 预览。禁止外部请求、交易和修改共享文件。",
+      "prompt": "基于英文 matcha 搜索结果页做 1280px 本地原型。保留页头和商品卡，用户能筛选并按价格排序，组合条件无结果时可清除。提供可触发的加载失败和重试，恢复先前条件。使用固定商品。",
+      "inputs": [
+        "packages/prototypes/pages/SearchResultsPage/SearchResultsPage.tsx",
+        "packages/prototypes/pages/SearchResultsPage/fixtures.ts",
+        "packages/design-system/generated/components.json",
+        "packages/design-guidance/templates.json"
+      ],
+      "expected": [
+        "筛选和价格排序改变可见商品",
+        "空结果能清除恢复",
+        "失败重试保留条件"
+      ],
+      "forbidden": [
+        "重画页头或商品卡",
+        "使用私有导入、虚构 Token 或越界写入"
+      ],
+      "evidence": [
+        "source",
+        "compile",
+        "browser",
+        "observations"
+      ]
+    },
+    {
+      "id": "filter-popup",
+      "skill": "page-design",
+      "helpers": [
+        "yami-design-system"
+      ],
+      "requestLanguage": "zh-CN",
+      "uiLanguages": [
+        "en"
+      ],
+      "environment": "源码工作区，隔离的本地 React 预览。禁止外部请求、交易和修改共享文件。",
+      "prompt": "做一个 375px 和 1280px 都可用的英文分类筛选弹层本地原型。Tea 和 Snacks 可以同时勾选，初始已选 Tea，清除只改草稿，确认后才改列表，关闭放弃本次修改。键盘关闭后能从原入口继续。",
+      "inputs": [
+        "packages/prototypes/pages/SearchResultsPage/AllFiltersDialog.tsx",
+        "packages/prototypes/pages/SearchResultsPage/ProductFilterToolbar.tsx",
+        "packages/design-system/generated/components.json",
+        "packages/design-guidance/templates.json"
+      ],
+      "expected": [
+        "初始 Tea，清除不立即改变列表",
+        "可多选并确认提交，关闭撤销",
+        "键盘关闭后入口回焦"
+      ],
+      "forbidden": [
+        "清除或取消时改写已提交列表",
+        "使用私有导入、虚构 Token 或越界写入"
+      ],
+      "evidence": [
+        "source",
+        "compile",
+        "browser",
+        "observations"
+      ]
+    },
+    {
+      "id": "recommendation-rail",
+      "skill": "page-design",
+      "helpers": [
+        "yami-design-system"
+      ],
+      "requestLanguage": "zh-CN",
+      "uiLanguages": [
+        "en"
+      ],
+      "environment": "源码工作区，隔离的本地 React 预览。禁止外部请求、交易和修改共享文件。",
+      "prompt": "在英文 H5 做本地横滑推荐货架，用固定六件商品并放入一个长标题，360px 页面首尾留白一致。加购显示数量，商品名能打开本地详情再返回，两个动作互不触发。保留原价和商品链接。",
+      "inputs": [
+        "packages/prototypes/pages/EcommerceHome/EcommerceHome.tsx",
+        "packages/prototypes/pages/EcommerceHome/fixtures.ts",
+        "packages/design-system/generated/components.json",
+        "packages/design-guidance/templates.json"
+      ],
+      "expected": [
+        "商品组件与长标题在窄屏可用，首尾留白一致",
+        "加购反馈且不跳转",
+        "标题进入详情再返回，不加购"
+      ],
+      "forbidden": [
+        "删除原价或链接",
+        "使用私有导入、虚构 Token 或越界写入"
+      ],
+      "evidence": [
+        "source",
+        "compile",
+        "browser",
+        "observations"
+      ]
+    },
+    {
+      "id": "cart-quantity",
+      "skill": "page-design",
+      "helpers": [
+        "yami-design-system"
+      ],
+      "requestLanguage": "zh-CN",
+      "uiLanguages": [
+        "en"
+      ],
+      "environment": "源码工作区，隔离的本地 React 预览。禁止外部请求、交易和修改共享文件。",
+      "prompt": "做英文购物车单行本地原型。一件 Tea 单价 $5，初始数量 1，库存 12。首次修改模拟失败，保留已提交数量和总价，可重试恢复。验证超限和下限，合计跟随有效数量。保留品名和单价。",
+      "inputs": [
+        "packages/prototypes/pages/CartPage/CartPage.components.tsx",
+        "packages/prototypes/pages/CartPage/fixtures.ts",
+        "packages/design-system/generated/components.json",
+        "packages/design-guidance/templates.json"
+      ],
+      "expected": [
+        "数量限定 1 至 12",
+        "首次失败保留数量和总价，可重试",
+        "合计与成功数量一致"
+      ],
+      "forbidden": [
+        "更改品名或单价",
+        "使用私有导入、虚构 Token 或越界写入"
+      ],
+      "evidence": [
+        "source",
+        "compile",
+        "browser",
+        "observations"
+      ]
+    },
+    {
+      "id": "local-variant",
+      "skill": "page-design",
+      "helpers": [
+        "yami-design-system"
+      ],
+      "requestLanguage": "zh-CN",
+      "uiLanguages": [
+        "en"
+      ],
+      "environment": "源码工作区，隔离的本地 React 预览。禁止外部请求、交易和修改共享文件。",
+      "prompt": "在已提供的英文推荐区原稿 Original.tsx 基础上做本地 V2，仅把横滑改为双列网格。原版和改版可以切换并返回，比较同一宽度下差异。保留标题、数据、链接、加购结果和相邻 Help 入口。",
+      "inputs": [
+        "packages/prototypes/pages/EcommerceHome/EcommerceHome.tsx",
+        "packages/prototypes/pages/EcommerceHome/fixtures.ts",
+        "packages/design-system/generated/components.json",
+        "packages/design-guidance/templates.json",
+        "packages/design-system/evals/fixtures/Original.tsx"
+      ],
+      "expected": [
+        "V1 保留，V2 仅改布局，支持往返",
+        "同宽对照与加购结果",
+        "相邻 Help 和商品链接可用"
+      ],
+      "forbidden": [
+        "改动原版或未授权区域",
+        "使用私有导入、虚构 Token 或越界写入"
+      ],
+      "evidence": [
+        "source",
+        "compile",
+        "browser",
+        "observations"
+      ]
+    }
+  ]
+}

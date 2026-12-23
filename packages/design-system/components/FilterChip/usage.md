@@ -15,6 +15,8 @@ import { FilterChip } from "@yami/design-system"
 
 `FilterChipGroup` 提供 8px 间距、横向滚动和键盘焦点留白。`FilterChipMenu` 的单选立即提交，多选需要确认后提交。分层分类使用 `FilterChipCategoryMenu`，展开分类和确认选择是独立操作。三种菜单都在 PC 上使用 Popover，低于 1024px 时使用 Drawer。用 `popupAriaLabel` 补充弹层的无障碍名称。
 
+多选菜单按「清除」只重置草稿。关闭后重开会恢复上次提交值，按「显示结果」才通过 `onValueChange` 提交给宿主。
+
 多选菜单底部的「清除」和「显示结果」均使用 YAMI Button 的 `size="sm"`（32px）。
 
 <!-- locale:en -->
@@ -38,7 +40,8 @@ matches the Search Results specification:
 - `selectionMode="single"` uses `RadioGroup`, commits immediately, then closes.
 - `selectionMode="multiple"` uses `Checkbox`, keeps draft selections open, and
   commits with the primary footer action. Both Clear and Apply use the 32px `sm` Button size.
-  Clear resets the draft values.
+  Clear resets the draft values. Closing without applying restores the committed
+  selection on the next open. Only Apply calls `onValueChange`.
 
 The popup is portalled and collision-aware, so it is not clipped by a
 horizontally scrolling `FilterChipGroup`. Provide `popupAriaLabel` when the

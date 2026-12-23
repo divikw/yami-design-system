@@ -267,6 +267,7 @@
     "devOnly": []
   },
   "usageRef": "./usage.md",
+  "exampleKind": "copyable",
   "examples": [
     "./examples.tsx#ProductRailExample",
     "./examples.tsx#ProductWaterfallExample",

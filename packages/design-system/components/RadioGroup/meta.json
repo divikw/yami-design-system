@@ -16,7 +16,7 @@
   "variants": {
     "state": ["default", "hover", "selected", "disabled-selected", "disabled-unselected", "focus-visible"]
   },
-  "exports": ["RadioGroupItem"],
+  "exports": ["RadioGroup", "RadioGroupItem"],
   "composition": {
     "requiredSlots": ["radio-group", "radio-group-item"],
     "requiredChildren": ["RadioGroupItem"],

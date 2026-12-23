@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { existsSync } from "node:fs";
 import { readFile, realpath } from "node:fs/promises";
@@ -133,62 +132,26 @@ export async function bundlePreview(root, story, commit = "local", { matchCanvas
   return { html, zip: zipSync(files), files, dependencies };
 }
 
-export function commentArgs(id, url, workspace, parent, run) {
-  if (!/^[A-Z]+-\d+$/.test(id) || !/^[a-f0-9-]{36}$/.test(workspace)) throw new Error("Check the Multica workspace and issue");
-  const dir = "dist/preview/" + id;
-  const content = [
-    "已生成交互原型。多方案原型可从左下角切换方案。",
-    url && `[在线预览](${url}) · 需要 Vercel 项目访问权限。`,
-    "下载 HTML 后可用浏览器离线打开。源码 ZIP 含本次原型代码和运行说明，需配合 YAMI 组件库使用。",
-    "仅供团队内部评审。",
-    run && "QA run " + run,
-  ].filter(Boolean).join("\n\n");
-  return ["--workspace-id", workspace, "issue", "comment", "add", id, "--content", content,
-    "--attachment", dir + "/" + id + ".html", "--attachment", dir + "/" + id + "-source.zip",
-    ...(parent ? ["--parent", parent] : [])];
-}
-
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { positionals, values } = parseArgs({ allowPositionals: true, options: {
-    team: { type: "string" }, verify: { type: "boolean" }, local: { type: "boolean" },
-    deploy: { type: "boolean" }, post: { type: "boolean" }, parent: { type: "string" },
+    verify: { type: "boolean" }, local: { type: "boolean" }, deploy: { type: "boolean" },
   } });
   const [story, id] = positionals;
-  if (positionals.length !== 2 || !/^[A-Z]+-\d+$/.test(id) || (values.parent && !values.post) ||
-      (values.team !== undefined && (!values.team || values.deploy || values.post || values.local))) {
-    throw new Error("Usage: preview.mjs <design-relative.stories.tsx> UX-24 [--verify] [--team COMMENT_ID] [--local] [--deploy] [--post [--parent ID]]");
+  if (positionals.length !== 2 || !/^[A-Z]+-\d+$/.test(id)) {
+    throw new Error("Usage: preview.mjs <design-relative.stories.tsx> QA-24 [--verify] [--local] [--deploy]");
   }
   const dir = path.resolve("dist/preview", id);
   const { digest, prepare, verified } = await import("./delivery.mjs");
-  if (!values.team && !values.verify && !values.post && !values.deploy) await prepare(dir, story, id, bundlePreview);
+  if (!values.verify && !values.deploy) await prepare(dir, story, id, bundlePreview);
   const report = await verified(dir, story, id, bundlePreview);
   console.log("QA passed:", report.run, path.join(dir, "report.json"));
-  const workspace = process.env.MULTICA_WORKSPACE_ID;
-  if (values.team) {
-    const { teamLinks } = await import("./team-preview.mjs");
-    console.log(await teamLinks(dir, report, workspace, values.team));
-  }
   if (values.local) {
     const { publishLocal } = await import("./local-preview.mjs");
     console.log(await publishLocal(dir, report));
   }
-  let url;
   if (values.deploy) {
     const html = await readFile(path.join(dir, id + ".html"), "utf8");
     if (digest(html) !== report.outputs[id + ".html"]) throw new Error("HTML changed before deployment");
-    url = await deployPreview(html);
-    console.log(url);
-  }
-  if (values.post) {
-    const current = await verified(dir, story, id, bundlePreview);
-    if (current.run !== report.run) throw new Error("QA changed before delivery");
-    const args = commentArgs(id, url, workspace, values.parent, report.run);
-    const response = execFileSync("multica", [...args, "--output", "json", "--idempotency-key", report.run],
-      { encoding: "utf8" });
-    console.log("Posted to", id, "Verify the existing comment if readback fails. Do not repost.");
-    const comment = JSON.parse(response);
-    console.log("Comment:", comment.id);
-    const { teamLinks } = await import("./team-preview.mjs");
-    console.log(await teamLinks(dir, report, workspace, comment.id));
+    console.log(await deployPreview(html));
   }
 }

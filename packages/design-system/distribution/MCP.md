@@ -45,7 +45,7 @@ node -p "require.resolve('@yami/design-system-mcp/cli')"
 | `list_design_documents` | 无 | 文档 ID、标题、总行数和 Resource URI |
 | `search_design_documents` | `query`，可选 `id`、`limit` | 字面量忽略大小写搜索，命中文档、行号和片段 |
 | `read_design_document` | `id`，可选 `startLine`、`maxLines` | 分页原文及 `nextLine` |
-| `list_components` | 无 | 当前包完整公开清单、导入路径及契约/用法/示例 URI |
+| `list_components` | 可选 `query`、`limit`，省略查询返回完整清单。传入中英文任务词只返回同版匹配、依据与相对路径，默认 3 条 | 当前包完整公开清单、导入路径及契约/用法/示例 URI |
 | `get_component_contract` | `component` | 属性、Token 绑定、无障碍等完整元数据 |
 | `get_component_example` | `component`，可选 `example` 导出名 | 可复制 TSX 原文与导出名 |
 

@@ -23,6 +23,7 @@
     }
   ],
   "exports": [
+    "Tabs",
     "TabsContent",
     "TabsList",
     "TabsTrigger"
@@ -185,5 +186,5 @@
     },
     "interactionCoverage": "covered"
   },
-  "contentDigest": "67a114d2b3b2d57990b95d412ac039efc5c42765238f2d86f8eb94fdc9a8b7c5"
+  "contentDigest": "4d1d31a375ee12f5045b94635947bfcd62a4dc0cb85f03d71a8ef71512246ab7"
 }

@@ -150,5 +150,6 @@
     "devOnly": ["@storybook/react-vite", "storybook"]
   },
   "usageRef": "./usage.md",
+  "exampleKind": "copyable",
   "examples": ["./examples.tsx#FilterChipExample"]
 }

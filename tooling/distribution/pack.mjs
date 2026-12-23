@@ -4,6 +4,7 @@ import { promises as fs, existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { moduleExports } from "../design-system/typescript-exports.mjs";
 import { contentDigest } from "../registry/contracts.mjs";
 import { buildKnowledge } from "./knowledge.mjs";
 import { packMcp } from "./mcp.mjs";
@@ -126,10 +127,9 @@ const emitted = program.emit(undefined, undefined, undefined, false, {
   afterDeclarations: [rewriteModules],
 });
 if (emitted.emitSkipped) throw new Error("Candidate JavaScript/declaration emission failed");
-const checker = program.getTypeChecker();
-const publicExports = Object.fromEntries(entries.map(({ name }) => [name, checker.getExportsOfModule(
-  checker.getSymbolAtLocation(program.getSourceFile(path.join(components, name, "index.ts"))),
-).map((symbol) => symbol.name).sort()]));
+const publicExports = Object.fromEntries(entries.map(({ name }) => [
+  name, [...moduleExports(program, path.join(components, name, "index.ts")).keys()].sort(),
+]));
 const provenance = {
   sourceCommit: execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim(),
   sourceDirty: execFileSync("git", ["status", "--porcelain"], { cwd: root, encoding: "utf8" }).trim().length > 0,

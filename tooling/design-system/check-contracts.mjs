@@ -2,7 +2,8 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import Ajv2020 from "ajv/dist/2020.js";
-import { collectNamedExports } from "./typescript-exports.mjs";
+import ts from "typescript";
+import { collectNamedExports, moduleExports } from "./typescript-exports.mjs";
 
 const root = process.cwd();
 const designSystemDir = process.env.YAMI_CONTRACTS_DESIGN_SYSTEM_DIR
@@ -47,11 +48,31 @@ const directories = (await fs.readdir(componentsDir, { withFileTypes: true }))
   .map((entry) => entry.name)
   .sort((a, b) => a.localeCompare(b));
 
-for (const directory of directories) {
+const config = ts.readConfigFile(path.join(root, "tsconfig.base.json"), ts.sys.readFile);
+const pkg = JSON.parse(await fs.readFile(path.join(designSystemDir, "package.json"), "utf8"));
+const barrel = path.resolve(designSystemDir, pkg.exports["."]);
+const records = await Promise.all(directories.map(async name => {
+  const directory = path.join(componentsDir, name);
+  const meta = JSON.parse(await fs.readFile(path.join(directory, "meta.json"), "utf8"));
+  const examples = (meta.examples ?? []).map(ref => path.resolve(directory, ref.split("#")[0]))
+    .filter(file => file.startsWith(directory + path.sep));
+  return { name, meta, examples };
+}));
+const program = ts.createProgram([
+  barrel, path.join(designSystemDir, "global.d.ts"),
+  ...directories.map(name => path.join(componentsDir, name, "index.ts")),
+  ...new Set(records.flatMap(record => record.examples)),
+], ts.parseJsonConfigFileContent(config.config, ts.sys, root).options);
+const rootExports = moduleExports(program, barrel);
+const imports = new Set(["react", pkg.name, ...directories.map(name => pkg.name + "/components/" + name)]);
+
+for (const { name: directory, meta } of records) {
   counts.total += 1;
   const componentDir = path.join(componentsDir, directory);
-  const metaPath = path.join(componentDir, "meta.json");
-  const meta = JSON.parse(await fs.readFile(metaPath, "utf8"));
+  const entryPath = path.join(componentDir, "index.ts");
+  const subpath = "./components/" + directory;
+  const specifier = Object.hasOwn(pkg.exports, subpath) ? pkg.exports[subpath] : pkg.exports["./components/*"]?.replace("*", directory);
+  if (typeof specifier !== "string" || path.resolve(designSystemDir, specifier) !== entryPath) report(directory, "missing public component subpath");
 
   if (!validateComponent(meta)) {
     for (const issue of validateComponent.errors ?? []) {
@@ -75,6 +96,7 @@ for (const directory of directories) {
   if (!usagePath.startsWith(`${componentDir}${path.sep}`)) report(directory, "usageRef escapes the component directory");
   else await fs.access(usagePath).catch(() => report(directory, `missing usage reference ${meta.usageRef}`));
 
+  const checkedExamples = new Set();
   for (const example of meta.examples ?? []) {
     const [relativePath, exportName] = example.split("#");
     const examplePath = path.resolve(componentDir, relativePath);
@@ -84,22 +106,35 @@ for (const directory of directories) {
     }
     const source = await fs.readFile(examplePath, "utf8").catch(() => null);
     if (source === null) report(directory, `missing example source ${relativePath}`);
-    else if (!collectNamedExports(source, examplePath).has(exportName)) report(directory, `missing example export ${exportName}`);
-  }
-
-  if (meta.status !== "stable") continue;
-  counts.stable += 1;
-
-  if (!Array.isArray(meta.exports) || meta.exports.length === 0) {
-    report(directory, "stable components must declare public exports");
-  } else {
-    const indexPath = path.join(componentDir, "index.ts");
-    const indexSource = await fs.readFile(indexPath, "utf8").catch(() => "");
-    const publicExports = collectNamedExports(indexSource, indexPath);
-    for (const exportedName of meta.exports) {
-      if (!publicExports.has(exportedName)) report(directory, `declared export ${exportedName} is missing from index.ts`);
+    else {
+      const file = program.getSourceFile(examplePath);
+      if (!file || !moduleExports(program, examplePath).get(exportName)?.runtime) report(directory, `missing example export ${exportName}`);
+      if (meta.exampleKind !== "copyable" || !file || checkedExamples.has(file)) continue;
+      checkedExamples.add(file);
+      for (const { fileName } of ts.preProcessFile(source, true, true).importedFiles) {
+        if (!imports.has(fileName)) report(directory, `non-public example import ${fileName}`);
+      }
+      for (const issue of [...program.getSyntacticDiagnostics(file), ...program.getSemanticDiagnostics(file)]) {
+        report(directory, `${relativePath}: ${ts.flattenDiagnosticMessageText(issue.messageText, " ")}`);
+      }
     }
   }
+
+  const entry = moduleExports(program, entryPath);
+  const declared = new Set(Array.isArray(meta.exports) ? meta.exports : []);
+  for (const name of declared) {
+    if (!entry.has(name)) report(directory, `declared export ${name} is missing from index.ts`);
+  }
+  for (const [name, { runtime, target }] of entry) {
+    if (runtime && !declared.has(name)) report(directory, `missing runtime export ${name} in meta.json`);
+    const shared = rootExports.get(name);
+    if (shared?.target !== target || (runtime && !shared.runtime)) {
+      report(directory, `package root lacks ${runtime ? "runtime" : "type"} export ${name}`);
+    }
+  }
+  if (meta.status !== "stable") continue;
+  counts.stable += 1;
+  if (!declared.size) report(directory, "stable components must declare public exports");
 
   const storyPath = path.join(componentDir, `${directory}.stories.tsx`);
   const storySource = await fs.readFile(storyPath, "utf8").catch(() => null);

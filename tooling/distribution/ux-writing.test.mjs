@@ -39,8 +39,10 @@ test("the standalone ZIP includes the three workflows linked from the skill", (t
     assert.equal(read(path.join(installed, file)), read(path.join(skill, file)));
   }
   assert.equal(read(path.join(installed, checker)), read(path.join(skill, checker)));
-  const context = "scripts/multica_context.py";
-  assert.equal(read(path.join(installed, context)), read(path.join(skill, context)));
+  assert.deepEqual(readdirSync(path.join(installed, "scripts")), ["check_copy.py"]);
+  const counted = checkCopy(installed, { mode: "count", texts: { label: " Add  to\u00a0Cart " } });
+  assert.deepEqual(counted.results.label[0].whitespace,
+    [[0, "U+0020"], [4, "U+0020"], [5, "U+0020"], [8, "U+00A0"], [13, "U+0020"]]);
   const result = checkCopy(installed, {
     source: "再买 $%{remaining} 可免运费",
     texts: { "zh-Hant": "再買 $%{remaining} 即可免運費", ja: "送料無料まであと$%{remaining}" },

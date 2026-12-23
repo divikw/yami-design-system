@@ -23,7 +23,7 @@ function toolHashes() {
   return fingerprint(toolkit, [
     "package.json", "pnpm-lock.yaml", "tooling/mcp/source.mjs", "tooling/design-system/check-button-usage.mjs",
     ...["preview.mjs", "preview-entry.jsx", "doctor.mjs", "check-design.mjs", "verify-preview.mjs", "delivery.mjs",
-      "report.mjs", "audit.mjs", "local-preview.mjs", "deploy-preview.mjs", "team-preview.mjs",
+      "report.mjs", "audit.mjs", "local-preview.mjs", "deploy-preview.mjs",
       "shopping-review.mjs"].map(name => "tooling/prototypes/" + name),
   ], ["packages/design-system/principles/{*.ts,validators/*.ts,runtime/*.ts}"]);
 }

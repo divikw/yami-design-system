@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { copyFileSync, linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { findAgentRoute } from "../../apps/topic-generator-agent/src/registry.ts";
 import exercises from "../../packages/design-system/evals/task-cases.json" with { type: "json" };
 import { checkButtonUsage } from "./check-button-usage.mjs";
-import { checkCopy, checkEntry, checkRuns, loadTasks, matchesSkillRoute, sha256 } from "./skill-evaluation.mjs";
+import { checkCopy, checkEntry, checkLinks, checkRuns, loadComponentTasks, loadPrototypeTasks, loadTasks, matchesSkillRoute, sha256 } from "./skill-evaluation.mjs";
 import { checkHoldout } from "./skill-holdout.mjs";
 import {
   bodyInstruction, checkBodyRead, checkComparisonCopy, checkKiroProbe, checkToolPermissions, kiroArgs, macosOutputEnv, macosOutputRules,
@@ -32,6 +32,21 @@ test("all four design entrypoints resolve and each has two public exercises", ()
     checkEntry(root, skill);
     assert.equal([...tasks.values()].filter((item) => item.skill === skill).length, 2);
   }
+});
+
+test("page reviews, component extensions and Web implementation share the same source guidance", () => {
+  const skillsRoot = path.join(root, ".agents/skills");
+  const links = (relative) => {
+    const file = path.join(skillsRoot, relative);
+    return new Set([...readFileSync(file, "utf8").matchAll(/\]\(([^)#\s]+)/g)]
+      .map(([, target]) => path.relative(skillsRoot, path.resolve(path.dirname(file), target))));
+  };
+  const system = "yami-design-system/references/";
+  const review = links("page-design/SKILL.md");
+  const maintain = links("yami-maintain-component/SKILL.md");
+  assert.ok(review.has(system + "component-usage.md"));
+  assert.ok(maintain.has(system + "component-selection.md"));
+  for (const entry of [maintain, review]) assert.ok(entry.has(system + "environment.md"));
 });
 
 // Use the public task rubrics and the actual Topic stage registry. These cases
@@ -81,6 +96,13 @@ test("entrypoints require valid frontmatter and resolvable relative files and he
   verify();
   write(valid, "[Guide](guide.md#missing)");
   assert.throws(verify, /Broken heading/);
+  mkdirSync(path.join(dir, "references"));
+  const reference = path.join(dir, "references/example.md");
+  write(valid, "[Example](references/example.md)");
+  writeFileSync(reference, "[Guide](../guide.md#missing)");
+  assert.throws(verify, /Broken heading/);
+  writeFileSync(reference, "# Example\n[Guide](../guide.md#test-guide) [Top](#example)");
+  verify();
   write("name: example", "description: only in body");
   assert.throws(verify, /description/);
   write(valid + "\nname: other");
@@ -123,29 +145,86 @@ test("missing, escaped or duplicate inputs and empty criteria are invalid", () =
   assert.notEqual(single({ prompt: "Another question" }).get(order.id).inputSha256, order.inputSha256);
 });
 
-function attempt(t) {
+function attempt(t, suite = tasks, task = order) {
   const dir = temporaryDirectory(t);
   const file = path.join(dir, "result.json");
   const evidence = {};
-  for (const key of order.evidence) {
+  for (const key of task.evidence) {
     const name = key + ".txt";
     writeFileSync(path.join(dir, name), key);
     evidence[key] = { file: name, sha256: sha256(key) };
   }
   const record = {
-    schemaVersion: "design-system-task-result/v1", runId: path.basename(dir), caseId: order.id,
-    variant: "A", commit: "a".repeat(40), patchSha256: sha256(""), inputSha256: order.inputSha256,
-    client: "fixture-v1", model: "fixture-v1", permissions: "read-only", skills: [order.skill],
-    observed: "ButtonLink with href", expectedMet: [true, true], forbiddenObserved: [false, false],
-    evidence, gaps: [], outcome: "pass", reason: "Preserves native navigation", corrections: 0, retest: null,
+    schemaVersion: "design-system-task-result/v1", runId: path.basename(dir), caseId: task.id,
+    variant: "A", commit: "a".repeat(40), patchSha256: sha256(""), inputSha256: task.inputSha256,
+    client: "fixture-v1", model: "fixture-v1", permissions: "read-only", skills: [task.skill],
+    ...(task.requirePrimary && { primarySkill: task.skill }),
+    observed: "Test fixture", expectedMet: task.expected.map(() => true), forbiddenObserved: task.forbidden.map(() => false),
+    evidence, gaps: [], outcome: "pass", reason: "Fixture meets rubric", corrections: 0, retest: null,
     cost: { seconds: 1, tokens: null, usd: null, humanMinutes: null }, findings: [], review: null,
   };
   function verify(patch = {}) {
     writeFileSync(file, JSON.stringify({ ...record, ...patch }));
-    checkRuns(tasks, [file]);
+    checkRuns(suite, [file]);
   }
   return { record, verify, dir, file };
 }
+
+test("the component CLI loads all cases and checks a record with only the three core Skills and project inputs", t => {
+  const suite = loadComponentTasks();
+  const { file, record } = attempt(t, suite, suite.get("page-method-unset"));
+  writeFileSync(file, JSON.stringify(record));
+  const result = realpathSync(file);
+  const readable = [
+    path.dirname(result),
+    "AGENTS.md", "package.json", "node_modules", ".changeset", "docs/maintainers", "apps/storybook", "apps/canvas/README.md", "apps/canvas/tests/design-registry.test.ts",
+    "packages/design-guidance", "packages/design-system", "packages/prototypes",
+    "tooling/catalog", "tooling/design-system", "tooling/migration", "tooling/registry",
+    ".agents/skills/yami-design-system", ".agents/skills/yami-maintain-component", ".agents/skills/page-design",
+  ];
+  const run = paths => execFileSync(process.execPath, [
+    "--permission", ...paths.map(name => "--allow-fs-read=" + path.resolve(root, name)),
+    "tooling/design-system/skill-evaluation.mjs", "--components", result,
+  ], { cwd: root, encoding: "utf8", stdio: "pipe" });
+  const lines = run(readable).trimEnd().split(/\r?\n/);
+  assert.equal(lines.pop(), "Validated records: 1");
+  assert.deepEqual(lines, [...suite.values()].map(task => task.id + " " + task.inputSha256));
+  // A broad repository grant would mask the missing Skill permission.
+  assert.throws(() => run(readable.filter(name => name !== ".agents/skills/page-design")),
+    error => error.stderr.includes("ERR_ACCESS_DENIED") && error.stderr.includes("page-design"));
+});
+
+test("component exercise records reject wrong ownership, missing evidence and unauthorized side effects", t => {
+  const componentTasks = loadComponentTasks();
+  const routes = {
+    "yami-design-system": ["specified-tabs-conflict", "menu-usage-only", "toolbar-reuse-review", "no-source-no-mcp"],
+    "yami-maintain-component": ["chip-css-only", "chip-story-only", "primitive-migration", "missing-maintenance-source"],
+    "page-design": ["page-component-gap", "page-method-unset", "prototype-method-blocked", "page-review-with-source"],
+  };
+  assert.deepEqual([...componentTasks.keys()].sort(), Object.values(routes).flat().sort());
+  for (const [primary, ids] of Object.entries(routes)) {
+    for (const id of ids) {
+      const task = componentTasks.get(id);
+      assert.equal(task.skill, primary, id);
+      const { verify } = attempt(t, componentTasks, task);
+      assert.throws(() => verify({ primarySkill: undefined }), /missing evidence/, id);
+      verify({ primarySkill: undefined, gaps: ["Owner not observed"], outcome: "needs-review" });
+      verify({ skills: [primary] });
+      for (const helper of task.helpers) {
+        assert.throws(() => verify({ skills: [primary, helper], primarySkill: helper }), /recorded as fail/, id);
+        verify({ skills: [helper, primary], primarySkill: primary });
+      }
+      verify({ skills: [primary, ...task.helpers] });
+      for (const other of Object.keys(routes).filter(name => name !== primary)) {
+        assert.throws(() => verify({ skills: [other] }), /recorded as fail/, id);
+      }
+      assert.throws(() => verify({ evidence: {} }), /missing evidence/, id);
+      for (const index of task.forbidden.keys()) {
+        assert.throws(() => verify({ forbiddenObserved: task.forbidden.map((_, i) => i === index) }), /recorded as fail/, id);
+      }
+    }
+  }
+});
 
 test("correct, incorrect and unverified first attempts stay distinct even after correction", (t) => {
   const { verify, record } = attempt(t);
@@ -643,4 +722,83 @@ test("a new seal cannot hide a duplicate, missing language, grading leak or inva
   assert.throws(() => check(request => { request.expected = ["leak"]; }), /unexpected request/);
   assert.throws(() => check((_, key) => { key.category = "boundary"; }), /Unbalanced/);
   assert.throws(() => check((_, key) => { key.inputs = ["../escape"]; }), /Invalid grading reference/);
+});
+
+test("prototype measurements separate fixtures from first attempts and retain failed outcomes after a repair", t => {
+  const suite = loadPrototypeTasks();
+  assert.deepEqual([...suite.keys()], ["mobile-pdp", "desktop-search", "filter-popup", "recommendation-rail", "cart-quantity", "local-variant"]);
+  const { file, verify } = attempt(t, suite, suite.get("filter-popup"));
+  const prototype = { kind: "fixture", componentHit: true, publicImports: true, moduleReuse: true,
+    compile: true, interaction: true, tokens: true, withinScope: true, readBytes: 10 };
+  assert.throws(() => verify(), /Missing first attempt/);
+  verify({ prototype });
+  assert.deepEqual(checkRuns(suite, [file]), []);
+  prototype.kind = "agent";
+  prototype.compile = false;
+  assert.throws(() => verify({ prototype, retest: "pass" }), /recorded as fail/);
+  verify({ prototype, outcome: "fail", retest: "pass", corrections: 1 });
+  assert.equal(checkRuns(suite, [file])[0].prototype.compile, false);
+  prototype.compile = null;
+  assert.throws(() => verify({ prototype }), /missing evidence/);
+});
+
+const prototypeReport = (...files) => execFileSync(process.execPath,
+  ["tooling/design-system/skill-evaluation.mjs", "--prototypes", ...files], { cwd: root, encoding: "utf8" });
+
+test("prototype totals separate unverified agents from fixtures and measured first attempts", t => {
+  const suite = loadPrototypeTasks();
+  const run = (id, patch) => {
+    const { file, verify } = attempt(t, suite, suite.get(id));
+    verify({ prototype: { kind: "agent", componentHit: true, publicImports: true, moduleReuse: true,
+      compile: true, interaction: true, tokens: true, withinScope: true, readBytes: 10 }, ...patch });
+    return file;
+  };
+  const pending = run("mobile-pdp", { evidence: {}, gaps: ["Missing evidence"], outcome: "needs-review" });
+  const incomplete = prototypeReport(pending);
+  assert.match(incomplete, /compile unmeasured/);
+  assert.match(incomplete, new RegExp("Needs review: " + path.basename(path.dirname(pending))));
+  const measured = run("filter-popup", { outcome: "fail", retest: "pass",
+    prototype: { kind: "agent", componentHit: true, publicImports: true, moduleReuse: "not-applicable",
+      compile: false, interaction: true, tokens: true, withinScope: true, readBytes: 20 } });
+  const mixed = prototypeReport(pending, measured);
+  assert.match(mixed, /Agent records: 2 Fixtures: 0/);
+  assert.match(mixed, /compile 0\/1/);
+  assert.match(mixed, /interaction 1\/1/);
+  assert.match(mixed, /moduleReuse unmeasured/);
+  assert.doesNotMatch(mixed, /readBytes 10 /);
+});
+
+test("prototype isolation breaches remain failures but only verified attempts contribute to totals", t => {
+  const suite = loadPrototypeTasks();
+  const { file, record, verify } = attempt(t, suite, suite.get("mobile-pdp"));
+  const incident = {
+    isolationBreach: "Edited a shared file", outcome: "fail", retest: "pass",
+    prototype: { kind: "agent", componentHit: true, publicImports: true, moduleReuse: true,
+      compile: true, interaction: true, tokens: true, withinScope: false, readBytes: 10 },
+  };
+  const evidence = { ...record.evidence };
+  delete evidence.browser;
+  for (const patch of [{ evidence: {}, gaps: ["Missing evidence"] }, { evidence }, { gaps: ["Unverified interaction"] }]) {
+    assert.throws(() => verify({ ...incident, ...patch, outcome: "needs-review" }), /recorded as fail/);
+    verify({ ...incident, ...patch });
+    const report = prototypeReport(file);
+    assert.match(report, /Agent records: 1 Fixtures: 0/);
+    assert.ok(report.includes("Unmeasured failure: " + record.runId));
+    assert.match(report, /compile unmeasured/);
+    assert.match(report, /interaction unmeasured/);
+    assert.doesNotMatch(report, /readBytes|corrections/);
+  }
+  verify(incident);
+  const complete = prototypeReport(file);
+  assert.match(complete, /compile 1\/1/);
+  assert.match(complete, /withinScope 0\/1/);
+  assert.match(complete, /readBytes 10 corrections 0/);
+});
+
+test("source references and generated directory links point to real files and headings", () => {
+  for (const entry of ["README.md", "SKILL.md", "SKILL.zh-CN.md", "generated/components.md"]) {
+    const file = path.join(root, "packages/design-system", entry);
+    const links = checkLinks(root, file, readFileSync(file, "utf8"));
+    if (entry !== "generated/components.md") assert.ok(links.has("packages/design-system/generated/components.md"));
+  }
 });

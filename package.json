@@ -14,8 +14,6 @@
   },
   "scripts": {
     "pack:ux-writing": "python3 tooling/distribution/pack-ux-writing.py",
-    "multica:uxd": "node tooling/multica/uxd.mjs",
-    "test:multica": "node --test tooling/multica/*.test.mjs",
     "pack:yami-design-cli": "node tooling/distribution/pack-cli.mjs",
     "verify:yami-design-cli": "node tooling/distribution/verify.mjs --cli",
     "test:yami-design-cli": "pnpm --filter yami-design-cli test",
@@ -45,7 +43,7 @@
     "lint": "eslint apps packages tests tooling --max-warnings 0",
     "test": "pnpm test:tooling && pnpm -r --if-present run test",
     "test:page-design": "node --test tooling/page-design/*.test.mjs",
-    "test:tooling": "node --test tooling/registry/build.test.mjs tooling/design-system/check-contracts.test.mjs tooling/design-system/check-button-usage.test.mjs tooling/design-system/skill-evaluation.test.mjs tooling/migration/check-boundaries.test.mjs tooling/prototypes/*.test.mjs tooling/mcp/*.test.mjs tooling/distribution/*.test.mjs tooling/multica/*.test.mjs",
+    "test:tooling": "node --test tooling/registry/build.test.mjs tooling/design-system/check-contracts.test.mjs tooling/design-system/check-button-usage.test.mjs tooling/design-system/skill-evaluation.test.mjs tooling/migration/check-boundaries.test.mjs tooling/prototypes/*.test.mjs tooling/mcp/*.test.mjs tooling/distribution/*.test.mjs",
     "test:images:ecommerce-home": "node tooling/performance/ecommerce-home-images.mjs",
     "generate": "pnpm generate:tokens && pnpm generate:catalog && pnpm generate:registry && pnpm generate:migration-map",
     "generate:tokens": "node tooling/tokens/build.mjs",
