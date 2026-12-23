@@ -182,13 +182,16 @@ test("the component CLI loads all cases and checks a record with only the three 
     "tooling/catalog", "tooling/design-system", "tooling/migration", "tooling/registry",
     ".agents/skills/yami-design-system", ".agents/skills/yami-maintain-component", ".agents/skills/page-design",
   ];
-  const output = execFileSync(process.execPath, [
-    "--permission", ...readable.map(name => "--allow-fs-read=" + path.resolve(root, name)),
+  const run = paths => execFileSync(process.execPath, [
+    "--permission", ...paths.map(name => "--allow-fs-read=" + path.resolve(root, name)),
     "tooling/design-system/skill-evaluation.mjs", "--components", result,
-  ], { cwd: root, encoding: "utf8" });
-  const lines = output.trimEnd().split(/\r?\n/);
+  ], { cwd: root, encoding: "utf8", stdio: "pipe" });
+  const lines = run(readable).trimEnd().split(/\r?\n/);
   assert.equal(lines.pop(), "Validated records: 1");
   assert.deepEqual(lines, [...suite.values()].map(task => task.id + " " + task.inputSha256));
+  // A broad repository grant would mask the missing Skill permission.
+  assert.throws(() => run(readable.filter(name => name !== ".agents/skills/page-design")),
+    error => error.stderr.includes("ERR_ACCESS_DENIED") && error.stderr.includes("page-design"));
 });
 
 test("component exercise records reject wrong ownership, missing evidence and unauthorized side effects", t => {

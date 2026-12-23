@@ -5,7 +5,7 @@ import process from "node:process";
 import Ajv2020 from "ajv/dist/2020.js";
 import { parse as parseYaml } from "yaml";
 
-const root = path.resolve(import.meta.dirname, "../..");
+const root = path.resolve(path.dirname(realpathSync(import.meta.filename)), "../..");
 const evals = path.join(root, "packages/design-system/evals");
 const json = (file) => JSON.parse(readFileSync(file, "utf8"));
 const ajv = new Ajv2020({ strict: true, allErrors: true });
@@ -17,8 +17,13 @@ function validate(check, document) {
   if (!check(document)) throw new Error(ajv.errorsText(check.errors));
 }
 
+function referenceRoot(directory) {
+  // The evaluator file is readable in isolated runs, but its repository root is not.
+  return directory === root ? root : realpathSync(directory);
+}
+
 function inside(directory, relative) {
-  const base = realpathSync(directory);
+  const base = referenceRoot(directory);
   const file = path.resolve(base, relative);
   if (path.isAbsolute(relative) || !file.startsWith(base + path.sep) || !realpathSync(file).startsWith(base + path.sep)) {
     throw new Error("Reference outside root: " + relative);
@@ -57,7 +62,7 @@ export function checkLinks(directory, file, body) {
   for (const [, url] of body.matchAll(/\]\(([^)\s]+)\)/g)) {
     if (/^https?:\/\//.test(url)) continue;
     const [target, anchor] = url.split("#").map(decodeURIComponent);
-    const relative = path.relative(realpathSync(directory), path.resolve(path.dirname(file), target || file));
+    const relative = path.relative(referenceRoot(directory), path.resolve(path.dirname(file), target || file));
     const linked = inside(directory, relative);
     links.add(relative);
     if (anchor) {
