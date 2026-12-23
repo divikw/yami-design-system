@@ -1,0 +1,4 @@
+interface:
+  display_name: "YAMI 设计系统"
+  short_description: "查询 YAMI 组件与 Token，核实目标版本的用法并评审组件复用"
+  default_prompt: "使用 $yami-design-system，根据当前项目的公开契约回答组件、Token 或选型问题，说明适用条件和依据。"

@@ -1,0 +1,54 @@
+{
+  "ProductCard": {
+    "aliases": ["商品卡", "商品卡片", "加购", "加入购物车", "add to cart", "quick add"],
+    "guidance": "单件商品用原生链接进入详情。宿主在 onAddToCart 后更新购物车数量或显示失败。"
+  },
+  "ProductList": {
+    "aliases": ["横滑商品列表", "推荐货架", "横滑推荐商品", "商品货架", "商品列表", "商品网格", "product rail", "product grid", "product carousel", "加购"],
+    "guidance": "多件商品用 rail 或 waterfall。宿主筛选数据，按 onAddToCart 的商品 ID 更新数量。"
+  },
+  "HorizontalScrollList": {
+    "aliases": ["非商品横向容器", "横向滚动", "horizontal scroller"],
+    "guidance": "用于非商品横向内容，检查滚动边界和首尾留白。商品货架先查 ProductList。"
+  },
+  "FilterChip": {
+    "aliases": ["筛选", "筛选弹层", "搜索筛选", "同时选择多个品类", "多选品类", "多个品类", "search filters", "all filters", "filter dialog", "multi-select filters"],
+    "guidance": "改变同一结果集。多选菜单清除草稿，确认才提交。跨组弹层另查 AllFiltersDialog。"
+  },
+  "Checkbox": {
+    "aliases": ["勾选", "复选框", "多个品类", "multiple choices"],
+    "guidance": "可见且独立的多选项，宿主控制 checked 并提供标签。"
+  },
+  "RadioGroup": {
+    "aliases": ["单选组", "单选", "exclusive choice"],
+    "guidance": "一组互斥值，用方向键选择。"
+  },
+  "Tabs": {
+    "aliases": ["切换同级面板", "同级内容", "选项卡", "switch panels", "tab panels"],
+    "guidance": "切换同级面板，触发项放在 TabsList。多条件筛选另查 FilterChip。"
+  },
+  "QuantitySelect": {
+    "aliases": ["购物车数量修改", "修改数量", "购买数量", "cart quantity", "quantity limit"],
+    "guidance": "宿主提供库存上限，处理更新失败、恢复与合计。"
+  },
+  "Dialog": {
+    "aliases": ["模态弹窗", "modal dialog"],
+    "guidance": "模态操作由宿主管理开关、提交与关闭后的焦点。"
+  },
+  "AlertDialog": {
+    "aliases": ["二次确认", "确认删除", "confirm deletion"],
+    "guidance": "需要明确决策的操作，取消时保留原数据。"
+  },
+  "Button": {
+    "aliases": ["按钮", "提交", "保存", "submit", "save"],
+    "guidance": "执行操作用 Button，跳转用带 href 的 ButtonLink 或原生链接。"
+  },
+  "Input": {
+    "aliases": ["输入框", "表单验证", "text input"],
+    "guidance": "输入单行文本，宿主关联标签、错误和恢复。"
+  },
+  "HeroBanner": {
+    "aliases": ["运营区", "首屏轮播", "campaign banner"],
+    "guidance": "按宿主宽度选择素材，核对首屏链接与切换。"
+  }
+}

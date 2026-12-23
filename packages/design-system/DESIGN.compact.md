@@ -60,7 +60,9 @@ Price format: `$12.99` (USD-leading). Discount: `$12.99  $19.99` (current red, o
 
 ---
 
-## Components — 9 primitives, 2 composites
+## Selected component examples
+
+For the source inventory see [the generated directory](./generated/components.md). For installed projects use the matching knowledge index.
 
 | Component | Variants | Note |
 |---|---|---|

@@ -1,3 +1,4 @@
+import { searchComponents } from "./lookup.mjs";
 import { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 
@@ -58,9 +59,17 @@ export function createServer(snapshot, version) {
     }
     return { matches, truncated: false };
   });
-  tool("list_components", "List the complete public component inventory of this installed candidate. Composition dependencies are not extra public imports.", z.object({}).strict(), () => ({
-    components: index.components.map(({ name, version, status, import: specifier, exports, contract, usage, examples }) => ({ name, version, status, import: specifier, exports, contractURI: uriFor(contract), usageURI: uriFor(usage), examples: examples.map((example) => ({ export: example.export, uri: uriFor(example.path) })) })),
-  }));
+  tool("list_components", "List the complete public component inventory of this installed candidate or match an English or Chinese query.", z.object({
+    query: z.string().trim().min(1).max(120).optional(), limit: z.number().int().min(1).max(10).default(3),
+  }).strict(), ({ query, limit }) => {
+    if (query) {
+      const { component, ...details } = searchComponents(index.components, query, limit);
+      return { components: component, ...details };
+    }
+    return {
+      components: index.components.map(({ name, version, status, import: specifier, exports, contract, usage, examples }) => ({ name, version, status, import: specifier, exports, contractURI: uriFor(contract), usageURI: uriFor(usage), examples: examples.map((example) => ({ export: example.export, uri: uriFor(example.path) })) })),
+    };
+  });
   tool("get_component_contract", "Read a public component's installed contract, props, Token bindings and accessibility rules. usageURI provides usage context.", z.object({ component: componentName }).strict(), ({ component }) => {
     const entry = componentFor(component);
     return { component, import: entry.import, uri: uriFor(entry.contract), usageURI: uriFor(entry.usage), contract: JSON.parse(files.get(entry.contract)) };

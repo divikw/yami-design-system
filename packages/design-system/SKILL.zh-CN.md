@@ -1,27 +1,18 @@
 ---
 name: yami-design-system
 version: 0.6.0-alpha.1
-updated: 2026-10-11
+updated: 2026-12-23
 audience: ai-agent
 purpose: 为使用 YAMI 品牌制作界面的 AI 提供规范入口。
 ---
 
 # YAMI 设计系统 — AI Skill 规范
 
-本文件指导 AI 助手（Claude Code、Cursor、OpenAI Codex 等）**按照 YAMI 规范制作可用于生产环境的界面**，遵守品牌和系统规则。它是规范入口的中文版本：先阅读本文件，再按链接继续阅读相关内容。
+本文件是 YAMI 源码仓库的界面规范入口。使用已安装的组件包时，先核实包版本、公开导出和对应的知识快照。源码中存在的组件可能未随该版本发布。
 
 ---
 
-## 适用场景
-
-用户提出以下需求时，使用本 Skill：
-
-- 为 YAMI、亚米或这个亚洲食品品牌生成页面、组件、HTML 原型、JSX 等界面内容，或要求采用 YAMI 风格。
-- 实现具体 YAMI 页面，例如商品列表（PLP）、商品详情（PDP）、购物车、主视觉或促销横幅、账户、搜索结果等。
-- 创建或更新 YAMI 目录中的组件，例如 Button、Card、Badge、Input、Checkbox、RadioGroup、Divider、AspectRatio、ProductCard、ProductList、HeroBanner、Tabs。
-- 检查现有界面是否符合 YAMI 规则。
-
-如果任务属于其他品牌、不依赖设计系统的原型，或不涉及界面的内容写作，**不要使用**本 Skill。
+仓库任务由[工作区入口](../../AGENTS.md)分工。本文件提供共用规范。只读查询查明契约后停止。
 
 ---
 
@@ -43,7 +34,7 @@ purpose: 为使用 YAMI 品牌制作界面的 AI 提供规范入口。
 
 ## 开始实现前：完整规范与规则
 
-打开 [`DESIGN.md`](./DESIGN.md)（约 860 行）。它是集中维护的**完整设计规范与规则来源**；v0.2.0-alpha.2 将原来的 `DESIGN.extended.md` 与仅包含规则的 `DESIGN.md` 合并到此文件。内容包括：
+按任务查阅 [`DESIGN.md`](./DESIGN.md) 中对应的完整设计规范与规则。
 
 - **完整 Token 表：** 颜色、字体、间距、圆角、断点和语义别名，每个值都对应 `generated/tokens.css` 中实际存在的 CSS 变量。
 - **组件结构：** 当前维护组件的组成，以及 `tokenBindings` 摘要。
@@ -72,27 +63,7 @@ purpose: 为使用 YAMI 品牌制作界面的 AI 提供规范入口。
 
 ## 组件目录
 
-生成的 [`catalog.json`](./generated/catalog.json) 是当前组件清单。组件源码及其配套文件位于 [`components/`](./components/)；使用时以各组件的 `meta.json`、`usage.md`、Story 和公开导出为依据。
-
-| 名称 | 类别 | 使用场景 |
-| --- | --- | --- |
-| [`Button`](./components/Button/meta.json) | 操作 | 执行操作；按钮外观的导航使用 ButtonLink。**每屏最多 1 个强调型按钮。** |
-| [`ButtonGroup`](./components/ButtonGroup/meta.json) | 操作 | 相关 Button / ButtonLink 入口，提供分组名称、统一尺寸和 8px 间距。 |
-| [`Card`](./components/Card/meta.json) | 布局 | 基础容器，默认不显示边框。 |
-| [`Badge`](./components/Badge/meta.json) | 展示 | 状态或促销标签，是允许使用蓝、绿、紫、黄的组件。 |
-| [`Input`](./components/Input/meta.json) | 表单 | 文本输入，保留状态边框；键盘焦点使用独立的 2px 蓝色 --focus-ring 外框。 |
-| [`Checkbox`](./components/Checkbox/meta.json) | 表单 | 独立选择或多选，选中状态使用中性色。 |
-| [`RadioGroup`](./components/RadioGroup/meta.json) | 表单 | 支持方向键导航的单选。 |
-| [`Divider`](./components/Divider/meta.json) | 布局 | default（1px）/ emphasis（2px）；独立 inverse 布尔属性；支持横向、纵向。 |
-| [`AspectRatio`](./components/AspectRatio/meta.json) | 布局 | 为响应式媒体限制比例，不附加视觉样式。 |
-| [`ProductCard`](./components/ProductCard/meta.json) | 组合 | 标准商品卡片，由 Card、AspectRatio、Badge 和 ProductCardAddButton 组成。 |
-| [`ProductList`](./components/ProductList/meta.json) | 组合 | 响应式商品集合，支持横向列表和瀑布流布局。 |
-| [`HeroBanner`](./components/HeroBanner/meta.json) | 组合 | PC 与移动端共用的响应式首页活动横幅。 |
-| [`Tabs`](./components/Tabs/meta.json) | 导航 | 组合式标签导航，触发项必须放在 `TabsList` 内。 |
-| [`Pagination`](./components/Pagination/meta.json) | 导航 | 仅 PC 使用的数字分页，1024px 起显示；受控结果更新或原生链接，移动端隐藏。 |
-| [`Breadcrumb`](./components/Breadcrumb/meta.json) | 导航 | 层级链接与显式当前页语义；复用 PDP 和文档站样式，由页面控制显示。 |
-
-每个 `meta.json` 声明属性、变体、`tokenBindings`（哪个选择器的哪个属性读取哪个 Token）、使用的规则和无障碍要求。
+[源码目录](./generated/components.md)和[机器索引](./generated/components.json)列出运行时导出与示例。查[完整元数据](./generated/catalog.json)核对状态、Token 绑定和可访问性。按[入口](./components/index.ts)与组件类型判断公开 API，行为边界查 usage，运行示例查 examples。只有标记 copyable 的源码示例可按工作区公开路径复制。安装项目按[分发范围](./DISTRIBUTION.md#范围)核对同版知识与示例。
 
 ## 语言与方向
 
@@ -116,6 +87,10 @@ YAMI 页面、组件和 Storybook 的中文与英文默认使用从左到右布�
 - 内部源码分发使用 [Registry v2](./generated/registry.json) 及其[条目](./generated/registry-items/)核对文件映射、依赖、设计约束和内容摘要。分发范围见 [ADR 009](../../docs/adr/009-agent-ready-contracts-and-distribution.md)。
 
 ---
+
+## 将 Storybook 页面导出到 Figma
+
+仅在获准向指定目标导出时，按[导出与回读步骤](./SKILL.md#export-a-storybook-page-to-figma)选择正确的 Story、尺寸与状态，检查图层可编辑性、实际字体和窄屏适配。参考链接本身不授权写入。
 
 ## 验证产物
 
@@ -147,8 +122,8 @@ Canvas 和 Storybook 通过公开导出使用该包；页面原型负责页面�
 1. **先匹配现有页面。** 对于商品列表、详情、搜索、首页或活动页，先查看 [`../prototypes/pages/`](../prototypes/pages/)，优先复用最接近的维护页面组合。
 2. **先读取使用组件的契约。** 修改或组合组件前，阅读 `meta.json`、`usage.md`、相关 Story 和公开导出，不能只看属性表。操作类组件须阅读 [Button 用法](./components/Button/usage.md) 和 [ButtonGroup 用法](./components/ButtonGroup/usage.md)。不要重新定义 `tokenBindings`。
    实现横向列表前，先确定滚动区域的边界。移动端贴屏幕边缘的列表把内容留白放进滚动容器。卡片或弹层内的列表沿用宿主边界。参考[横向列表布局示例](./components/HorizontalScrollList/usage.md#scroll-boundaries)。
-3. **使用语义别名。** 使用 `--text-emphasis`，而不是 `--color-red-500`；使用 `--button-primary`，而不是 `--color-black-900`。组件侧别名位于 `generated/tokens.css` 的 `/* Semantic Aliases */` 部分。
-4. **需要独立使用时，复制快速开始代码。** 从 [`DESIGN.md → 快速开始`](./DESIGN.md) 将 CSS 或 Tailwind v4 代码复制到新项目中。
+3. **使用语义 Token。** 例如在[生成的 CSS](./generated/tokens.css) 中核对 `:root` 与 `.dark` 下的 `--text-emphasis` 和 `--button-primary`，按需确认语言和视口覆盖规则。
+4. **加载同版样式。** 消费项目按安装版本的[样式入口](./DISTRIBUTION.md#样式主题与语言)接入，沿用项目已有主题。快速开始代码仅供示例。
 5. **拒绝错误做法。** 对照 [`DESIGN.md → AI 常见错误做法`](./DESIGN.md)；有疑问时，拒绝该做法并说明原因。
 6. **最后验证。** 按[改动范围选择检查](#验证产物)。涉及横向列表时，在实际页面预览中执行[窄屏验收](./components/HorizontalScrollList/usage.md#verification)。
 

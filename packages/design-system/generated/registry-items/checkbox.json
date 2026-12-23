@@ -22,7 +22,9 @@
       "target": "components/Checkbox/index.ts"
     }
   ],
-  "exports": [],
+  "exports": [
+    "Checkbox"
+  ],
   "composes": [],
   "dependencies": {
     "runtime": [
@@ -121,5 +123,5 @@
     },
     "interactionCoverage": "covered"
   },
-  "contentDigest": "2786a8d2468a3f77b63ae91035d8044d99d65ae2b25c16fb373b72c0cc2389a6"
+  "contentDigest": "e938d0851469bf1b2524d82be3790f1c1becd610f104df055cc278cf6d56b099"
 }

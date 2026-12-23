@@ -248,6 +248,10 @@ try {
       await expect(productExample.getByRole("status")).toHaveText("Example items added: 1");
       assert.equal(page.url(), `${url}/`, "Packaged product quick-add must preserve navigation");
       const listExample = page.getByRole("region", { name: "ProductList packaged example", exact: true });
+      const beforeAdd = page.url();
+      await listExample.getByRole("button", { name: "Add list example product" }).click();
+      await expect(listExample.locator("output")).toHaveText("Cart (1)");
+      expect(page.url()).toBe(beforeAdd);
       await listExample.getByRole("tab", { name: "Sold out examples", exact: true }).click();
       await expect(listExample.getByRole("link", { name: /Available example/ })).toHaveCount(0);
       await expect(listExample.getByRole("listitem").filter({ hasText: "Sold out example" })).toBeVisible();

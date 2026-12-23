@@ -10,10 +10,14 @@ const products: ProductListItem[] = [
 
 export function ProductListExample() {
   const [category, setCategory] = useState("all");
+  const [count, setCount] = useState(0);
   return (
-    <ProductList title="Packaged list example" layout="waterfall" mobileSurface="plain"
-      products={category === "all" ? products : products.filter((product) => product.availability === "sold-out")}
-      tabs={[{ value: "all", label: "All examples" }, { value: "sold-out", label: "Sold out examples" }]}
-      value={category} onValueChange={setCategory} />
+    <>
+      <ProductList title="Packaged list example" layout="waterfall" mobileSurface="plain"
+        products={category === "all" ? products : products.filter((product) => product.availability === "sold-out")}
+        tabs={[{ value: "all", label: "All examples" }, { value: "sold-out", label: "Sold out examples" }]}
+        value={category} onValueChange={setCategory} onAddToCart={() => setCount(previous => previous + 1)} />
+      <output>Cart ({count})</output>
+    </>
   );
 }

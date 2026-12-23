@@ -6,6 +6,7 @@ const prefix = "knowledge/yami-design-system";
 const sourceRepository = "https://github.com/divikw/yami-design-system";
 
 export async function buildKnowledge({ root, source, output, policy, entries, packageName, provenance, publicExports }) {
+  const intents = JSON.parse(await fs.readFile(path.join(source, "component-intents.json")));
   const directory = path.join(output, prefix);
   const mappings = new Map();
   const documents = [];
@@ -85,6 +86,7 @@ export async function buildKnowledge({ root, source, output, policy, entries, pa
     skills: { en: "SKILL.md", "zh-CN": "SKILL.zh-CN.md" },
     references: { overview: "references/DESIGN.compact.md", design: "references/DESIGN.md", installation: "references/DISTRIBUTION.md", mcp: "references/MCP.md", componentSchema: "references/schema/component.json", tokensCSS: "references/generated/tokens.css", tokensJSON: "references/generated/tokens.json" },
     components: entries.map(({ name, version, status }) => ({
+      aliases: intents[name]?.aliases, guidance: intents[name]?.guidance,
       name,
       version,
       status,

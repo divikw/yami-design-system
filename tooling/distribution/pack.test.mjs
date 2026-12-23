@@ -101,6 +101,11 @@ test("packed candidate is complete, scoped, traceable and reproducible", async (
       const options = { manifestFile: path.join(unpacked, "candidate-manifest.json"), indexFile: path.join(unpacked, "knowledge/yami-design-system/index.json"), expectedVersion: pkg.version };
       const snapshot = await loadSnapshot(options);
       assert.equal(snapshot.identity.contentDigest, manifest.contentDigest);
+      const lookup = (query, version = pkg.version) => JSON.parse(execFileSync(process.execPath,
+        [path.join(root, "tooling/catalog/lookup.mjs"), query, "3", unpacked, version], { encoding: "utf8", stdio: "pipe" }));
+      assert.deepEqual(lookup("FilterChip").component, []);
+      assert.equal(lookup("横滑商品列表").component[0].import, "@yami/design-system/components/ProductList");
+      assert.throws(() => lookup("加购", "0.0.0"), /peer version/);
       assert.equal(snapshot.files.size, snapshot.index.documents.length + 1);
       await assert.rejects(loadSnapshot({ ...options, expectedVersion: "0.0.0" }), /peer version/);
       await fs.writeFile(options.manifestFile, JSON.stringify({ ...manifest, schemaVersion: 2 }));

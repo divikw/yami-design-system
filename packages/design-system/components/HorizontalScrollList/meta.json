@@ -6,6 +6,7 @@
   "version": "0.1.0",
   "description": "Polymorphic finite horizontal list with native scrolling, hidden scrollbars, item snapping, and a shared controller hook for paging controls.",
   "figma": { "nodeId": null, "componentKey": null },
+  "exports": ["HorizontalScrollList", "useHorizontalScrollList"],
   "variants": {
     "enabled": ["true", "false"],
     "surface": ["card", "plain"]

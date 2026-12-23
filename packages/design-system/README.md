@@ -4,7 +4,7 @@ displayName: YAMI
 version: 0.5.0-alpha.1
 figma: 6oOAy72DBff4P6NzJYc2hi
 skill: yami-design-system
-license: ./fonts/LICENSE.txt
+license: ./assets/fonts/LICENSE.txt
 ---
 
 # YAMI
@@ -31,20 +31,15 @@ The design system package for **YAMI 亚米** — a Chinese-American Asian groce
 | `DESIGN.md` | Comprehensive spec + rules SSOT (AI / engineer / CI validator) — full token tables, component anatomy, `<!-- rule-id -->` markers inline by topic, Agent Prompt Guide, Quick Start CSS |
 | `DESIGN.compact.md` | 30-second brand entry point (designers / PMs / stakeholders) |
 | `decisions.md` | Decision history (why) |
-| `tokens.json` | Unified token contract generated from DTCG source; downstream artifacts derive from this file |
-| `tokens.css` | All CSS custom properties, including `.dark` semantic overrides (import in every artifact) |
-| `tokens/` | DTCG JSON source |
-| `fonts/` | GT Walsheim Regular / Medium / Bold (woff2) |
-| `assets/icons/` | 22 line SVG icons |
-| `assets/logos/` | YAMI wordmark placeholders |
-| `content/` | Brand writing standards |
-| `motion/` | Motion/animation spec |
-| `components/` | React components with 6-part metadata |
-| `pages/templates/` | Reference page implementations |
-| `pages/recipes/` | Slot-based compositions for AI to consume |
-| `principles/` | Rule validators (AST checkers) |
-| `preview/` | HTML specification cards |
-| `ui_kits/` | JSX prototypes (app + web) |
+| `tokens/` | DTCG source for generated CSS and JSON |
+| `assets/` | Fonts, icons and logos |
+| `content/`, `motion/` | Writing and motion standards |
+| [Components](./generated/components.md) | Generated source inventory and links to usage and examples |
+| [Component intents](./component-intents.json) | Shopping terms and selection guidance for the [search index](./generated/components.json) |
+| [Page templates](../design-guidance/templates.json) | Maintained examples under [prototypes](../prototypes/pages/) |
+| `principles/` | Rule validators |
+
+The [distribution policy](./distribution.json) selects public candidate entries. Use the installed package’s own knowledge index to check actual availability. Beta entries use their component subpath. The source workspace has a broader catalog.
 
 ## How to read this DS
 
@@ -55,13 +50,7 @@ YAMI's design spec ships in **two physical files** — one comprehensive spec fo
 | **Designer / PM / stakeholder** | [`DESIGN.compact.md`](./DESIGN.compact.md) (~110 lines) | Brand essence in 30 seconds: 5-color anchor, type hierarchy, 6 semantic radius slots, component list, hard rules one-liner. CN+EN bilingual intro. |
 | **AI agent, engineer implementing UI, or CI validator** | [`DESIGN.md`](./DESIGN.md) (~860 lines) | Full token tables, semantic alias map, component anatomy, **rule markers inline by topic** (validator-linked), Agent Prompt Guide, Known AI Failure Gallery, Quick Start CSS + Tailwind blocks. |
 
-Four CI checks run on every change (via husky pre-commit; remote CI deferred — see [ADR-010](../../docs/decisions/ADR-010-dtcg-only-token-consumption.md)):
-
-- `check:principles-sync` — DESIGN.md `<!-- rule-id -->` markers ↔ principles.ts ↔ validators/ three-way consistency
-- `check:tokens-in-docs` — every `var(--x)` in any DESIGN doc must exist in `tokens.css`
-- `check:components-in-doc` — DESIGN.md Components section ↔ `components/<Name>/meta.json` two-way consistency
-- `check:tokens-flat-sync` — DTCG (`tokens/*.tokens.json`) ↔ `tokens.json` ↔ `tokens.flat.json` + `tokens.ts` + `tokens.css :root + @media` full value parity
-- `check:tokens-md` — `tokens.json` ↔ `tokens.md` (sync-design-system.mjs `--check`)
+Use the [root scripts](../../package.json) to check principles, tokens, component registration, TypeScript contracts and generated files. Update `meta.json` for declarations, `usage.md` for behavior and `examples.tsx` for executable examples. Regenerate the catalog, registry and migration map in that order.
 
 ## Changing tokens
 
@@ -92,8 +81,6 @@ git commit
 **Behind the scenes.** `tooling/tokens/build.mjs` reads only the DTCG tree and
 emits deterministic JSON, CSS, TypeScript, flat JSON, Markdown and digest files
 under `packages/design-system/generated/`.
-
-Adding a new token = minor version bump (`0.x.0`); renaming / removing = major bump (`x.0.0`). See [ADR-010](../../docs/decisions/ADR-010-dtcg-only-token-consumption.md) for the semver policy.
 
 ## Voice quick-reference
 
@@ -136,8 +123,8 @@ Full rules in `design.md` (rule-ids: `tap-target`, `icon-line-vs-filled`).
 
 ## For AI consumers
 
-See `SKILL.md` (Claude Design / Claude Code) and `../../../AGENTS.md` (repo root).
+See [workspace routing](../../AGENTS.md) and the [English](./SKILL.md) or [Chinese](./SKILL.zh-CN.md) design reference.
 
 ## License
 
-Proprietary to YAMI. GT Walsheim commercial license in `fonts/LICENSE.txt`.
+Proprietary to YAMI. GT Walsheim commercial license in `assets/fonts/LICENSE.txt`.

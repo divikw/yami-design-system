@@ -23,6 +23,7 @@
     }
   ],
   "exports": [
+    "RadioGroup",
     "RadioGroupItem"
   ],
   "composes": [],
@@ -126,5 +127,5 @@
     },
     "interactionCoverage": "covered"
   },
-  "contentDigest": "e86e67a44db9e558843d0f8ada709e0bfdaee80cc5bc09af443ea69c38f2f6bf"
+  "contentDigest": "719a151768b316e54c5ddab9511db8da177b3c18f8f96191b4ebdc13aa502523"
 }

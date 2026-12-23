@@ -2,6 +2,8 @@
 import argparse
 import json
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -83,8 +85,15 @@ def templates(query, limit):
     for kind, hits in groups.items():
         hits.sort(key=lambda hit: (not hit.get("categoryOnly"), hit["matched"] == text, len(hit["matched"])), reverse=True)
         groups[kind] = hits[:limit]
+    # Standalone legacy template bundles do not include the workspace catalog.
+    lookup = LIB.parents[1] / "catalog/lookup.mjs"
+    if lookup.is_file() and shutil.which("node"):
+        result = subprocess.check_output(["node", str(lookup), query, str(limit)])
+        groups["component"] = json.loads(result)["component"]
+    count = sum(map(len, groups.values()))
     return {
-        "input": query, "count": sum(map(len, groups.values())), **groups,
+        **({} if count else {"suggestion": "换用组件名、任务短语或模板 ID，核对目标版本。"}),
+        "input": query, "count": count, **groups,
         "policy": "核对同任务整页，再选局部模块。参考图只用于构图，按 YAMI 契约实现。缺少适用来源时记录缺口。",
     }
 
@@ -104,7 +113,7 @@ def main():
         parser.error("A query is required")
     if args.templates:
         result = templates(args.query, args.n)
-        print(json.dumps(result, ensure_ascii=False, indent=2))
+        print(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
         return 0 if result["count"] else 1
     query = args.query
     for phrase, terms in ALIASES.items():

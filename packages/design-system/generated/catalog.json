@@ -2666,6 +2666,9 @@
           "notes": "The Figma reference uses a 20x20 control. The implementation centers an 18x18 visible square inside a 20x20 layout. A transparent pointer target extends to 32x32 on desktop and 40x40 on mobile.",
           "stateMapping": "Status=Default/Hover/Selected/Disable_Selected/Disable_Unselected maps to unchecked hover, checked, checked+disabled, and unchecked+disabled. Indeterminate is code-only."
         },
+        "exports": [
+          "Checkbox"
+        ],
         "variants": {
           "density": [
             "default",
@@ -4777,6 +4780,7 @@
           ]
         },
         "usageRef": "./usage.md",
+        "exampleKind": "copyable",
         "examples": [
           "./examples.tsx#FilterChipExample"
         ]
@@ -5668,6 +5672,10 @@
           "nodeId": null,
           "componentKey": null
         },
+        "exports": [
+          "HorizontalScrollList",
+          "useHorizontalScrollList"
+        ],
         "variants": {
           "enabled": [
             "true",
@@ -7522,6 +7530,7 @@
           "devOnly": []
         },
         "usageRef": "./usage.md",
+        "exampleKind": "copyable",
         "examples": [
           "./examples.tsx#ProductRailExample",
           "./examples.tsx#ProductWaterfallExample",
@@ -8281,6 +8290,7 @@
           ]
         },
         "exports": [
+          "RadioGroup",
           "RadioGroupItem"
         ],
         "composition": {
@@ -10211,6 +10221,7 @@
           ]
         },
         "exports": [
+          "Tabs",
           "TabsList",
           "TabsTrigger",
           "TabsContent"

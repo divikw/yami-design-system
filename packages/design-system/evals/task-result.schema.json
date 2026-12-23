@@ -21,6 +21,7 @@
     "permissions": { "$ref": "#/$defs/text" },
     "isolationBreach": { "$ref": "#/$defs/text" },
     "skills": { "$ref": "#/$defs/list" },
+    "primarySkill": { "$ref": "#/$defs/text" },
     "observed": { "$ref": "#/$defs/text" },
     "expectedMet": { "$ref": "#/$defs/checks" },
     "forbiddenObserved": { "$ref": "#/$defs/checks" },
@@ -53,6 +54,22 @@
         "humanMinutes": { "type": ["number", "null"], "minimum": 0 }
       }
     },
+    "prototype": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "componentHit", "publicImports", "moduleReuse", "compile", "interaction", "tokens", "withinScope", "readBytes"],
+      "properties": {
+        "kind": { "enum": ["agent", "fixture"] },
+        "componentHit": { "$ref": "#/$defs/observation" },
+        "publicImports": { "$ref": "#/$defs/observation" },
+        "moduleReuse": { "enum": [true, false, null, "not-applicable"] },
+        "compile": { "$ref": "#/$defs/observation" },
+        "interaction": { "$ref": "#/$defs/observation" },
+        "tokens": { "enum": [true, false, null, "not-applicable"] },
+        "withinScope": { "$ref": "#/$defs/observation" },
+        "readBytes": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
     "findings": {
       "type": "array",
       "items": {
@@ -81,6 +98,7 @@
     }
   },
   "$defs": {
+    "observation": { "type": ["boolean", "null"] },
     "text": { "type": "string", "pattern": "\\S" },
     "hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
     "list": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/text" } },

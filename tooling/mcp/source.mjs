@@ -1,3 +1,4 @@
+import { searchComponents } from "./lookup.mjs";
 import { execFileSync } from "node:child_process";
 import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
@@ -5,14 +6,18 @@ import * as z from "zod/v4";
 
 // Pin each session to one committed revision. Never expose arbitrary workspace files.
 const git = (...args) => execFileSync("git", args, { cwd: process.argv[2] ?? process.cwd(), encoding: "utf8", maxBuffer: 8388608 });
-const sourceCommit = git("rev-parse", process.argv[3] ?? "HEAD").trim();
+const sourceCommit = git("rev-parse", "--verify", "--end-of-options", `${process.argv[3] ?? "HEAD"}^{commit}`).trim();
 const read = file => git("show", `${sourceCommit}:packages/design-system/${file}`);
-const { components } = JSON.parse(read("generated/catalog.json"));
+const hasIndex = git("ls-tree", "--full-tree", "--name-only", sourceCommit, "packages/design-system/generated/components.json").trim();
+const { components } = JSON.parse(read(hasIndex ? "generated/components.json" : "generated/catalog.json"));
 const policy = JSON.parse(read("distribution.json"));
 const entries = new Set([...policy.entries, ...policy.previewEntries]);
-const catalog = components.map(({ id, meta }) => ({
-  name: id, category: meta.category, status: meta.status, packageEntry: entries.has(id),
+// Older revisions have no intent index. Keep their own contracts and names.
+const inventory = hasIndex ? components : components.map(({ id, meta, source }) => ({
+  name: id, category: meta.category, status: meta.status, exports: meta.exports,
+  contract: source + "/meta.json", usage: source + "/usage.md",
 }));
+const catalog = inventory.map(({ name, category, status }) => ({ name, category, status, packageEntry: entries.has(name) }));
 const guides = {
   design: "DESIGN.md", compact: "DESIGN.compact.md", skill: "SKILL.md",
   "product-copy": "content/product-copy.md", tokens: "generated/tokens.css",
@@ -39,8 +44,13 @@ function tool(name, description, shape, handler) {
   });
 }
 
-tool("list_source_components", "List all YAMI repository components by maturity and candidate package eligibility. Not an installed import list.", {},
-  () => ({ components: catalog }));
+tool("list_source_components", "List all YAMI repository components by maturity and candidate package eligibility. Optional query searches this revision only.", {
+  query: z.string().trim().min(1).max(120).optional(), limit: z.number().int().min(1).max(10).default(3),
+}, ({ query, limit }) => {
+  if (!query) return { components: catalog };
+  const { component, ...details } = searchComponents(inventory, query, limit);
+  return { components: component.map(item => ({ ...item, packageEntry: entries.has(item.name) })), ...details };
+});
 tool("read_source_component", "Read a repository component contract, usage or source example. Follow nextLine for more.", {
   component: z.enum(catalog.map(c => c.name)), part: z.enum(Object.keys(parts)).default("contract"), ...pagination,
 }, args => ({

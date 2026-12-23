@@ -18,7 +18,7 @@
       "status": "alpha",
       "version": "0.1.0",
       "path": "registry-items/yami-design-system.json",
-      "digest": "c93be4ff8bc929b992cc5c2affc3e73a431a3e3f9754e245d04a8b2a01067f80"
+      "digest": "3b4da72964e21d8863c4dada02123c0669aeda8916bced275418fc8a30586d5b"
     },
     {
       "name": "accordion",
@@ -144,7 +144,7 @@
       "status": "beta",
       "version": "0.1.0",
       "path": "registry-items/checkbox.json",
-      "digest": "2786a8d2468a3f77b63ae91035d8044d99d65ae2b25c16fb373b72c0cc2389a6"
+      "digest": "e938d0851469bf1b2524d82be3790f1c1becd610f104df055cc278cf6d56b099"
     },
     {
       "name": "collection-card",
@@ -234,7 +234,7 @@
       "status": "experimental",
       "version": "0.1.0",
       "path": "registry-items/filter-chip.json",
-      "digest": "6a78011bf2e1a1afe97f0251219d62aaa88e7a857d5673e7934aa87a65905aff"
+      "digest": "ac48ae320ea7486669253a672b4257efaf1e6c991a37a4b6bb4bd44af3f33dc5"
     },
     {
       "name": "footer",
@@ -270,7 +270,7 @@
       "status": "experimental",
       "version": "0.1.0",
       "path": "registry-items/horizontal-scroll-list.json",
-      "digest": "8d5ffda44989dc60cf121906ccbf3179db9127c589d0d6a04e96642fd432b065"
+      "digest": "3b65dbe1fdc46426b2e656f483872110329c175aaf3554ac629d1c5a01e3d999"
     },
     {
       "name": "input",
@@ -342,7 +342,7 @@
       "status": "stable",
       "version": "0.3.0",
       "path": "registry-items/product-list.json",
-      "digest": "8c12a009fc032793e5ad6c8d0be597dbcd71398a405e7d0a04d7266801fa426a"
+      "digest": "82331eada524112477b49953910115ef6bca76c7ad11c6ea7f569722792231fd"
     },
     {
       "name": "product-media-gallery",
@@ -387,7 +387,7 @@
       "status": "beta",
       "version": "0.1.0",
       "path": "registry-items/radio-group.json",
-      "digest": "e86e67a44db9e558843d0f8ada709e0bfdaee80cc5bc09af443ea69c38f2f6bf"
+      "digest": "719a151768b316e54c5ddab9511db8da177b3c18f8f96191b4ebdc13aa502523"
     },
     {
       "name": "review-list",
@@ -495,7 +495,7 @@
       "status": "stable",
       "version": "0.1.1",
       "path": "registry-items/tabs.json",
-      "digest": "67a114d2b3b2d57990b95d412ac039efc5c42765238f2d86f8eb94fdc9a8b7c5"
+      "digest": "4d1d31a375ee12f5045b94635947bfcd62a4dc0cb85f03d71a8ef71512246ab7"
     },
     {
       "name": "tag",
