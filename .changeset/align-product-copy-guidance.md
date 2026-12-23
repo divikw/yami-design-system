@@ -2,4 +2,4 @@
 "@yami/design-system": patch
 ---
 
-Align product copy guidance and the installable UX writing skill with revision 137 of the Multica UXD draft.
+Align the product copy guide and the installable UX Writing skill with revision 137 of the UXD draft. Point writers to the bundled five-language UI copy and templates.

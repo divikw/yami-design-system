@@ -141,7 +141,7 @@ In Light, YAMI's product surfaces sit on a pure white canvas (`#FFFFFF`) with ne
 
 ### Families
 
-For standard UI text, choose the Chinese font by **delivery surface**. This also applies to work produced by Multica agents.
+For standard UI text, choose the Chinese font by **delivery surface**.
 
 - **Figma** uses Noto Sans SC for Simplified Chinese, including imported pages and remote generation. Use GT Walsheim for Latin text, digits and prices, even within a Chinese string. Resolve the YAMI text style and language variables, load the exact available weights and check each styled range. For example, in “自提邮编 ZIP Code 10001”, only “自提邮编” uses Noto Sans SC.
 - **Product UI** uses PingFang SC on iOS and macOS, the system Chinese font on Android and the existing platform stack on the Web. Keep GT Walsheim first for Latin and numbers. Keep the native fallbacks below and avoid downloading a Chinese body font.

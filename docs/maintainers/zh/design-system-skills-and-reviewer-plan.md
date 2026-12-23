@@ -170,7 +170,7 @@ A–D 可单独交付。若技能候选版没有优势，E 仍可用原版开展
 
 ### 5.1 先明确职责
 
-**任务**　回答“顾客能否按预期完成操作，在哪个状态可能误判或失去控制，有什么可复现的证据”。Multica 的 Product Designer 继续用现有 `yami-prototype-review` 自查。独立 Reviewer 沿用[页面评审表](../../../packages/design-guidance/review.md)和[独立评审方法](../../../tooling/page-design/review.md)，按需引用组件与文案规范。专题生成器的 [page-review](../../../packages/topic-generator/integrations/codex/page-review/SKILL.md) 继续负责其专用提案，不接管普通页面评审。
+**任务**　回答“顾客能否按预期完成操作，在哪个状态可能误判或失去控制，有什么可复现的证据”。Multica 的 Product Designer 继续用现有 `yami-prototype-review` 自查。独立 Reviewer 沿用[页面评审表](../../../packages/design-guidance/review.md)和[独立评审方法](../../../.agents/skills/page-design/SKILL.md#只读评审)，按需引用组件与文案规范。专题生成器的 [page-review](../../../packages/topic-generator/integrations/codex/page-review/SKILL.md) 继续负责其专用提案，不接管普通页面评审。
 
 **隔离**　先在内部独立会话验证角色说明。具备试点条件后才在 Multica UXD 绑定独立的候选角色。仅允许读取脱敏简报、匿名画面和指定的模拟预览，在隔离浏览器中操作，用独立报告返回结论。禁止修改原稿、访问真实订单、向外发送材料、自动开单、合入或发布。由执行环境限制实际权限。若不能隔离作者上下文、答案或写权限，停止该次评审。
 

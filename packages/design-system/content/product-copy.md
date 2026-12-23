@@ -1,6 +1,6 @@
 # YAMI 产品文案规范（draft）
 
-来源为 UXD 知识库的[同名草案](https://multica.yamibuy.net/uxd/docs/becfc7c6-9818-453c-8bcf-35c33db7b502)，对应修订 137。
+本指南基于 UXD 知识库的同名草案（修订 137）。
 
 **YAMI 仓库定稿用词**　美国邮编字段用 `ZIP Code`，句中保留同样的空格和大小写，如 `Enter a valid ZIP Code.`。单件商品徽标用 `Best Seller`，畅销商品模块标题用 `Best Sellers`，普通正文用 `a best seller`，如 `This item is a best seller.`。
 
@@ -174,7 +174,8 @@ Select “Sign In to YAMI” to continue.
 
 **撰写前**
 
-- 确认页面、组件、目标语言，以及文案出现时的业务条件和实际状态。优先复用[多语言界面词库](https://multica.yamibuy.net/uxd/docs/11972c29-ce2f-4451-904d-6e70d3616478)中已批准的词条。
+- 确认页面、组件、目标语言，以及文案出现时的业务条件和实际状态。
+- 仓库和 UX Writing 技能均附带五语界面词库（相对本指南的 `../copy/ui/`）。按场景、状态和参数查词。优先采用定稿用词，其次复用已批准的词条。没有合适的词条时，可参考[界面文案模板](./copy-patterns.md)起草。
 
 **评审时**
 

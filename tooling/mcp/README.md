@@ -1,4 +1,4 @@
-# YAMI design references for Multica
+# YAMI design references and prototype previews
 
 Use the two read-only servers for different decisions.
 
@@ -9,7 +9,7 @@ Use the two read-only servers for different decisions.
 
 The source server uses Node 24, Git, and the workspace dependencies. From the repository root run
 `node tooling/mcp/source.mjs /absolute/path/to/yami-design-system refs/heads/main`
-as a stdio server. In Multica, set the absolute Node executable as the command. Pass the absolute script path, checkout path and Git ref as separate arguments. Assign the entry to Product Designer. A runtime using a copy of the script needs the same MCP server and Zod dependencies as the workspace.
+as a stdio server. In the MCP client, set the absolute Node executable as the command. Pass the absolute script path, checkout path and Git ref as separate arguments. A runtime using a copy of the script needs the same MCP server and Zod dependencies as the workspace.
 
 Each new process pins one local commit. It never fetches, follows later branch changes during the session or reads uncommitted design documents. Update the local branch and start a new session to refresh content. Redeploy the script itself only when its implementation changes. Removing the source assignment leaves candidate access intact.
 
@@ -58,9 +58,9 @@ pnpm preview:prototype example.stories.tsx UX-26 --verify --local
 
 The first command stages a candidate using the task checkout and needs the Next dev lock. It checks Canvas type coverage, ESLint and YAMI rules. It tests each target in isolated Canvas and offline Chromium contexts at 390/360 for fixed mobile modes or widths capped at 1023, and 1440×900, 1280×900, 1366×768 and 1024×768 otherwise. The default locale and light theme are used. Check any other requested sizes, themes or languages separately. Compare sampled heading, body and product price fonts. Review the rendered page below the fold as well.
 
-Inspect `dist/preview/<issue>/report.json`. Confirm the current run ID, commit, component statuses, warnings, interaction module, checks and screenshots referenced in the report. Other files may come from older runs. Fix defects and rerun the first command. Schema 4 requires both hosts at every planned width, matching named results and fonts, and one screenshot per host and width. Rebuild older reports with a migrated QA module. Keep `report.sha256` alongside the report for accidental edit detection. This checksum does not authenticate the author. The verify command resolves the build graph again without running the QA module. It checks the HTML, ZIP, screenshots, workspace modules, shared assets, config, lockfile and validation tools. The source ZIP still requires the matching checkout. Compare the declared outcomes against the original brief to identify missing scenarios. A failed run invalidates previous delivery even if files remain. Verify immediately before an authorized attachment upload. The optional --post and --deploy flags require separate authorization and an existing verified run. The topic-page page-review skill requires its own bound topic QA artifacts.
+Inspect `dist/preview/<issue>/report.json`. Confirm the current run ID, commit, component statuses, warnings, interaction module, checks and screenshots referenced in the report. Other files may come from older runs. Fix defects and rerun the first command. Schema 4 requires both hosts at every planned width, matching named results and fonts, and one screenshot per host and width. Rebuild older reports with a migrated QA module. Keep `report.sha256` alongside the report for accidental edit detection. This checksum does not authenticate the author. Verify historical reports with their original checkout and tool version. When upgrading tools, regenerate the report and artifacts together. The verify command resolves the build graph again without running the QA module. It checks the HTML, ZIP, screenshots, workspace modules, shared assets, config, lockfile and validation tools. The source ZIP still requires the matching checkout. Compare the declared outcomes against the original brief to identify missing scenarios. A failed run invalidates previous delivery even if files remain. Verify immediately before an authorized attachment upload. The optional --deploy flag requires separate authorization and an existing verified run. The topic-page page-review skill requires its own bound topic QA artifacts.
 
-The local flag publishes verified files to the current user's loopback service. The Mac uses a launchd job for the current login session. Other hosts should run `pnpm serve:prototypes` in a separate long-lived session first. The stable path is `http://127.0.0.1:4818/UX-26/`. The command prints the immutable run path. Append source.zip to either for the corresponding sources. This address works only on the host. For a Mac service update or shutdown, stop the job with `launchctl remove net.yami.prototype-preview` when no reviews need it. The next local publication restarts it. The archive lives under `~/.local/share/multica/yami-previews` and persists until explicitly removed.
+The local flag publishes verified files to the current user's loopback service. The Mac uses a launchd job for the current login session. Other hosts should run `pnpm serve:prototypes` in a separate long-lived session first. The stable path is `http://127.0.0.1:4818/UX-26/`. The command prints the immutable run path. Append source.zip to either for the corresponding sources. This address works only on the host. For a Mac service update or shutdown, stop the job with `launchctl remove net.yami.prototype-preview` when no reviews need it. The next local publication restarts it. The archive lives under `~/.local/share/yami/previews`. Existing services keep using their original archive until restart. The new service also reads previous version URLs. Keep the old archive while those links are in use.
 
 ### Visual and accessibility review
 
@@ -71,16 +71,6 @@ The HTML opens directly on the prototype. A single variant has no review control
 For each target, compare the common visible area of the two screenshots excluding the Canvas toolbar. The visual summary counts pixels with an RGB channel difference above 32. Review drift above 2% or any width mismatch. These are review heuristics. Inspect below the fold and check transient states separately. Verify the actual rendered Latin fonts in the heading, body and price samples.
 
 The prototype container gets an axe scan before and after the interaction sequence. Serious and critical violations block delivery. Inspect each host’s accessibility warnings and manual checks. Record untested assistive technologies. Verify keyboard use, focus and temporary dialogs separately.
-
-### Team attachment readback
-
-After an authorized Multica issue reply, use the exact comment UUID. Include the QA run UUID in the comment and preserve the generated HTML and source ZIP filenames.
-
-```sh
-MULTICA_WORKSPACE_ID="$WORKSPACE_UUID" pnpm preview:prototype example.stories.tsx UX-26 --verify --team "$COMMENT_UUID"
-```
-
-This read-only operation verifies the local run, matches the workspace, issue and comment, and downloads both files to compare SHA-256 digests before returning authenticated Multica links. The optional authorized `--post` includes readback. If it fails after posting, retry the read-only check on the existing comment. Recipients need workspace access and can open the downloaded HTML offline. Test other accounts separately.
 
 ### Product selection and page composition
 
