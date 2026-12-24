@@ -1,6 +1,6 @@
 .section { container-type: inline-size; padding-block: 24px; border-top: 1px solid var(--border-default, #e5e5e5); }
 .heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
-.section h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.section h3 { margin: 0; font-size: 16px; font-weight: 500; }
 .layout { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 20px; }
 .products { display: grid; grid-template-columns: repeat(var(--fbt-count), minmax(0, 1fr)); flex: 0 1 auto; width: calc(var(--fbt-count) * 215px + (var(--fbt-count) - 1) * 24px); min-width: 0; max-width: 100%; gap: 24px; }
 .card { position: relative; min-width: 0; display: flex; flex-direction: column; }
@@ -22,7 +22,7 @@
 .price del { flex: 0 0 auto; color: var(--color-text-secondary, #757575); font-size: 12px; }
 .section[data-prices-wrapped="true"] .card > .price { flex-direction: column; align-items: flex-start; gap: 0; }
 .purchase { flex: 0 0 245px; min-width: 200px; align-self: center; display: flex; flex-direction: column; gap: 12px; }
-.purchase p { display: flex; flex-direction: row; justify-content: center; align-items: baseline; gap: 6px; margin: 0; font-size: 14px; font-weight: 550; white-space: nowrap; }
+.purchase p { display: flex; flex-direction: row; justify-content: center; align-items: baseline; gap: 6px; margin: 0; font-size: 14px; font-weight: 500; white-space: nowrap; }
 .purchase strong { font-size: 24px; }
 .purchase button { width: 100%; min-width: 200px; max-width: 280px; }
 .purchase .cartButton { height: 40px; min-height: 40px; }
