@@ -57,33 +57,74 @@
     padding-inline: var(--space-200);
   }
 
+  :is(.peek, .thumbnails) [data-slot="product-media-gallery-counter"] {
+    min-width: 0;
+    height: var(--space-250);
+    padding-inline: calc(var(--space-050) + var(--space-025));
+    font-size: var(--font-size-caption-sm);
+    line-height: var(--line-height-caption-sm);
+  }
+
   .peek [data-slot="product-media-gallery"] {
-    /* Keep the next photo partially visible so the last two slides have distinct snap points. */
-    max-width: 480px;
-    margin-inline: auto;
     padding: var(--space-100) 0 0;
   }
 
   .peek [data-slot="product-media-gallery-stage"] {
-    width: 100%;
-    margin: 0;
+    --pdp-photo-size: min(320px, 100cqw);
+    --pdp-gutter: clamp(0px, (100cqw - var(--pdp-photo-size)) / 2, var(--space-100));
+    --pdp-photo-gap: var(--space-050);
+    /* Keep the final two snap points distinct even when several photos fit. */
+    --pdp-pair-width: calc(2 * (var(--pdp-photo-size) + var(--pdp-gutter)) + var(--pdp-photo-gap));
+    --pdp-end-step: var(--space-500);
+    --pdp-reserve: max(0px, 100cqw - var(--pdp-pair-width) + var(--pdp-end-step));
+    --pdp-remaining: 100cqw;
+    --pdp-offset: clamp(0px, var(--pdp-reserve) + var(--pdp-end-step) - var(--pdp-remaining), var(--pdp-reserve));
+    width: auto;
+    /* Keep the leading gutter outside the scroller so the previous photo stays clipped. */
+    margin: 0 0 0 var(--pdp-gutter);
     border-radius: 0;
   }
 
   .peek [data-slot="product-media-gallery-rail"] {
     box-sizing: border-box;
-    gap: var(--space-100);
-    padding-inline: var(--space-100);
-    scroll-padding-inline: var(--space-100);
+    gap: var(--pdp-photo-gap);
+    padding-inline: 0 var(--pdp-gutter);
+    scroll-padding-inline: 0;
   }
 
   .peek [data-slot="product-media-gallery-slide"] {
-    flex-basis: min(calc(100% - var(--space-400)), 320px);
+    flex-basis: var(--pdp-photo-size);
     border-radius: var(--radius-surface-default);
   }
 
+  /* Extend the scroll range without leaving a blank strip past the last photo. */
+  .peek [data-slot="product-media-gallery-rail"]::after {
+    content: "";
+    flex: 0 0 var(--pdp-reserve);
+    margin-inline-start: calc(-1 * var(--pdp-photo-gap));
+  }
+
+  /* Up to four photos intersect a 1023px viewport. Keep their snap positions
+     fixed while shifting the photos together over the reserved space. */
+  .peek [data-slot="product-media-gallery-slide"]:nth-last-child(-n+4) {
+    position: relative;
+    left: var(--pdp-offset);
+    scroll-margin-inline-start: var(--pdp-offset);
+  }
+
+  /* A long drag can pass more than one snap point before the finger lifts. */
+  .peek [data-slot="product-media-gallery-rail"]:has(> [data-swipe-start])
+    > :not([data-swipe-start], [data-swipe-start] + *, :has(+ [data-swipe-start])) {
+    scroll-snap-align: none;
+  }
+
   .peek [data-slot="product-media-gallery-counter"] {
-    right: var(--space-200);
+    right: calc(100% - var(--pdp-photo-size) - var(--pdp-offset) + var(--space-150));
+  }
+
+  /* At the end of the rail, the active photo aligns with the trailing gutter. */
+  .peek [data-slot="product-media-gallery-rail"]:has(> [data-active="true"]:last-child) ~ [data-slot="product-media-gallery-counter"] {
+    right: calc(var(--pdp-gutter) + var(--space-150));
   }
 
   .thumbnails [data-slot="product-media-gallery"] {
@@ -154,7 +195,7 @@
   }
 
   .thumbnails [data-slot="product-media-gallery-counter"] {
-    clip-path: inset(50%);
+    right: var(--space-100);
   }
 
   /* Keep the preview controls clear of the simulated status and Safari bars. */
