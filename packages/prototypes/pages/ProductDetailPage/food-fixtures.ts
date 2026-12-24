@@ -143,6 +143,7 @@ export function createFoodProductDetailPageFixture(
 
   const fixture: ProductDetailPageProps = {
     lang: locale,
+    frequentlyBoughtTogetherCount: 3,
     contentMaxWidth: 1920,
     header,
     footer,

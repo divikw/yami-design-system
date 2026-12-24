@@ -166,6 +166,7 @@ export function createBeverageProductDetailPageFixture(
 
   return {
     lang: locale,
+    frequentlyBoughtTogetherCount: 4,
     contentMaxWidth: 1920,
     header,
     footer,
