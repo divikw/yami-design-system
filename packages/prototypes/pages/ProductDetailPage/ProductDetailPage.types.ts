@@ -167,6 +167,8 @@ export interface ProductDetailPageProps
   purchaseTags?: readonly string[];
   region?: ProductDetailRegion;
   recommendations: ProductListItem[];
+  frequentlyBoughtTogetherCount?: 2 | 3 | 4;
+  onAddFrequentlyBoughtTogether?: (productIds: string[]) => void;
   recentlyViewed?: ProductListItem[];
   reviewSection?: ProductReviewSectionProps;
   brandSection?: ProductDetailBrandSection;

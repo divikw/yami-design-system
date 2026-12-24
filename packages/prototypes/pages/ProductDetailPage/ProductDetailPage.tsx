@@ -27,6 +27,7 @@ import { ProductNutritionSheet } from "./ProductNutritionSheet";
 import { ProductDetailSheet } from "./ProductDetailSheet";
 import { PDPMobileDescription } from "./components/PDPDescription/mobile/PDPMobileDescription";
 import { ProductNutritionTable } from "./ProductNutritionTable";
+import { FrequentlyBoughtTogether } from "./components/FrequentlyBoughtTogether/FrequentlyBoughtTogether";
 
 const heartIcon = new URL(
   "../../../design-system/assets/icons/action/heart.svg",
@@ -221,6 +222,8 @@ export function ProductDetailPage({
   purchaseTags = [],
   region,
   recommendations,
+  frequentlyBoughtTogetherCount = 2,
+  onAddFrequentlyBoughtTogether,
   recentlyViewed,
   reviewSection,
   brandSection,
@@ -736,6 +739,14 @@ export function ProductDetailPage({
                     >
                       <p className={styles.disclaimer}>{copy.disclaimerBody}</p>
                     </DetailDisclosure>
+                    <FrequentlyBoughtTogether
+                      zh={rest.lang?.startsWith("zh")}
+                      products={[
+                        { id: "current-product", href: "#", image: images[0]?.src, imageAlt: title, brand, brandHref, title, priceCurrent, priceOriginal },
+                        ...recommendations.slice(0, frequentlyBoughtTogetherCount - 1),
+                      ]}
+                      onAddToCart={onAddFrequentlyBoughtTogether}
+                    />
                   </section>
                 </div>
               </div>
