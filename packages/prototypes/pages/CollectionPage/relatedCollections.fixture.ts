@@ -1,16 +1,54 @@
+import { createExploreMoreProducts } from "../TopicLandingPage/exploreMore.fixture";
 import type { TopicLandingPageLocale } from "../TopicLandingPage/fixtures";
 import type { TopicLandingPageProps } from "../TopicLandingPage/TopicLandingPage.types";
-import { beautyProductsById } from "./localizedBeautyProduct";
+import { keywordGroups, withAnuaAvailability } from "./collectionProducts.fixture";
+import catalog from "./k-beauty.products.json";
+import { beautyProductsById, localizedBeautyProduct } from "./localizedBeautyProduct";
 
-const collections = [
-  { id: "k-beauty", en: "K-Beauty", zh: "K-Beauty", products: ["5022432061", "1022281871", "1022431511", "1194269971"] },
-  { id: "brand", en: "ANUA", zh: "ANUA", products: ["1022281871", "1022500901", "1022446461", "1022517231"] },
-  { id: "skin1004", en: "SKIN1004", zh: "SKIN1004", products: ["1022190081", "1022190061", "1022738691", "1022190131"] },
-  { id: "romand", en: "rom&nd", zh: "rom&nd", products: ["1194269971", "1023244621", "1194270051", "1194270391"] },
-  { id: "toners", en: "Toners", zh: "爽肤水", products: ["1022281871", "1022138761", "1030425321", "1022215801"] },
-  { id: "sun-serums", en: "Sun Serums", zh: "防晒精华", products: ["1022431511", "1022685961", "5196078061", "1180045951"] },
-  { id: "lip-tints", en: "Lip Tints", zh: "唇釉", relatedIds: ["k-beauty", "brand", "romand"], products: ["1194269971", "1194337511", "1194226491", "1023140441"] },
+interface Collection {
+  id: "k-beauty" | "brand" | keyof typeof keywordGroups;
+  en: string;
+  zh: string;
+  relatedIds?: string[];
+  featuredIds: string[];
+}
+
+const collections: Collection[] = [
+  { id: "k-beauty", en: "K-Beauty", zh: "K-Beauty", featuredIds: [] },
+  { id: "brand", en: "ANUA", zh: "ANUA", featuredIds: ["1022281871", "1022500901", "1022446461"] },
+  { id: "skin1004", en: "SKIN1004", zh: "SKIN1004", featuredIds: ["1022190081", "1022190061", "1022738691", "1022190131"] },
+  { id: "romand", en: "rom&nd", zh: "rom&nd", featuredIds: ["1194269971", "1023244621", "1194270051", "1194270391"] },
+  { id: "toners", en: "Toners", zh: "爽肤水", featuredIds: ["1022281871", "1022138761", "1030425321", "1022215801"] },
+  { id: "sun-serums", en: "Sun Serums", zh: "防晒精华", featuredIds: ["1022431511", "1022685961", "5196078061", "1180045951"] },
+  { id: "lip-tints", en: "Lip Tints", zh: "唇釉", relatedIds: ["k-beauty", "brand", "romand"], featuredIds: ["1194269971", "1194337511", "1194226491", "1023140441"] },
 ];
+
+function collectionProducts(id: Collection["id"], locale: TopicLandingPageLocale) {
+  if (id === "brand") return createExploreMoreProducts(locale).products.map(withAnuaAvailability);
+  if (id === "k-beauty") return catalog.map(product => localizedBeautyProduct(product, locale));
+  return keywordGroups[id].flatMap(group => group.ids.map(productId => {
+    const product = beautyProductsById.get(productId);
+    if (!product) throw new Error(`Missing beauty product ${productId} in ${id}`);
+    return localizedBeautyProduct(product, locale);
+  }));
+}
+
+function previewProducts(collection: Collection, locale: TopicLandingPageLocale) {
+  const products = collectionProducts(collection.id, locale);
+  const byId = new Map(products.map(product => [product.id, product]));
+  // Prefer the curated order, then fill missing slots from the same collection.
+  const candidates = new Set([...collection.featuredIds, ...byId.keys()]);
+  const previews = [];
+  for (const id of candidates) {
+    const product = byId.get(id);
+    if (!product || (product.availability ?? "available") !== "available") continue;
+    const src = typeof product.image === "string" ? product.image : product.image?.src;
+    if (!src?.trim()) continue;
+    previews.push({ src, alt: product.imageAlt ?? "" });
+    if (previews.length === 4) break;
+  }
+  return previews;
+}
 
 type Device = "pc" | "mobile";
 
@@ -32,11 +70,7 @@ export function createRelatedCollectionSections(
     title: collection[locale],
     href: `./?path=/story/${storyId(collection.id)}--${device}&globals=locale:${locale};viewport.value:${device === "pc" ? "yamiDesktopMd" : "yamiMobile"}`,
     target: "_top" as const,
-    products: collection.products.map(id => {
-      const product = beautyProductsById.get(id);
-      if (!product) throw new Error(`Missing product ${id} in ${collection.en}`);
-      return { src: product.image, alt: product[locale] };
-    }),
+    products: previewProducts(collection, locale),
   }));
   return {
     relatedCollections: {

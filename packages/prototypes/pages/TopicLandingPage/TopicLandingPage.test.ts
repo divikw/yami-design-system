@@ -10,6 +10,8 @@ import {
   TopicLandingPage,
 } from "./TopicLandingPage";
 import { createCollectionHeroGallery } from "./CollectionHeroGallery";
+import { createRelatedCollectionSections } from "../CollectionPage/relatedCollections.fixture";
+import { withAnuaAvailability } from "../CollectionPage/collectionProducts.fixture";
 import { createTopicLandingPageFixture } from "./fixtures";
 
 describe("TopicLandingPage scroll root", () => {
@@ -58,7 +60,7 @@ describe("collection Hero selection", () => {
   });
 });
 
-describe("TopicLandingPage Explore More pagination", () => {
+describe("TopicLandingPage collection sections and pagination", () => {
   let container: HTMLDivElement;
   let root: Root;
   const fixture = createTopicLandingPageFixture("en");
@@ -112,6 +114,49 @@ describe("TopicLandingPage Explore More pagination", () => {
     })));
     expect(container.textContent).not.toContain("Empty coupons");
     expect(container.textContent).not.toContain("Empty collections");
+  });
+
+  it("fills the ANUA preview from its in-stock catalog when featured products are unavailable", () => {
+    const { relatedCollections } = createRelatedCollectionSections(
+      "yami-pages-landing-page-collection-page-k-beauty", "en", "pc", ["brand"],
+    );
+    const availableImages = fixture.waterfall.products.map(withAnuaAvailability)
+      .filter(product => product.availability !== "sold-out")
+      .map(product => product.image);
+    const images = relatedCollections.items[0].products.map(product => product.src);
+    expect(images).toHaveLength(4);
+    expect(new Set(images).size).toBe(4);
+    expect(availableImages).toEqual(expect.arrayContaining(images));
+  });
+
+  it.each([
+    { counts: [4, 3, 3, 4, 4, 4], kept: [0, 3, 4, 5], images: 4 },
+    { counts: [4, 3, 5, 4], kept: [0, 2, 3], images: 3 },
+    { counts: [3, 4, 2, 4], kept: [1, 3], images: 3 },
+    { counts: [1, 3, 4, 0], kept: [2], images: 3 },
+    { counts: [3, 2, 4], kept: [0, 2], images: 3 },
+    { counts: [3, 3, 3, 3], kept: [], images: 0 },
+  ])("filters related collections once, then uses one layout for $counts", async ({ counts, kept, images }) => {
+    const items = counts.map((count, index) => ({
+      id: String(index),
+      title: `Collection ${index}`,
+      href: `/collections/${index}`,
+      products: Array.from({ length: count }, (_, i) => ({ src: `/${index}-${i}.jpg`, alt: "" })),
+    }));
+    await act(async () => root.render(createElement(TopicLandingPage, {
+      ...fixture,
+      showChrome: false,
+      relatedCollections: { title: "Related Collections", previousLabel: "Previous", nextLabel: "Next", items },
+    })));
+    const section = Array.from(container.querySelectorAll("h2"))
+      .find(heading => heading.textContent === "Related Collections")?.closest("section");
+    const cards = Array.from(section?.querySelectorAll("a") ?? []);
+    expect(Boolean(section)).toBe(kept.length > 0);
+    expect(cards.map(card => card.getAttribute("href"))).toEqual(kept.map(index => items[index].href));
+    for (const card of cards) {
+      expect(card.dataset.productLayout).toBe(images === 4 ? "grid" : "strip");
+      expect(card.querySelectorAll('[data-slot="hero-banner-product"]')).toHaveLength(images);
+    }
   });
 
   it("initially shows at most 60 products and offers remaining products", async () => {

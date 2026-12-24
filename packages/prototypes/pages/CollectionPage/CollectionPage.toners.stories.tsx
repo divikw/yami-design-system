@@ -1,5 +1,6 @@
 import topicMeta from "../TopicLandingPage/TopicLandingPage.stories";
 import { createBeautyKeywordMeta } from "./beautyKeyword.fixture";
+import { keywordGroups } from "./collectionProducts.fixture";
 import { collectionMobile } from "./collectionTemplate";
 
 export default {
@@ -10,12 +11,7 @@ export default {
       en: "Discover Korean toners, from ANUA’s heartleaf and milky rice formulas to ROUND LAB’s Dokdo Toner and Beauty of Joseon’s Ginseng Essence Water.",
       zh: "从 ANUA 的鱼腥草爽肤水和大米乳状爽肤水，到 ROUND LAB 的独岛爽肤水和朝鲜美人的人参精华水，按喜欢的品牌与质地挑选。",
     },
-    groups: [
-      { value: "anua", label: { en: "ANUA", zh: "ANUA" }, ids: ["1022281871", "1022500901"] },
-      { value: "round-lab", label: { en: "ROUND LAB", zh: "ROUND LAB" }, ids: ["1022138761"] },
-      { value: "joseon", label: { en: "Beauty of Joseon", zh: "朝鲜美人" }, ids: ["1022215801"] },
-      { value: "numbuzin", label: { en: "Numbuzin", zh: "Numbuzin" }, ids: ["1030425321"] },
-    ],
+    groups: keywordGroups["toners"],
     faq: [
       {
         id: "selection",
