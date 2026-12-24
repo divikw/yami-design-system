@@ -6,6 +6,7 @@ import "@yami/design-system/tokens.css";
 import meta, { V1, V2 } from "../../../packages/prototypes/design/h5-pdp.stories";
 
 test.each([V1.args.id, V2.args.id])("H5 PDP %s keeps image selection through preview and resize", async (id) => {
+  const swipeGallery = id === "v2";
   const viewport = [innerWidth, innerHeight] as const;
   const container = document.createElement("div");
   document.body.append(container);
@@ -14,12 +15,22 @@ test.each([V1.args.id, V2.args.id])("H5 PDP %s keeps image selection through pre
     await page.viewport(375, 812);
     flushSync(() => root.render(<meta.component locale="zh" id={id} />));
     const gallery = container.querySelector<HTMLElement>('[data-slot="product-media-gallery"]')!;
+    const counter = gallery.querySelector<HTMLElement>('[data-slot="product-media-gallery-counter"]')!;
     const slides = gallery.querySelectorAll<HTMLElement>('[data-slot="product-media-gallery-slide"]');
     const thumbs = gallery.querySelectorAll<HTMLButtonElement>('[data-slot="product-media-gallery-thumbnail"]');
     expect(slides).toHaveLength(20);
+    expect(counter.textContent).toBe("1 / 20");
+    const counterStyle = getComputedStyle(counter);
+    expect(counterStyle.clipPath).toBe("none");
+    expect(counterStyle.fontSize).toBe("12px");
+    expect(counterStyle.lineHeight).toBe("14px");
+    expect(counterStyle.paddingInline).toBe("6px");
+    expect(counterStyle.minWidth).toBe("0px");
+    const firstBadge = counter.getBoundingClientRect();
+    expect(firstBadge.height).toBe(20);
     const sources = Array.from(slides, (slide) => slide.querySelector("img")!.src);
     expect(new Set(sources).size).toBe(20);
-    if (id === "v1") {
+    if (swipeGallery) {
       expect(slides[1]!.getBoundingClientRect().left).toBeLessThan(innerWidth - 24);
       gallery.focus();
       await userEvent.keyboard("{ArrowRight}");
@@ -28,6 +39,7 @@ test.each([V1.args.id, V2.args.id])("H5 PDP %s keeps image selection through pre
       await page.elementLocator(thumbs[1]!).click();
     }
     await expect.poll(() => gallery.dataset.activeIndex).toBe("1");
+    expect(counter.textContent).toBe("2 / 20");
     const trigger = slides[1]!.querySelector("button")!;
     trigger.focus();
     await userEvent.keyboard("{Enter}");
@@ -43,17 +55,49 @@ test.each([V1.args.id, V2.args.id])("H5 PDP %s keeps image selection through pre
     await userEvent.keyboard("{ArrowRight}{Escape}");
     await expect.poll(() => gallery.querySelector("dialog")).toBeNull();
     expect(gallery.dataset.activeIndex).toBe("2");
+    expect(counter.textContent).toBe("3 / 20");
     expect(document.activeElement).toBe(gallery);
 
-    for (const width of [320, 402, 408, 480, 375]) {
+    const widths = swipeGallery ? [320, 328, 402, 408, 480, 752, 885, 1023, 375] : [320, 402, 408, 480, 375];
+    for (const width of widths) {
       await page.viewport(width, 760);
       const image = slides[2]!.getBoundingClientRect();
       expect(image.left).toBeGreaterThanOrEqual(0);
       expect(image.right).toBeLessThanOrEqual(width);
       expect(image.height).toBeCloseTo(image.width, 0);
-      if (id === "v1") {
-        expect(image.width).toBe(Math.min(width - 48, 320));
-        if (width === 402) expect(width - slides[3]!.getBoundingClientRect().left).toBe(66);
+      if (swipeGallery) {
+        const strip = gallery.querySelector<HTMLElement>('[data-slot="product-media-gallery-rail"]')!;
+        const rail = strip.getBoundingClientRect();
+        const next = slides[3]!.getBoundingClientRect();
+        const badge = counter.getBoundingClientRect();
+        expect(rail.right).toBe(width);
+        expect(slides[1]!.getBoundingClientRect().right).toBeLessThanOrEqual(rail.left);
+        expect(image.width).toBe(320);
+        expect(image.left).toBe(Math.min((width - 320) / 2, 8));
+        expect(image.top - gallery.getBoundingClientRect().top).toBe(8);
+        expect(getComputedStyle(slides[2]!).borderRadius).toBe("12px");
+        expect(next.width).toBe(320);
+        expect(next.left - image.right).toBe(4);
+        if (width === 375) expect(rail.right - next.left).toBe(43);
+        if (width === 402) expect(rail.right - next.left).toBe(70);
+        if (width === 480) expect(rail.right - next.left).toBe(148);
+        if (width === 885) expect(rail.right - slides[4]!.getBoundingClientRect().left).toBe(229);
+        if (width === 1023) expect(rail.right - slides[5]!.getBoundingClientRect().left).toBe(43);
+        if (width === 752) {
+          expect(rail.right - slides[4]!.getBoundingClientRect().left).toBe(96);
+          const touch = new Touch({ identifier: 0, target: slides[2]! });
+          strip.dispatchEvent(new TouchEvent("touchstart", { touches: [touch] }));
+          const snapTargets = () => Array.from(slides).filter((slide) => getComputedStyle(slide).scrollSnapAlign !== "none");
+          expect(snapTargets()).toEqual([slides[1], slides[2], slides[3]]);
+          strip.dispatchEvent(new Event("scrollend"));
+          expect(snapTargets()).toHaveLength(slides.length);
+          // A vertical page scroll ends without a horizontal scrollend or click.
+          strip.dispatchEvent(new TouchEvent("touchstart", { touches: [touch] }));
+          strip.dispatchEvent(new TouchEvent("touchend"));
+          expect(snapTargets()).toHaveLength(slides.length);
+        }
+        expect(image.right - badge.right).toBe(12);
+        expect(image.bottom - badge.bottom).toBe(8);
       } else {
         const first = thumbs[0]!.getBoundingClientRect();
         const bounds = gallery.getBoundingClientRect();
@@ -62,6 +106,9 @@ test.each([V1.args.id, V2.args.id])("H5 PDP %s keeps image selection through pre
         expect(image.width).toBe(width - 68);
         expect(image.left - bounds.left).toBe(8);
         expect(image.top - bounds.top).toBe(8);
+        const badge = counter.getBoundingClientRect();
+        expect(image.right - badge.right).toBe(8);
+        expect(image.bottom - badge.bottom).toBe(8);
         expect(first.left - image.right).toBe(4);
         expect(first.width).toBe(48);
         expect(first.height).toBe(48);
@@ -91,12 +138,7 @@ test.each([V1.args.id, V2.args.id])("H5 PDP %s keeps image selection through pre
       }
     }
 
-    const counter = gallery.querySelector<HTMLElement>('[data-slot="product-media-gallery-counter"]')!;
-    if (id === "v1") {
-      const bounds = gallery.getBoundingClientRect();
-      const badge = counter.getBoundingClientRect();
-      expect(bounds.right - badge.right).toBe(16);
-      expect(bounds.bottom - badge.bottom).toBe(8);
+    if (swipeGallery) {
       await userEvent.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}");
     } else {
       thumbs[5]!.focus();
@@ -104,7 +146,7 @@ test.each([V1.args.id, V2.args.id])("H5 PDP %s keeps image selection through pre
     }
     await expect.poll(() => gallery.dataset.activeIndex).toBe("5");
     expect(slides[5]!.getBoundingClientRect().right).toBeLessThanOrEqual(innerWidth);
-    if (id === "v2") {
+    if (!swipeGallery) {
       const strip = gallery.querySelector<HTMLElement>('[data-slot="product-media-gallery-rail"]')!;
       const list = thumbs[0]!.parentElement!;
       const centerY = (element: HTMLElement) => {
@@ -152,6 +194,7 @@ test.each([V1.args.id, V2.args.id])("H5 PDP %s keeps image selection through pre
     await userEvent.keyboard("{ArrowRight}".repeat(14));
     await expect.poll(() => gallery.dataset.activeIndex).toBe("19");
     expect(counter.textContent).toBe("20 / 20");
+    expect(counter.getBoundingClientRect().width).toBeGreaterThan(firstBadge.width);
     expect(slides[19]!.getBoundingClientRect().right).toBeLessThanOrEqual(innerWidth);
     slides[19]!.querySelector("button")!.focus();
     await userEvent.keyboard("{Enter}");
@@ -161,7 +204,7 @@ test.each([V1.args.id, V2.args.id])("H5 PDP %s keeps image selection through pre
     expect(lastRow.scrollLeft).toBe(lastRow.scrollWidth - lastRow.clientWidth);
     await userEvent.keyboard("{Escape}");
     await expect.poll(() => gallery.querySelector("dialog")).toBeNull();
-    if (id === "v2") {
+    if (!swipeGallery) {
       const rail = thumbs[19]!.parentElement!;
       // The final scroll event can update the fades a frame after the rail reaches its edge.
       const fades = () => ({
@@ -186,9 +229,11 @@ test.each([V1.args.id, V2.args.id])("H5 PDP %s keeps image selection through pre
       expect(slides[0]!.contains(document.elementFromPoint(left - 1, top + 1))).toBe(true);
       expect(slides[1]!.contains(document.elementFromPoint(left + 1, top + 1))).toBe(true);
     } else {
-      // Two-digit page numbers widen the pill towards the left.
-      expect(gallery.getBoundingClientRect().right - counter.getBoundingClientRect().right).toBe(16);
-      expect(gallery.getBoundingClientRect().bottom - counter.getBoundingClientRect().bottom).toBe(8);
+      // The last photo snaps against the right gutter instead of the left.
+      const last = slides[19]!.getBoundingClientRect();
+      expect(gallery.getBoundingClientRect().right - last.right).toBe(8);
+      expect(last.right - counter.getBoundingClientRect().right).toBe(12);
+      expect(last.bottom - counter.getBoundingClientRect().bottom).toBe(8);
       // At the widest H5 size, the last two photos must still have distinct snap points.
       await page.viewport(767, 812);
       gallery.focus();
@@ -196,6 +241,37 @@ test.each([V1.args.id, V2.args.id])("H5 PDP %s keeps image selection through pre
       const rail = gallery.querySelector<HTMLElement>('[data-slot="product-media-gallery-rail"]')!;
       await expect.poll(() => rail.scrollLeft).toBeLessThan(rail.scrollWidth - rail.clientWidth);
       expect(gallery.dataset.activeIndex).toBe("18");
+      expect(slides[18]!.getBoundingClientRect().right - counter.getBoundingClientRect().right).toBe(12);
+      await userEvent.keyboard("{ArrowLeft}");
+      await expect.poll(() => gallery.dataset.activeIndex).toBe("17");
+      await userEvent.keyboard("{ArrowRight}");
+      await expect.poll(() => rail.scrollLeft).toBeLessThan(rail.scrollWidth - rail.clientWidth);
+      expect(counter.textContent).toBe("19 / 20");
+      slides[18]!.querySelector("button")!.focus();
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(() => gallery.querySelector("dialog")?.open).toBe(true);
+      await userEvent.keyboard("{Escape}");
+      await expect.poll(() => gallery.querySelector("dialog")).toBeNull();
+      await page.viewport(752, 812);
+      await expect.poll(() => rail.scrollLeft).toBeLessThan(rail.scrollWidth - rail.clientWidth);
+      expect(counter.textContent).toBe("19 / 20");
+      expect(slides[18]!.getBoundingClientRect().right - counter.getBoundingClientRect().right).toBe(12);
+      await userEvent.keyboard("{ArrowRight}");
+      await expect.poll(() => counter.textContent).toBe("20 / 20");
+      expect(slides[19]!.getBoundingClientRect().right).toBe(innerWidth - 8);
+      expect(slides[19]!.getBoundingClientRect().right - counter.getBoundingClientRect().right).toBe(12);
+      // Multiple photos fit at tablet widths. Every visible photo must remain selectable.
+      for (const width of [885, 1023]) {
+        await page.viewport(width, 812);
+        expect(slides[19]!.getBoundingClientRect().right).toBe(width - 8);
+        for (const [key, index] of [["Left", 18], ["Left", 17], ["Right", 18], ["Right", 19]] as const) {
+          await userEvent.keyboard(`{Arrow${key}}`);
+          await expect.poll(() => counter.textContent).toBe(`${index + 1} / 20`);
+          const active = slides[index]!.getBoundingClientRect();
+          expect(active.right - counter.getBoundingClientRect().right).toBe(12);
+          expect(active.left - slides[index - 1]!.getBoundingClientRect().right).toBe(4);
+        }
+      }
     }
   } finally {
     root.unmount();

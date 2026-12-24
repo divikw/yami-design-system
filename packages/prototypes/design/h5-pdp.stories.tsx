@@ -48,12 +48,50 @@ function centerThumbnail(list: HTMLElement, axis: "x" | "y", behavior: ScrollBeh
   }
 }
 
-function followSelectedThumbnail(page: HTMLDivElement | null) {
+// Limit native touch snapping to the starting photo and its two neighbors.
+function limitSwipeDistance(gallery: Element, rail: HTMLElement) {
+  const controller = new AbortController();
+  const options = { signal: controller.signal, passive: true };
+  const clear = () => rail.querySelector("[data-swipe-start]")?.removeAttribute("data-swipe-start");
+  let startLeft = 0;
+  rail.addEventListener("touchstart", (event) => {
+    clear();
+    if (event.touches.length === 1) {
+      startLeft = rail.scrollLeft;
+      rail.querySelector('[data-active="true"]')?.setAttribute("data-swipe-start", "");
+    }
+  }, options);
+  rail.addEventListener("touchend", () => {
+    // Taps and vertical page scrolling never fire scrollend on this rail.
+    if (rail.scrollLeft === startLeft) clear();
+  }, options);
+  rail.addEventListener("scrollend", clear, options);
+  rail.addEventListener("touchcancel", clear, options);
+  gallery.addEventListener("keydown", clear, options);
+  return () => {
+    controller.abort();
+    clear();
+  };
+}
+
+function followGallerySelection(page: HTMLDivElement | null) {
   const gallery = page?.querySelector('[data-slot="product-media-gallery"]');
   if (!gallery) return;
   const list = page?.classList.contains(styles.thumbnails)
     ? gallery.querySelector<HTMLElement>('[data-slot="product-media-gallery-thumbnail-scroller"]') : null;
+  const rail = page?.classList.contains(styles.peek)
+    ? gallery.querySelector<HTMLElement>('[data-slot="product-media-gallery-rail"]') : null;
+  const releaseSwipe = rail ? limitSwipeDistance(gallery, rail) : undefined;
   let preview: HTMLElement | null = null;
+
+  // Keep the full-width row aligned as the last photos share the viewport.
+  const updateEndOffset = () => {
+    if (!rail) return;
+    const width = rail.clientWidth;
+    const remaining = rail.scrollWidth - width - rail.scrollLeft;
+    // Only the last viewport needs a changing offset.
+    rail.parentElement?.style.setProperty("--pdp-remaining", `${Math.min(width, Math.max(0, remaining))}px`);
+  };
 
   const updateFades = () => {
     if (!list) return;
@@ -62,11 +100,14 @@ function followSelectedThumbnail(page: HTMLDivElement | null) {
     list.toggleAttribute("data-fade-bottom", remaining > 0 && list.scrollTop < remaining - 0.5);
   };
 
+  rail?.addEventListener("scroll", updateEndOffset, { passive: true });
   list?.addEventListener("scroll", updateFades, { passive: true });
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const resize = new ResizeObserver((entries) => {
     for (const { target } of entries) {
-      if (target === list) {
+      if (target === rail) {
+        updateEndOffset();
+      } else if (target === list) {
         centerThumbnail(list, "y", "instant");
         updateFades();
       } else if (target === preview) {
@@ -74,6 +115,7 @@ function followSelectedThumbnail(page: HTMLDivElement | null) {
       }
     }
   });
+  if (rail) resize.observe(rail);
   if (list) resize.observe(list);
   const selection = new MutationObserver((records) => {
     // The preview mounts on demand. Its first resize notification aligns it before paint.
@@ -82,6 +124,7 @@ function followSelectedThumbnail(page: HTMLDivElement | null) {
       preview = gallery.querySelector<HTMLElement>('[data-slot="product-media-preview-thumbnails"]');
       if (preview) resize.observe(preview);
     }
+    if (!preview) updateEndOffset();
     if (records.some(({ type }) => type === "attributes")) {
       const behavior = reducedMotion.matches ? "instant" : "smooth";
       if (list) centerThumbnail(list, "y", behavior);
@@ -92,12 +135,16 @@ function followSelectedThumbnail(page: HTMLDivElement | null) {
   return () => {
     list?.removeEventListener("scroll", updateFades);
     selection.disconnect();
+    releaseSwipe?.();
+    rail?.removeEventListener("scroll", updateEndOffset);
+    rail?.parentElement?.style.removeProperty("--pdp-remaining");
     resize.disconnect();
   };
 }
 
 function H5ProductDetail({ locale, id, hrefFor, onAddToCart }: DesignPreviewProps & { id: "v1" | "v2" }) {
   const desktop = useDesktopViewport();
+  const sideThumbnails = id === "v1";
   const { categoriesOpen, categoryHref } = useCategoryNavigation(hrefFor);
   if (categoriesOpen) return <CategoryResultsPreview locale={locale} backHref="#/" />;
 
@@ -125,12 +172,12 @@ function H5ProductDetail({ locale, id, hrefFor, onAddToCart }: DesignPreviewProp
           />
         </div>
       )}
-      className={id === "v1" ? styles.peek : styles.thumbnails}
-      ref={desktop ? undefined : followSelectedThumbnail}
+      className={sideThumbnails ? styles.thumbnails : styles.peek}
+      ref={desktop ? undefined : followGallerySelection}
       images={images}
       onAddToCart={onAddToCart}
-      onPointerOverCapture={id === "v2" ? preventThumbnailHover : undefined}
-      onPointerOutCapture={id === "v2" ? preventThumbnailHover : undefined}
+      onPointerOverCapture={sideThumbnails ? preventThumbnailHover : undefined}
+      onPointerOutCapture={sideThumbnails ? preventThumbnailHover : undefined}
     />
   );
 }
@@ -154,13 +201,13 @@ export default {
 };
 
 export const V1 = {
-  name: "V1 · Swipe Gallery",
+  name: "V1 · Side Thumbnails",
   parameters: { __id: "yami-design-h5-pdp--v1" },
-  args: { id: "v1", description: "Swipe to browse photos or tap to view them full screen." } as const,
+  args: { id: "v1", description: "Select a thumbnail to change the main photo." } as const,
 };
 
 export const V2 = {
-  name: "V2 · Side Thumbnails",
+  name: "V2 · Swipe Gallery",
   parameters: { __id: "yami-design-h5-pdp--v2" },
-  args: { id: "v2", description: "Select a thumbnail to change the main photo." } as const,
+  args: { id: "v2", description: "Swipe to browse photos or tap to view them full screen." } as const,
 };
