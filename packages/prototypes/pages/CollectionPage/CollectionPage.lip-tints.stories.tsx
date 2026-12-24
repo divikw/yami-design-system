@@ -1,6 +1,7 @@
 import { expect, within } from "storybook/test";
 import topicMeta, { type Pc as TopicPc } from "../TopicLandingPage/TopicLandingPage.stories";
 import { createBeautyKeywordMeta } from "./beautyKeyword.fixture";
+import { keywordGroups } from "./collectionProducts.fixture";
 import { collectionMobile } from "./collectionTemplate";
 
 export default {
@@ -11,10 +12,7 @@ export default {
       en: "Shop Korean lip tints by finish, from rom&nd Almond Rose and CLIO Tender Fig to the soft blur of 3CE Double Wind.",
       zh: "按妆效挑选韩系唇釉。喜欢水光感，可以比较 rom&nd 的杏仁玫瑰色和 CLIO 的 Tender Fig；想要柔雾妆感，则可以看看 3CE 的 Double Wind。",
     },
-    groups: [
-      { value: "glossy", label: { en: "Glossy tints", zh: "水光唇釉" }, ids: ["1194269971", "1194337511", "1194226491", "1194269981", "1023242531", "1194270021", "1194270001"] },
-      { value: "matte", label: { en: "Matte tints", zh: "柔雾唇釉" }, ids: ["1023657521", "1023140441"] },
-    ],
+    groups: keywordGroups["lip-tints"],
     faq: [
       {
         id: "selection",

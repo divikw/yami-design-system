@@ -5,7 +5,7 @@ import { createCollectionPageFixture } from "./collectionPage.fixture";
 import { collectionMobile, createCollectionMeta } from "./collectionTemplate";
 import { resolveTopicLandingScrollRoot } from "../TopicLandingPage/TopicLandingPage";
 import type { TopicLandingPageLocale } from "../TopicLandingPage/fixtures";
-import type { ProductListItem } from "@yami/design-system";
+import { anuaSoldOutProductIds as soldOutProductIds, withAnuaAvailability } from "./collectionProducts.fixture";
 import topicMeta, {
   Pc as BrandPc,
   Chinese as BrandChinese,
@@ -13,15 +13,6 @@ import topicMeta, {
   CustomContentWidth as BrandCustomContentWidth,
   SansTitles as BrandSansTitles,
 } from "../TopicLandingPage/TopicLandingPage.stories";
-
-const soldOutProductIds = new Set([
-  "1022446461",
-  "3022589911",
-  "1022281871",
-]);
-function withAnuaAvailability(product: ProductListItem): ProductListItem {
-  return soldOutProductIds.has(product.id) ? { ...product, availability: "sold-out" } : product;
-}
 
 const faqByLocale = createCollectionFaq({ en: "ANUA skincare", zh: "ANUA 护肤品" }, [
   {

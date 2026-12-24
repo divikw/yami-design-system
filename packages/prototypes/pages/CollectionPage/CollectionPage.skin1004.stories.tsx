@@ -1,5 +1,6 @@
 import topicMeta from "../TopicLandingPage/TopicLandingPage.stories";
 import { createBeautyKeywordMeta } from "./beautyKeyword.fixture";
+import { keywordGroups } from "./collectionProducts.fixture";
 import { collectionMobile } from "./collectionTemplate";
 
 export default {
@@ -10,11 +11,7 @@ export default {
       en: "Explore SKIN1004’s Madagascar Centella line, from cleansing foam and ampoules to Water-Fit Sun Serum. Choose a single bottle or a duo for your daily routine.",
       zh: "从洁面泡沫、安瓶到水感防晒精华，按护肤步骤浏览 SKIN1004 的马达加斯加积雪草系列。日常防晒单支、双支装都能在这里找到。",
     },
-    groups: [
-      { value: "ampoules", label: { en: "Centella ampoules", zh: "积雪草安瓶" }, ids: ["1022190081", "1022190131", "1022503211"] },
-      { value: "sun", label: { en: "Sun care", zh: "日常防晒" }, ids: ["1022431511", "1022738691", "1180045951", "1022503251"] },
-      { value: "cleansers", label: { en: "Cleansing foam", zh: "洁面泡沫" }, ids: ["1022190061"] },
-    ],
+    groups: keywordGroups["skin1004"],
     faq: [
       {
         id: "selection",

@@ -1,5 +1,6 @@
 import topicMeta from "../TopicLandingPage/TopicLandingPage.stories";
 import { createBeautyKeywordMeta } from "./beautyKeyword.fixture";
+import { keywordGroups } from "./collectionProducts.fixture";
 import { collectionMobile } from "./collectionTemplate";
 
 export default {
@@ -10,11 +11,7 @@ export default {
       en: "Compare Korean sun serums, including SKIN1004’s Water-Fit formula, Torriden’s DIVE-IN Watery Sun Serum and Numbuzin’s tinted No.3.",
       zh: "从 SKIN1004 积雪草水感防晒精华、Torriden DIVE-IN 水感系列，到 Numbuzin 3 号润色款，按质地、色调与容量挑选日间防晒。",
     },
-    groups: [
-      { value: "skin1004", label: { en: "SKIN1004", zh: "SKIN1004" }, ids: ["1022431511", "1022738691", "1180045951"] },
-      { value: "torriden", label: { en: "Torriden", zh: "Torriden" }, ids: ["1022685961"] },
-      { value: "numbuzin", label: { en: "Numbuzin", zh: "Numbuzin" }, ids: ["5196078061"] },
-    ],
+    groups: keywordGroups["sun-serums"],
     faq: [
       {
         id: "selection",

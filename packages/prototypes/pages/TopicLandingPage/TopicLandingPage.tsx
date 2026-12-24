@@ -713,6 +713,12 @@ export function TopicLandingPage({
     </div>
   ) : null;
 
+  // Filter once using the original count. Only the layout changes if fewer than four remain.
+  const collectionItems = relatedCollections?.items ?? [];
+  const minimumProducts = collectionItems.length >= 4 ? 4 : 3;
+  const visibleCollections = collectionItems.filter(item => item.products.length >= minimumProducts);
+  const useCollectionStrip = visibleCollections.length < 4;
+
   const collectionIntro = Boolean(catalogFilters && !hero.image);
   const heroGallery = useMemo(
     () => collectionIntro ? createCollectionHeroGallery(allWaterfallProducts, collectionLoading) : null,
@@ -963,7 +969,7 @@ export function TopicLandingPage({
             </div>
           </section>
         )}
-        {!collectionLoading && relatedCollections && relatedCollections.items.length > 0 && (
+        {!collectionLoading && relatedCollections && visibleCollections.length > 0 && (
           <ProductList
             layout="rail"
             mobileSurface="plain"
@@ -972,14 +978,10 @@ export function TopicLandingPage({
             titleFontFamily={titleFontFamily}
             previousLabel={relatedCollections.previousLabel}
             nextLabel={relatedCollections.nextLabel}
-            className={cx(styles.relatedCollections, relatedCollections.items.length < 4 && styles.fillRelatedCollections, dividerClass(moduleDividers.relatedCollections))}
-            railItems={relatedCollections.items.map(item => ({
+            className={cx(styles.relatedCollections, useCollectionStrip && styles.fillRelatedCollections, dividerClass(moduleDividers.relatedCollections))}
+            railItems={visibleCollections.map(item => ({
               id: item.id,
-              content: (
-                <CollectionCard item={relatedCollections.items.length < 4
-                  ? { ...item, products: item.products.slice(0, 3) }
-                  : item} />
-              ),
+              content: <CollectionCard item={{ ...item, products: item.products.slice(0, useCollectionStrip ? 3 : 4) }} />,
             }))}
           />
         )}

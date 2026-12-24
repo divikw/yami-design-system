@@ -1,5 +1,6 @@
 import topicMeta from "../TopicLandingPage/TopicLandingPage.stories";
 import { createBeautyKeywordMeta } from "./beautyKeyword.fixture";
+import { keywordGroups } from "./collectionProducts.fixture";
 import { collectionMobile } from "./collectionTemplate";
 
 export default {
@@ -10,11 +11,7 @@ export default {
       en: "Find your rom&nd shade among glossy Juicy Lasting Tints, soft matte Blur Fudge Tint and Glasting Melting Balm. Lip and brow pencils round out the collection.",
       zh: "从杏仁玫瑰色的果汁唇釉到柔雾唇釉和水光润唇膏，按喜欢的妆效挑选 rom&nd 唇色，也可以搭配唇线笔和眉笔。",
     },
-    groups: [
-      { value: "tints", label: { en: "Lip tints", zh: "唇釉" }, ids: ["1194269971", "1023242531", "1194269981", "1194270021", "1194270001", "1023657521"] },
-      { value: "balms", label: { en: "Tinted balm", zh: "有色润唇膏" }, ids: ["1023244621"] },
-      { value: "pencils", label: { en: "Lip & brow pencils", zh: "唇线笔与眉笔" }, ids: ["1194270051", "1194270391"] },
-    ],
+    groups: keywordGroups["romand"],
     faq: [
       {
         id: "selection",
