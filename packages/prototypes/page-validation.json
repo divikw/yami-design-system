@@ -15,7 +15,7 @@
         "exportName": "createCartPageFixture"
       },
       "route": null,
-      "routeReason": "Cart is a Storybook-owned draft; checkout is a local order summary.",
+      "routeReason": "Cart is a Storybook draft with an in-preview PC checkout flow.",
       "support": {
         "locales": [
           "en",
@@ -47,15 +47,57 @@
         "storybookA11y": true,
         "tests": [
           "packages/prototypes/pages/CartPage/cart-totals.test.ts",
-          "apps/storybook/tests/CartPage.browser.test.tsx"
+          "apps/storybook/tests/CartPage.browser.test.tsx",
+          "apps/storybook/tests/CartCheckout.browser.test.tsx"
         ],
         "visual": [],
         "manual": true
       },
       "excluded": [],
       "knownLimits": [
-        "Curated demo data and shipping/coupon rules, not production API or checkout integration.",
+        "Cart and checkout use local data and sample rules for shipping and coupons.",
         "Mobile is proposed from the PC reference and requires review."
+      ]
+    },
+    {
+      "id": "CheckoutPage",
+      "tier": "core",
+      "source": "packages/prototypes/pages/CheckoutPage",
+      "stories": [
+        "packages/prototypes/pages/CheckoutPage/CheckoutPage.stories.tsx",
+        "packages/prototypes/pages/CheckoutPage/CheckoutPage.components.stories.tsx"
+      ],
+      "fixture": {
+        "mode": "file",
+        "path": "packages/prototypes/pages/CheckoutPage/checkout.ts",
+        "exportName": "createPackages"
+      },
+      "route": null,
+      "routeReason": "Checkout shares the PC Storybook preview with Cart.",
+      "support": {
+        "locales": ["en", "zh"],
+        "themes": ["light"],
+        "viewports": ["desktop-1024", "desktop-1280", "desktop-1440", "desktop-1920"],
+        "states": [
+          "default", "multi-package", "no-address", "single-address", "undeliverable", "long-address", "canada", "credits", "high-balance",
+          "mixed-merchants", "gift", "payment-error", "payment-unavailable",
+          "no-coupons", "price-change", "submit-error", "loading", "empty", "error"
+        ]
+      },
+      "evidence": {
+        "storyPlay": "covered",
+        "storybookA11y": true,
+        "tests": [
+          "packages/prototypes/pages/CheckoutPage/checkout.test.ts",
+          "apps/storybook/tests/CheckoutPage.browser.test.tsx",
+          "apps/storybook/tests/CartCheckout.browser.test.tsx"
+        ],
+        "visual": [],
+        "manual": true
+      },
+      "excluded": [],
+      "knownLimits": [
+        "Local fixtures only. No account, fulfillment, tax, order or payment services are connected."
       ]
     },
     {

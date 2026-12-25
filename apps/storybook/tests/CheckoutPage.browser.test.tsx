@@ -1,0 +1,1218 @@
+import { flushSync } from "react-dom";
+import { createRoot, type Root } from "react-dom/client";
+import { beforeEach, expect, test } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { CheckoutPage } from "../../../packages/prototypes/pages/CheckoutPage/CheckoutPage";
+import "@yami/design-system/tokens.css";
+import "@yami/design-system/styles/base.css";
+
+let root: Root;
+
+beforeEach(async () => {
+  const viewport = { width: innerWidth, height: innerHeight };
+  await page.viewport(1440, 900);
+  const container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  flushSync(() => root.render(<CheckoutPage locale="zh" scenario="default" initialPayment="alipay" cartHref="#cart" />));
+  return async () => {
+    root.unmount();
+    container.remove();
+    await page.viewport(viewport.width, viewport.height);
+  };
+});
+
+test("checkout text actions stay transparent on desktop hover", async () => {
+  for (const name of ["添加送货备注 +", "更换地址", "编辑地址", "兑换礼品卡 +", "兑换", "编辑优惠券", "了解更多"]) {
+    const action = page.getByRole("button", { name, exact: true });
+    await action.hover();
+    const button = action.element();
+    await Promise.all(button.getAnimations().map(animation => animation.finished));
+    expect(button.matches(":hover"), name).toBe(true);
+    expect(getComputedStyle(button).backgroundColor, name).toMatch(/^rgba\(\d+, \d+, \d+, 0\)$/);
+    expect(getComputedStyle(button).textDecorationLine, name).toBe("underline");
+  }
+});
+
+test.each([
+  { action: "编辑地址 Jamie Lin", back: "返回地址列表", key: "{Enter}" },
+  { action: "添加新地址", back: "取消", key: " " },
+])("address drawer keeps focus on the right control for $action", async ({ action, back, key }) => {
+  const change = page.getByRole("button", { name: "更换地址" });
+  const trigger = page.getByRole("button", { name: action });
+  const name = page.getByRole("textbox", { name: /姓名/ });
+  const navigation = page.getByRole("button", { name: "返回地址列表" });
+  await change.click();
+  await expect.element(page.getByRole("button", { name: "关闭" })).toHaveFocus();
+  await trigger.click();
+  await expect.element(name).toBeVisible();
+  await expect.element(navigation).toHaveFocus();
+  expect(getComputedStyle(navigation.element()).outlineStyle).toBe("none");
+  await userEvent.keyboard("{Tab}");
+  await expect.element(name).toHaveFocus();
+  await page.getByRole("button", { name: back }).click();
+  await expect.element(trigger).toHaveFocus();
+  expect(getComputedStyle(trigger.element()).outlineStyle).toBe("none");
+
+  await userEvent.keyboard(key);
+  await expect.element(name).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(trigger).toHaveFocus();
+  expect(getComputedStyle(trigger.element()).outlineStyle).toBe("solid");
+  await userEvent.keyboard("{Escape}");
+  await expect.element(change).toHaveFocus();
+});
+
+test.each([
+  { name: "添加送货备注 +", field: /送货备注/, key: "{Enter}" },
+  { name: "兑换礼品卡 +", field: /演示卡号/, key: " " },
+])("$name opens without focusing the field on click and focuses it on keyboard activation", async ({ name, field, key }) => {
+  const trigger = page.getByRole("button", { name, exact: true });
+  const input = page.getByRole("textbox", { name: field });
+  await trigger.click();
+  await expect.element(input).toBeVisible();
+  await expect.element(input).not.toHaveFocus();
+  expect(getComputedStyle(input.element().closest("form")!).outlineStyle).toBe("none");
+  await userEvent.keyboard("{Escape}");
+  await expect.element(trigger).toHaveFocus();
+
+  await trigger.click();
+  expect(getComputedStyle(input.element().closest("form")!).outlineStyle).toBe("none");
+  await userEvent.keyboard("{Tab}");
+  await expect.element(input).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(trigger).toHaveFocus();
+  expect(getComputedStyle(trigger.element()).outlineStyle).toBe("solid");
+  await userEvent.keyboard(key);
+  await expect.element(input).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(trigger).toHaveFocus();
+});
+
+test("a missing ZIP scrolls the entire error above the drawer footer on short screens", async () => {
+  await page.viewport(1280, 720);
+  await page.getByRole("button", { name: "更换地址" }).click();
+  await page.getByRole("button", { name: "添加新地址" }).click();
+  const drawer = page.getByRole("dialog");
+  const field = (name: string | RegExp) => drawer.getByRole("textbox", { name });
+  await field(/姓名/).fill("Demo User");
+  await field("电话号码").fill("7145550146");
+  await field("街道地址").fill("120 Test Drive");
+  await field("城市").fill("Irvine");
+  const zip = field("邮政编码");
+  await zip.fill("");
+  const state = drawer.getByRole("combobox", { name: "州", exact: true });
+  await state.click();
+  await page.getByRole("option", { name: "CA", exact: true }).click();
+  const body = drawer.element().querySelector<HTMLElement>("[data-drawer-content]")!;
+  body.scrollTop = 0;
+  await drawer.getByRole("button", { name: "保存并继续" }).click();
+  await expect.element(zip).toHaveFocus();
+  const message = drawer.getByText("请输入有效的邮编");
+  await expect.element(message).toBeVisible();
+  await expect.poll(() => {
+    const bounds = body.getBoundingClientRect();
+    const field = zip.element().closest('[data-slot="input"]')!.getBoundingClientRect();
+    return field.top >= bounds.top && message.element().getBoundingClientRect().bottom <= bounds.bottom;
+  }).toBe(true);
+});
+
+test("new shipping drafts inherit just the valid current ZIP and require a deliberate region", async () => {
+  await page.getByRole("button", { name: "更换地址" }).click();
+  await page.getByRole("button", { name: "添加新地址" }).click();
+  const drawer = page.getByRole("dialog");
+  const field = (name: string | RegExp) => drawer.getByRole("textbox", { name });
+  const region = drawer.getByRole("combobox", { name: "州", exact: true });
+  await expect.element(field("邮政编码")).toHaveValue("92618");
+  await expect.element(region).not.toHaveTextContent("CA");
+  for (const name of [/姓名/, "街道地址", /公寓/, "城市"]) await expect.element(field(name)).toHaveAttribute("maxlength", "60");
+  await expect.element(field("电话号码")).toHaveAttribute("maxlength", "14");
+  await field(/姓名/).fill("Demo User");
+  await field("电话号码").fill("7145550146");
+  await field("街道地址").fill("120 Test Drive");
+  await field("城市").fill("Irvine");
+  const save = drawer.getByRole("button", { name: "保存并继续" });
+  await save.click();
+  await expect.element(region).toHaveFocus();
+  await expect.element(region).toHaveAttribute("aria-invalid", "true");
+  await expect.element(drawer.getByText("请选择州")).toBeVisible();
+  await userEvent.keyboard("{Enter}");
+  await page.getByRole("option", { name: "CA", exact: true }).click();
+  await expect.element(drawer.getByText("请选择州")).not.toBeInTheDocument();
+  await save.click();
+  await expect.element(page.getByText(/120 Test Drive, Irvine, CA 92618/)).toBeVisible();
+});
+
+test("a formatted phone keeps the final digit and an incomplete +1 number cannot be saved", async () => {
+  const drawer = page.getByRole("dialog");
+  const phone = drawer.getByRole("textbox", { name: "电话号码" });
+  const save = drawer.getByRole("button", { name: "保存并继续" });
+  await page.getByRole("button", { name: "编辑地址", exact: true }).click();
+  await phone.fill("");
+  await userEvent.type(phone, "+1 714 555 014");
+  await save.click();
+  await expect.element(phone).toHaveFocus();
+  await expect.element(drawer.getByText("请输入有效的 10 位电话号码")).toBeVisible();
+  await userEvent.keyboard("6");
+  await save.click();
+  await expect.element(page.getByRole("button", { name: "编辑地址", exact: true })).toHaveFocus();
+  await expect.element(page.getByText("7145550146", { exact: true })).toBeVisible();
+});
+
+test("pasting a phone validates the full selection replacement before the native length limit", async () => {
+  flushSync(() => root.render(<CheckoutPage key="ca" locale="en" scenario="canada" initialPayment="alipay" cartHref="#cart" />));
+  await page.getByRole("button", { name: "Edit address", exact: true }).click();
+  const phone = page.getByRole("textbox", { name: "Phone number" });
+  const save = page.getByRole("button", { name: "Save and continue" });
+  const paste = (value: string, from = 0) => {
+    const input = phone.element() as HTMLInputElement;
+    input.setSelectionRange(from, input.value.length);
+    const clipboardData = new DataTransfer();
+    clipboardData.setData("text/plain", value);
+    input.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
+  };
+  await phone.click();
+  paste("+1 (604) 555-01899");
+  await expect.element(phone).toHaveValue("+160455501899");
+  await save.click();
+  await expect.element(phone).toHaveFocus();
+  await expect.element(page.getByText("Enter a valid 10-digit phone number.")).toBeVisible();
+  paste(" (604) 555-0189", 2);
+  await expect.element(phone).toHaveValue("+16045550189");
+  await save.click();
+  await expect.element(page.getByText("+1 6045550189", { exact: true })).toBeVisible();
+});
+
+test("a conflicting saved destination blocks checkout and linked billing until repaired", async () => {
+  const button = (name: string | RegExp) => page.getByRole("button", { name, exact: true });
+  const drawer = page.getByRole("dialog");
+  await button("更换地址").click();
+  await drawer.getByRole("radio", { name: /Taylor Wu/ }).click();
+  await drawer.getByRole("button", { name: "保存并继续" }).click();
+  await expect.element(button("使用支付宝继续")).toHaveAttribute("aria-disabled", "true");
+  await expect.element(page.getByText("待确认")).toBeVisible();
+  await expect.element(page.getByRole("radio", { name: /Standard Shipping/ })).not.toBeInTheDocument();
+  await page.getByRole("radio", { name: "银行卡", exact: true }).click();
+  await button(/编辑信用卡 Visa/).click();
+  const card = page.getByRole("form", { name: "编辑信用卡" });
+  const linked = card.getByRole("checkbox", { name: /作为账单地址/ });
+  await card.getByRole("textbox", { name: "持卡人姓名" }).fill("Taylor Demo");
+  await expect.element(card.getByText(/修正配送地址/)).toBeVisible();
+  await linked.click();
+  await expect.element(card.getByText(/修正配送地址/)).not.toBeInTheDocument();
+  await card.getByRole("textbox", { name: "名", exact: true }).fill("Taylor");
+  await linked.click();
+  await card.getByRole("button", { name: "保存并继续" }).click();
+  await expect.element(linked).toHaveFocus();
+  await expect.element(button("提交订单")).toHaveAttribute("aria-disabled", "true");
+  await page.getByRole("link", { name: /修正配送地址/ }).click();
+  await expect.element(button("编辑地址")).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await drawer.getByRole("combobox", { name: "州", exact: true }).click();
+  await page.getByRole("option", { name: "OR", exact: true }).click();
+  await drawer.getByRole("button", { name: "保存并继续" }).click();
+  await expect.element(card.getByText(/Portland, OR, 97205/)).toBeVisible();
+  await expect.element(card.getByText(/修正配送地址/)).not.toBeInTheDocument();
+  await expect.element(card.getByRole("textbox", { name: "持卡人姓名" })).toHaveValue("Taylor Demo");
+  await expect.element(page.getByRole("radio", { name: /Standard Shipping/ })).toBeChecked();
+  await expect.element(page.getByRole("radio", { name: /Local Express/ })).toBeDisabled();
+  await expect.element(page.getByText("$195.69")).toBeVisible();
+  await card.getByRole("button", { name: "保存并继续" }).click();
+  await expect.element(button("编辑银行卡")).toHaveFocus();
+  await expect.element(button("提交订单")).not.toHaveAttribute("aria-disabled", "true");
+});
+
+test("independent billing can be saved while shipping is paused but cannot unlock checkout", async () => {
+  await page.viewport(1280, 720);
+  flushSync(() => root.render(<CheckoutPage key="billing" locale="en" scenario="default" initialPayment="card" cartHref="#cart" />));
+  const button = (name: string | RegExp) => page.getByRole("button", { name, exact: true });
+  await button("Change address").click();
+  await page.getByRole("radio", { name: /Taylor Wu/ }).click();
+  await button("Save and continue").click();
+  await button(/Edit card Visa/).click();
+  const linked = page.getByRole("checkbox", { name: /Use shipping address/ });
+  await linked.click();
+  const form = page.getByRole("form", { name: "Edit card" });
+  const field = (name: string) => form.getByRole("textbox", { name, exact: true });
+  await expect.element(field("First name")).toHaveAttribute("maxlength", "60");
+  await expect.element(field("Last name")).toHaveAttribute("maxlength", "60");
+  await field("First name").fill("Alex");
+  await field("Last name").fill("Chen");
+  await field("Street address").fill("28 Lakeview Avenue");
+  await field("City").fill("Seattle");
+  await field("ZIP code").fill("98102");
+  await button("Save and continue").click();
+  const state = form.getByRole("combobox", { name: "State", exact: true });
+  await expect.element(state).toHaveFocus();
+  await state.click();
+  await page.getByRole("option", { name: "CA", exact: true }).click();
+  await button("Save and continue").click();
+  await expect.element(field("ZIP code")).toHaveFocus();
+  const warning = form.getByText(/98102.*Seattle, WA/);
+  await expect.element(warning).toBeVisible();
+  await expect.poll(() => warning.element().getBoundingClientRect().bottom <= innerHeight).toBe(true);
+  await linked.click();
+  await expect.element(form.getByText(/Correct your shipping address/)).toBeVisible();
+  await linked.click();
+  await expect.element(field("ZIP code")).toHaveValue("98102");
+  await state.click();
+  await page.getByRole("option", { name: "WA", exact: true }).click();
+  await button("Save and continue").click();
+  await expect.element(button("Manage cards")).toHaveFocus();
+  await expect.element(button("Place order")).toHaveAttribute("aria-disabled", "true");
+  await button("Change address").click();
+  await page.getByRole("radio", { name: /Alex Chen/ }).click();
+  await button("Save and continue").click();
+  await expect.element(button("Place order")).not.toHaveAttribute("aria-disabled", "true");
+  await button("Manage cards").click();
+  await button(/Edit card Visa/).click();
+  await expect.element(linked).not.toBeChecked();
+  await expect.element(field("ZIP code")).toHaveValue("98102");
+});
+
+test("conflicting history keeps zero totals provisional and restores quotes when corrected", async () => {
+  flushSync(() => root.render(<CheckoutPage key="credits" locale="zh" scenario="high-balance" initialPayment="alipay" cartHref="#cart" />));
+  const drawer = page.getByRole("dialog");
+  const change = page.getByRole("button", { name: "更换地址" });
+  const save = drawer.getByRole("button", { name: "保存并继续" });
+  await change.click();
+  await drawer.getByRole("radio", { name: /Taylor Wu/ }).click();
+  await save.click();
+  await expect.element(page.getByText("预估小计")).toBeVisible();
+  await expect.element(page.getByText(/预计抵扣 \$195.69/)).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "使用支付宝继续" })).toHaveAttribute("aria-disabled", "true");
+  await change.click();
+  await drawer.getByRole("button", { name: "添加新地址" }).click();
+  await expect.element(drawer.getByRole("textbox", { name: "邮政编码" })).toHaveValue("");
+  await userEvent.keyboard("{Escape}");
+  await drawer.getByRole("button", { name: "全部地址" }).click();
+  await drawer.getByRole("radio", { name: /Casey Liu/ }).click();
+  await save.click();
+  await expect.element(page.getByText("$1.68", { exact: true })).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "使用支付宝继续" })).not.toHaveAttribute("aria-disabled", "true");
+  await change.click();
+  await drawer.getByRole("button", { name: "添加新地址" }).click();
+  await expect.element(drawer.getByRole("textbox", { name: "邮政编码" })).toHaveValue("V6B 1A1");
+  await expect.element(drawer.getByRole("combobox", { name: "省或地区" })).not.toHaveTextContent("BC");
+});
+
+test("the default address stays locked and canceling deletion preserves the edit draft", async () => {
+  await page.getByRole("button", { name: "编辑地址", exact: true }).click();
+  const editor = page.getByRole("dialog", { name: "编辑地址" });
+  const preferred = editor.getByRole("checkbox", { name: "设为默认地址" });
+  await expect.element(preferred).toBeChecked();
+  expect(preferred.element()).toBeDisabled();
+  const name = editor.getByRole("textbox", { name: /姓名/ });
+  await name.fill("Demo Li");
+  const remove = editor.getByRole("button", { name: "删除地址" });
+  await remove.click();
+  const confirm = page.getByRole("alertdialog");
+  await expect.element(confirm.getByText(/Alex Chen/)).toBeVisible();
+  await expect.element(confirm.getByRole("button", { name: "取消" })).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(remove).toHaveFocus();
+  await expect.element(name).toHaveValue("Demo Li");
+  await editor.getByRole("button", { name: "保存并继续" }).click();
+  await page.getByRole("button", { name: "更换地址" }).click();
+  await expect.element(page.getByRole("radio", { name: /Demo Li.*默认地址/ })).toBeChecked();
+});
+
+test("removing a destination falls back to the saved default and restores its own delivery quote", async () => {
+  const change = page.getByRole("button", { name: "更换地址" });
+  const edit = page.getByRole("button", { name: "编辑地址", exact: true });
+  const drawer = page.getByRole("dialog");
+  await change.click();
+  await drawer.getByRole("radio", { name: /Morgan Lee/ }).click();
+  await drawer.getByRole("button", { name: "保存并继续" }).click();
+  await expect.element(page.getByRole("radio", { name: /Local Express/ })).toBeDisabled();
+  await edit.click();
+  await expect.element(drawer.getByRole("checkbox", { name: "设为默认地址" })).not.toBeChecked();
+  await drawer.getByRole("button", { name: "删除地址" }).click();
+  const alert = page.getByRole("alertdialog");
+  await expect.element(alert.getByText(/默认地址.*Maple Grove/)).toBeVisible();
+  await alert.getByRole("button", { name: "确认删除" }).click();
+  await expect.element(edit).toHaveFocus();
+  await expect.element(page.getByText("Alex Chen")).toBeVisible();
+  await expect.element(page.getByRole("radio", { name: /Local Express/ })).toBeEnabled();
+  await change.click();
+  await drawer.getByRole("button", { name: "全部地址" }).click();
+  await expect.element(drawer.getByRole("radio", { name: /Morgan Lee/ })).not.toBeInTheDocument();
+  await drawer.getByRole("button", { name: /编辑地址 Alex/ }).click();
+  await drawer.getByRole("button", { name: "删除地址" }).click();
+  await alert.getByRole("button", { name: "确认删除" }).click();
+  await expect.element(drawer.getByRole("radio", { name: /Jamie Lin.*默认地址/ })).toBeChecked();
+  await expect.element(drawer.getByRole("button", { name: /编辑地址 Jamie/ })).toHaveFocus();
+  await drawer.getByRole("button", { name: "取消" }).click();
+  await expect.element(change).toHaveFocus();
+  await expect.element(page.getByText("Jamie Lin")).toBeVisible();
+});
+
+test("deleting the only address clears its notes and pauses checkout until a new default is saved", async () => {
+  flushSync(() => root.render(<CheckoutPage key="single" locale="en" scenario="single-address" initialPayment="alipay" cartHref="#cart" />));
+  const button = (name: string | RegExp) => page.getByRole("button", { name, exact: true });
+  await button(/Add delivery instructions/).click();
+  await page.getByRole("textbox", { name: /Delivery instructions/ }).fill("Old access instructions");
+  await button("Edit address").click();
+  await button("Delete address").click();
+  await expect.element(page.getByRole("alertdialog").getByText(/last address/)).toBeVisible();
+  await button("Delete").click();
+  await expect.element(button("Add new address")).toHaveFocus();
+  await expect.element(page.getByRole("radio", { name: /Local Express/ })).not.toBeInTheDocument();
+  await expect.element(button("Continue with Alipay")).toHaveAttribute("aria-disabled", "true");
+  await button("Add new address").click();
+  const drawer = page.getByRole("dialog");
+  await expect.element(drawer.getByRole("checkbox", { name: "Set as default address" })).toBeDisabled();
+  await expect.element(drawer.getByRole("button", { name: "Delete address" })).not.toBeInTheDocument();
+  await drawer.getByRole("textbox", { name: "Full name" }).fill("Jamie Lee");
+  await drawer.getByRole("textbox", { name: "Phone number" }).fill("7145550123");
+  await drawer.getByRole("combobox", { name: "Search addresses" }).fill("92618");
+  await page.getByRole("option", { name: /Irvine/ }).click();
+  await drawer.getByRole("textbox", { name: /Apt, suite/ }).fill("Apt 302");
+  await drawer.getByRole("button", { name: "Save and continue" }).click();
+  await expect.element(button("Change address")).toHaveFocus();
+  await expect.element(button(/Add delivery instructions/)).toBeVisible();
+  await expect.element(button("Continue with Alipay")).not.toHaveAttribute("aria-disabled", "true");
+});
+
+test("a saved card change needs confirmation and cancel restores the previous summary", async () => {
+  await page.getByRole("radio", { name: "银行卡", exact: true }).click();
+  const master = page.getByRole("radio", { name: /Mastercard/ });
+  const submit = page.getByRole("button", { name: "提交订单" });
+  await master.click();
+  expect(submit.element()).toHaveAttribute("aria-disabled", "true");
+  await page.getByRole("link", { name: /银行卡选择/ }).click();
+  await expect.element(master).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  const manage = page.getByRole("button", { name: "编辑银行卡" });
+  await expect.element(manage).toHaveFocus();
+  await expect.element(page.getByText("Visa •••• 4242")).toBeVisible();
+  await expect.element(page.getByRole("radio", { name: "银行卡", exact: true })).toBeChecked();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(page.getByRole("radio", { name: /Visa/ })).toHaveFocus();
+  await master.click();
+  await page.getByRole("button", { name: "保存并继续" }).click();
+  await expect.element(manage).toHaveFocus();
+  await expect.element(page.getByText("Mastercard •••• 4444")).toBeVisible();
+  await expect.element(submit).not.toHaveAttribute("aria-disabled", "true");
+  await manage.click();
+  await page.getByRole("radio", { name: /Visa/ }).click();
+  await page.getByRole("button", { name: "取消" }).click();
+  await submit.click();
+  await expect.element(page.getByRole("dialog", { name: "模拟结算完成" }).getByText(/Mastercard.*4444/)).toBeVisible();
+});
+
+test("switching payment requires a decision about an unconfirmed card", async () => {
+  const method = page.getByRole("radio", { name: "银行卡", exact: true });
+  const paypal = page.getByRole("radio", { name: "PayPal" });
+  const master = page.getByRole("radio", { name: /Mastercard/ });
+  await method.click();
+  await master.click();
+  await paypal.click();
+  const warning = page.getByRole("alertdialog");
+  await expect.element(warning.getByText(/银行卡选择/)).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(master).toHaveFocus();
+  await expect.element(master).toBeChecked();
+  await paypal.click();
+  await warning.getByRole("button", { name: "放弃并切换" }).click();
+  await expect.element(paypal).toHaveFocus();
+  await method.click();
+  await expect.element(page.getByRole("radio", { name: /Visa/ })).toBeChecked();
+});
+
+test("billing search fills only the separate draft and preserves the name and shipping destination", async () => {
+  await page.viewport(1024, 720);
+  const button = (name: string | RegExp) => page.getByRole("button", { name, exact: true });
+  await page.getByRole("radio", { name: "银行卡", exact: true }).click();
+  await button(/编辑信用卡 Visa/).click();
+  const useShipping = page.getByRole("checkbox", { name: /作为账单地址/ });
+  await useShipping.click();
+  const firstName = page.getByRole("textbox", { name: "名", exact: true });
+  const lastName = page.getByRole("textbox", { name: "姓", exact: true });
+  await firstName.fill("Jamie");
+  await lastName.fill("Li");
+  const search = page.getByRole("combobox", { name: "搜索地址" });
+  await search.fill("98101");
+  await expect.element(page.getByRole("option", { name: /Seattle/ })).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(search).toHaveFocus();
+  await search.fill("Lakeview");
+  await expect.element(page.getByRole("option", { name: /Seattle/ })).toBeVisible();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(page.getByRole("textbox", { name: "邮政编码" })).toHaveValue("98101");
+  await useShipping.click();
+  await useShipping.click();
+  await expect.element(firstName).toHaveValue("Jamie");
+  await button("保存并继续").click();
+  await button("编辑银行卡").click();
+  await button(/编辑信用卡 Visa/).click();
+  await expect.element(firstName).toHaveValue("Jamie");
+  await expect.element(lastName).toHaveValue("Li");
+  await expect.element(page.getByRole("textbox", { name: "城市" })).toHaveValue("Seattle");
+  await expect.element(page.getByRole("textbox", { name: "持卡人姓名" })).toHaveValue("Alex Chen");
+  await expect.element(page.getByRole("radio", { name: /Local Express/ })).toBeChecked();
+  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
+});
+
+test("card drafts keep pointer and keyboard focus separate, and Escape dismisses one level at a time", async () => {
+  await page.getByRole("radio", { name: "银行卡", exact: true }).click();
+  const add = page.getByRole("button", { name: "添加银行卡 +" });
+  const network = page.getByRole("combobox", { name: "卡组织" });
+  const visa = page.getByRole("radio", { name: /Visa/ });
+  const master = page.getByRole("radio", { name: /Mastercard/ });
+  await visa.click();
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(master).toBeChecked();
+  await expect.element(master).toHaveFocus();
+  await add.click();
+  await expect.element(network).not.toHaveFocus();
+  expect(getComputedStyle(network.element().closest("form")!).outlineStyle).toBe("none");
+  await userEvent.keyboard("{Escape}");
+  await expect.element(add).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(network).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(page.getByRole("option", { name: "Visa" })).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(network).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(add).toHaveFocus();
+  await expect.element(master).toBeChecked();
+  await add.click();
+  expect(getComputedStyle(network.element().closest("form")!).outlineStyle).toBe("none");
+  await userEvent.keyboard("{Tab}");
+  await expect.element(network).toHaveFocus();
+});
+
+test("a hidden billing draft survives a canceled payment switch and can be explicitly discarded", async () => {
+  const card = page.getByRole("radio", { name: "银行卡", exact: true });
+  const wallet = page.getByRole("radio", { name: "支付宝" });
+  const edit = page.getByRole("button", { name: /编辑信用卡 Visa/ });
+  const linked = page.getByRole("checkbox", { name: /作为账单地址/ });
+  const name = page.getByRole("textbox", { name: "名", exact: true });
+  const warning = page.getByRole("alertdialog");
+  await card.click();
+  await edit.click();
+  await linked.click();
+  await name.fill("Demo");
+  await linked.click();
+  await wallet.click();
+  await expect.element(warning).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(card).toBeChecked();
+  await expect.element(linked).toHaveFocus();
+  await linked.click();
+  await expect.element(name).toHaveValue("Demo");
+  await linked.click();
+  await wallet.click();
+  await warning.getByRole("button", { name: "放弃并切换" }).click();
+  await expect.element(wallet).toBeChecked();
+  await card.click();
+  await edit.click();
+  await linked.click();
+  await expect.element(name).toHaveValue("");
+  await name.fill("Demo");
+  await name.fill("");
+  await linked.click();
+  await wallet.click();
+  await expect.element(wallet).toBeChecked();
+  await expect.element(warning).not.toBeInTheDocument();
+});
+
+test("a hidden billing draft in another country is protected on a new card", async () => {
+  await page.getByRole("radio", { name: "银行卡", exact: true }).click();
+  await page.getByRole("button", { name: /添加银行卡/ }).click();
+  const linked = page.getByRole("checkbox", { name: /作为账单地址/ });
+  const switchCountry = async (country: string) => {
+    await page.getByRole("combobox", { name: "国家" }).click();
+    await page.getByRole("option", { name: country }).click();
+  };
+  const street = page.getByRole("textbox", { name: "街道地址" });
+  await linked.click();
+  await switchCountry("Canada");
+  await street.fill("26 Birch Avenue");
+  await switchCountry("United States");
+  await expect.element(street).toHaveValue("");
+  await linked.click();
+  await page.getByRole("radio", { name: "PayPal" }).click();
+  await page.getByRole("button", { name: "继续编辑" }).click();
+  await expect.element(linked).toHaveFocus();
+  await linked.click();
+  await switchCountry("Canada");
+  await expect.element(street).toHaveValue("26 Birch Avenue");
+});
+
+test("changing payment protects a modified card until discard is confirmed", async () => {
+  const card = page.getByRole("radio", { name: "银行卡", exact: true });
+  const paypal = page.getByRole("radio", { name: "PayPal" });
+  const edit = page.getByRole("button", { name: /编辑信用卡 Visa/ });
+  const holder = page.getByRole("textbox", { name: "持卡人姓名" });
+  const keep = page.getByRole("button", { name: "继续编辑" });
+  await card.click();
+  await edit.click();
+  await holder.fill("Demo Li");
+  await paypal.click();
+  await expect.element(keep).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(holder).toHaveFocus();
+  await expect.element(holder).toHaveValue("Demo Li");
+  await expect.element(card).toBeChecked();
+  await expect.element(page.getByRole("button", { name: "提交订单" })).toHaveAttribute("aria-disabled", "true");
+  await card.click();
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(page.getByRole("alertdialog").getByText(/Google Pay/)).toBeVisible();
+  await keep.click();
+  await expect.element(holder).toHaveFocus();
+  await paypal.click();
+  await page.getByRole("button", { name: "放弃并切换" }).click();
+  await expect.element(paypal).toBeChecked();
+  await expect.element(paypal).toHaveFocus();
+  await expect.element(page.getByRole("button", { name: "PayPal 立即购买" })).not.toHaveAttribute("aria-disabled", "true");
+  await card.click();
+  await edit.click();
+  await expect.element(holder).toHaveValue("Alex Chen");
+  await holder.fill("Demo Li");
+  await holder.fill("Alex Chen");
+  await paypal.click();
+  await expect.element(paypal).toBeChecked();
+});
+
+test("a new card survives composition and a canceled switch, then saves without a stale warning", async () => {
+  flushSync(() => root.render(<CheckoutPage key="new" locale="en" scenario="default" initialPayment="card" cartHref="#cart" />));
+  const add = page.getByRole("button", { name: "Add card +" });
+  const digits = page.getByRole("textbox", { name: "Last 4 demo digits" });
+  await add.click();
+  await digits.fill("1111");
+  const holder = page.getByRole("textbox", { name: "Name on card" });
+  await holder.fill("Demo Li");
+  holder.element().dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Escape", isComposing: true }));
+  await expect.element(holder).toHaveValue("Demo Li");
+  const google = page.getByRole("radio", { name: "Google Pay" });
+  await google.click();
+  await expect.element(page.getByRole("button", { name: "Keep editing" })).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(holder).toHaveFocus();
+  await expect.element(digits).toHaveValue("1111");
+  const save = page.getByRole("button", { name: "Save and continue" });
+  await save.click();
+  const month = page.getByRole("combobox", { name: "Expiration month" });
+  const year = page.getByRole("combobox", { name: "Expiration year" });
+  await expect.element(month).toHaveFocus();
+  await month.click();
+  await page.getByRole("option", { name: "11", exact: true }).click();
+  await save.click();
+  await expect.element(year).toHaveFocus();
+  await year.click();
+  await page.getByRole("option", { name: "2026" }).click();
+  await save.click();
+  await expect.element(page.getByText("This card has expired.")).toBeVisible();
+  await expect.element(month).toHaveFocus();
+  await year.click();
+  await page.getByRole("option", { name: "2031" }).click();
+  await page.getByRole("button", { name: "Save and continue" }).click();
+  await expect.element(page.getByRole("button", { name: "Manage cards" })).toHaveFocus();
+  await google.click();
+  await expect.element(google).toBeChecked();
+  await page.getByRole("radio", { name: "Credit or debit card" }).click();
+  await expect.element(page.getByRole("radio", { name: /Visa.*1111/ })).toBeChecked();
+});
+
+test("the address drawer protects changed fields on dismiss and back without saving a draft", async () => {
+  const edit = page.getByRole("button", { name: "编辑地址", exact: true });
+  const name = page.getByRole("textbox", { name: /姓名/ });
+  const keep = page.getByRole("button", { name: "继续编辑" });
+  await edit.click();
+  await name.fill("Demo Li");
+  await userEvent.keyboard("{Escape}");
+  await expect.element(keep).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(name).toHaveFocus();
+  await expect.element(name).toHaveValue("Demo Li");
+  await page.getByRole("button", { name: "关闭" }).click();
+  await page.getByRole("button", { name: "放弃并关闭" }).click();
+  await expect.element(edit).toHaveFocus();
+  await expect.element(page.getByText("Alex Chen")).toBeVisible();
+
+  await page.getByRole("button", { name: "更换地址" }).click();
+  const add = page.getByRole("button", { name: "添加新地址" });
+  await add.click();
+  await name.fill("Demo Li");
+  await page.getByRole("button", { name: "返回地址列表" }).click();
+  await keep.click();
+  await expect.element(name).toHaveValue("Demo Li");
+  await userEvent.keyboard("{Escape}");
+  await page.getByRole("button", { name: "放弃并返回" }).click();
+  await expect.element(add).toHaveFocus();
+  await add.click();
+  await expect.element(name).toHaveValue("");
+});
+
+test("invalid recipient domains keep the gift editable and block checkout until corrected or email is disabled", async () => {
+  await page.getByRole("checkbox", { name: "设为礼物" }).click();
+  const message = page.getByRole("textbox", { name: "赠言" });
+  const email = page.getByRole("textbox", { name: "收礼人邮箱" });
+  const pay = page.getByRole("button", { name: "使用支付宝继续" });
+  const save = page.getByRole("button", { name: "保存", exact: true });
+  await message.fill("生日快乐！");
+  await email.fill("friend@example..com");
+  await save.click();
+  await expect.element(email).toHaveFocus();
+  await expect.element(page.getByText("请输入有效的收礼人邮箱")).toBeVisible();
+  await expect.element(pay).toHaveAttribute("aria-disabled", "true");
+  await expect.element(message).toHaveValue("生日快乐！");
+  await email.fill("friend+gift@example.com");
+  await userEvent.keyboard("{Enter}");
+  await expect.element(page.getByText(/friend\+gift@example\.com/)).toBeVisible();
+  await expect.element(pay).not.toHaveAttribute("aria-disabled", "true");
+  await page.getByRole("button", { name: "编辑送礼信息" }).click();
+  await email.fill("friend@example..com");
+  await save.click();
+  await page.getByRole("checkbox", { name: /发送邮件给收礼人/ }).click();
+  await save.click();
+  await expect.element(page.getByText("生日快乐！")).toBeVisible();
+  await expect.element(pay).not.toHaveAttribute("aria-disabled", "true");
+});
+
+test("gift email follows the sender and message inline and keeps unsaved details when toggled", async () => {
+  await page.viewport(1024, 720);
+  await page.getByRole("checkbox", { name: "设为礼物" }).click();
+  const sender = page.getByRole("textbox", { name: "你的名字" });
+  expect(sender.element()).toHaveValue("Alex");
+  const preview = page.getByRole("region", { name: "预览送礼邮件" });
+  await expect.element(preview.getByText(/来自 Alex 的惊喜/)).toBeVisible();
+  const email = page.getByRole("textbox", { name: "收礼人邮箱" });
+  const message = page.getByRole("textbox", { name: "赠言" });
+  await email.fill("friend@example.com");
+  await sender.fill("Jamie");
+  await message.fill("For you\nHappy holidays!");
+  await expect.element(preview.getByText("来自 Jamie", { exact: true })).toBeVisible();
+  await expect.element(preview.getByText(/来自 Jamie 的惊喜/)).toBeVisible();
+  expect(preview.element().textContent).toContain("For you\nHappy holidays!");
+  const illustration = preview.element().querySelector("img")!;
+  await illustration.decode();
+  expect(illustration.naturalWidth).toBe(1000);
+  await sender.fill("A".repeat(96));
+  await message.fill("礼".repeat(200));
+  expect(preview.element().scrollWidth).toBeLessThanOrEqual(preview.element().clientWidth);
+  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
+  await sender.fill("Jamie");
+  const notify = page.getByRole("checkbox", { name: /发送邮件/ });
+  await notify.click();
+  await expect.element(preview).not.toBeInTheDocument();
+  await notify.click();
+  await expect.element(email).toHaveValue("friend@example.com");
+  await expect.element(sender).toHaveValue("Jamie");
+  await page.getByRole("button", { name: "保存", exact: true }).click();
+  await expect.element(preview).not.toBeInTheDocument();
+  await expect.element(page.getByText(/Jamie.*friend@example.com/)).toBeVisible();
+  await page.getByRole("button", { name: "编辑送礼信息" }).click();
+  await expect.element(sender).toHaveValue("Jamie");
+  await notify.click();
+  await page.getByRole("button", { name: "保存", exact: true }).click();
+  await expect.element(page.getByText(/friend@example.com/)).not.toBeInTheDocument();
+});
+
+test("payment switching suppresses stale actions and honors the last keyboard choice", async () => {
+  const payPal = page.getByRole("radio", { name: "PayPal" });
+  await payPal.click();
+  expect(page.getByRole("button", { name: /正在切换至 PayPal/ }).element()).toHaveAttribute("aria-disabled", "true");
+  await userEvent.keyboard("{ArrowDown}");
+  const wechat = page.getByRole("radio", { name: "微信支付" });
+  await expect.element(wechat).toBeChecked();
+  await expect.element(wechat).toHaveFocus();
+  await expect.element(page.getByRole("button", { name: "使用微信支付继续" })).toBeVisible();
+  await expect.element(page.getByRole("button", { name: /PayPal 立即购买|Pay Later|使用支付宝继续/ })).not.toBeInTheDocument();
+  await page.getByRole("button", { name: "使用微信支付继续" }).click();
+  await expect.element(page.getByRole("dialog", { name: "模拟结算完成" }).getByText(/微信支付.*195.69/)).toBeVisible();
+});
+
+test("failed payment setup can be retried without losing the gift draft or submitting the previous method", async () => {
+  flushSync(() => root.render(<CheckoutPage key="retry-method" locale="en" scenario="payment-error" initialPayment="alipay" cartHref="#cart" />));
+  const button = (name: string | RegExp) => page.getByRole("button", { name, exact: true });
+  const payPal = page.getByRole("radio", { name: "PayPal" });
+  await page.getByRole("checkbox", { name: "This is a gift" }).click();
+  const message = page.getByRole("textbox", { name: "Gift message" });
+  await message.fill("For Jamie");
+  await expect.element(page.getByRole("region", { name: "Gift email preview" }).getByText("For Jamie")).toBeVisible();
+  await payPal.click();
+  await expect.element(page.getByRole("alert").getByText(/PayPal couldn’t load/)).toBeVisible();
+  await expect.element(button("Payment method unavailable")).toHaveAttribute("aria-disabled", "true");
+  await expect.element(button(/PayPal Buy now|Pay Later|Continue with Alipay/)).not.toBeInTheDocument();
+  await expect.element(message).toHaveValue("For Jamie");
+  await page.getByRole("checkbox", { name: /Email the recipient/ }).click();
+  await button("Save").click();
+  await page.getByRole("link", { name: /Retry or choose/ }).click();
+  await expect.element(button("Retry")).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(payPal).toHaveFocus();
+  await expect.element(button("PayPal Buy now")).toBeVisible();
+  await expect.element(button("Pay Later")).not.toBeInTheDocument();
+  await expect.element(page.getByText("For Jamie")).toBeVisible();
+  await button("PayPal Buy now").click();
+  await expect.element(page.getByRole("dialog", { name: "Demo checkout complete" }).getByText(/PayPal.*195.69/)).toBeVisible();
+});
+
+test("an unavailable wallet cannot become active, including through the initial choice and arrow keys", async () => {
+  flushSync(() => root.render(<CheckoutPage key="no-paypal" locale="zh" scenario="payment-unavailable" initialPayment="paypal" cartHref="#cart" />));
+  await expect.element(page.getByRole("radio", { name: /PayPal/ })).toBeDisabled();
+  await expect.element(page.getByRole("radio", { name: "支付宝" })).toBeChecked();
+  await page.getByRole("radio", { name: "Google Pay" }).click();
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(page.getByRole("radio", { name: "微信支付" })).toBeChecked();
+  await expect.element(page.getByRole("button", { name: "使用微信支付继续" })).toBeVisible();
+});
+
+test("a fully covered order stays payable while switching wallets and restores the latest choice", async () => {
+  flushSync(() => root.render(<CheckoutPage key="cover-switch" locale="en" scenario="high-balance" initialPayment="alipay" cartHref="#cart" />));
+  const credit = page.getByRole("checkbox", { name: /Gift card balance/ });
+  await credit.click();
+  await page.getByRole("radio", { name: "PayPal" }).click();
+  await credit.click();
+  await page.getByRole("button", { name: "Place order" }).click();
+  await expect.element(page.getByRole("dialog", { name: "Demo checkout complete" }).getByText(/Fully covered.*0.00/)).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await credit.click();
+  await expect.element(page.getByRole("button", { name: "PayPal Buy now" })).toBeVisible();
+});
+
+test("removing a gift while editing protects the message and leaves the other package alone", async () => {
+  flushSync(() => root.render(<CheckoutPage key="two" locale="en" scenario="multi-package" initialPayment="card" cartHref="#cart" />));
+  const gifts = page.getByRole("checkbox", { name: "This is a gift" });
+  await gifts.nth(1).click();
+  const message = page.getByRole("textbox", { name: "Gift message" });
+  await message.fill("Enjoy!");
+  await gifts.nth(1).click();
+  await page.getByRole("button", { name: "Keep editing" }).click();
+  await expect.element(message).toHaveValue("Enjoy!");
+  await expect.element(message).toHaveFocus();
+  await expect.element(gifts.nth(1)).toBeChecked();
+  await expect.element(gifts.first()).not.toBeChecked();
+  await gifts.nth(1).click();
+  await page.getByRole("button", { name: "Remove gift" }).click();
+  await expect.element(gifts.nth(1)).toHaveFocus();
+  await expect.element(gifts.nth(1)).not.toBeChecked();
+  await expect.element(page.getByRole("button", { name: "Place order" })).not.toHaveAttribute("aria-disabled", "true");
+});
+
+test("checkout issue links follow the first remaining error in the referenced editor", async () => {
+  await page.getByRole("checkbox", { name: "设为礼物" }).click();
+  await page.getByRole("textbox", { name: "你的名字" }).fill("");
+  const issue = page.getByRole("link", { name: /包裹 1 的送礼信息/ });
+  await issue.click();
+  await expect.element(page.getByRole("textbox", { name: "赠言" })).toHaveFocus();
+  await page.getByRole("button", { name: "保存", exact: true }).click();
+  const email = page.getByRole("textbox", { name: "收礼人邮箱" });
+  await expect.element(email).toHaveFocus();
+  await issue.click();
+  await expect.element(email).toHaveFocus();
+  await email.fill("gift@example.com");
+  await issue.click();
+  await expect.element(page.getByRole("textbox", { name: "你的名字" })).toHaveFocus();
+  await page.getByRole("checkbox", { name: /发送邮件/ }).click();
+  await issue.click();
+  await expect.element(page.getByRole("textbox", { name: "赠言" })).toHaveFocus();
+  await page.getByRole("button", { name: "保存", exact: true }).click();
+  await expect.element(page.getByRole("button", { name: "使用支付宝继续" })).not.toHaveAttribute("aria-disabled", "true");
+});
+
+test("gift card and separate billing errors stay scoped while both editors are open", async () => {
+  await page.viewport(1024, 720);
+  await page.getByRole("radio", { name: "银行卡", exact: true }).click();
+  await page.getByRole("button", { name: /编辑信用卡 Visa/ }).click();
+  const billing = page.getByRole("checkbox", { name: /作为账单地址/ });
+  await billing.click();
+  await page.getByRole("textbox", { name: "名", exact: true }).fill("Jamie");
+  await page.getByRole("textbox", { name: "姓", exact: true }).fill("Lee");
+  await page.getByRole("textbox", { name: "街道地址" }).fill("123 Demo Street");
+  await page.getByRole("button", { name: "保存并继续" }).click();
+  const city = page.getByRole("textbox", { name: "城市" });
+  await expect.element(city).toHaveFocus();
+  await page.getByRole("radio", { name: "PayPal" }).click();
+  await page.getByRole("button", { name: "继续编辑" }).click();
+  await expect.element(city).toHaveFocus();
+  await page.getByRole("button", { name: "兑换礼品卡 +" }).click();
+  await page.getByRole("textbox", { name: "演示卡号", exact: true }).fill("GIFT25");
+  await page.getByRole("button", { name: "兑换礼品卡", exact: true }).click();
+  await page.getByRole("link", { name: /请先兑换礼品卡/ }).click();
+  await expect.element(page.getByRole("textbox", { name: "CVC" })).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  const link = page.getByRole("link", { name: /取消银行卡编辑/ });
+  await link.click();
+  await expect.element(city).toHaveFocus();
+  await city.fill("Irvine");
+  await link.click();
+  const state = page.getByRole("combobox", { name: "州", exact: true });
+  await expect.element(state).toHaveFocus();
+  await state.click();
+  await page.getByRole("option", { name: "CA", exact: true }).click();
+  await link.click();
+  const zip = page.getByRole("textbox", { name: "邮政编码" });
+  await expect.element(zip).toHaveFocus();
+  const bounds = zip.element().getBoundingClientRect();
+  expect(bounds.top).toBeGreaterThan(0);
+  expect(bounds.bottom).toBeLessThan(innerHeight);
+  await billing.click();
+  await link.click();
+  await expect.element(page.getByRole("textbox", { name: "持卡人姓名" })).toHaveFocus();
+  await page.getByRole("button", { name: "保存并继续" }).click();
+  await expect.element(page.getByRole("button", { name: "提交订单" })).not.toHaveAttribute("aria-disabled", "true");
+});
+
+test("a keyboard retry after a loading failure lands on the restored checkout", async () => {
+  flushSync(() => root.render(<CheckoutPage key="error" locale="zh" scenario="error" initialPayment="alipay" cartHref="#cart" />));
+  const retry = page.getByRole("button", { name: "重试" });
+  retry.element().focus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(page.getByRole("button", { name: "更换地址" })).toHaveFocus();
+  await expect.element(page.getByText("$195.69")).toBeVisible();
+});
+
+test("a failed submission can be retried by keyboard without losing focus or order choices", async () => {
+  flushSync(() => root.render(<CheckoutPage key="submit" locale="zh" scenario="submit-error" initialPayment="card" cartHref="#cart" />));
+  await page.getByRole("radio", { name: /Mastercard/ }).click();
+  await page.getByRole("button", { name: "保存并继续" }).click();
+  const place = page.getByRole("button", { name: "提交订单" });
+  await place.click();
+  await userEvent.keyboard("{Escape}");
+  const failed = page.getByRole("dialog", { name: "提交失败" });
+  await expect.element(failed.getByText(/Mastercard.*4444.*195.69/)).toBeVisible();
+  await expect.element(failed.getByRole("button", { name: "返回修改" })).toHaveFocus();
+  await userEvent.keyboard("{Tab}{Enter}");
+  const pending = page.getByRole("dialog", { name: "正在提交演示订单" });
+  await expect.element(pending).toBeVisible();
+  expect(pending.element().contains(document.activeElement)).toBe(true);
+  await userEvent.keyboard("{Enter}{Escape}");
+  const done = page.getByRole("dialog", { name: "模拟结算完成" });
+  await expect.element(done.getByText(/Mastercard.*4444.*195.69/)).toBeVisible();
+  await expect.element(done.getByRole("button", { name: "完成" })).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(place).toHaveFocus();
+});
+
+test("full credit keeps a card draft open and returns focus to the balance when the editor closes", async () => {
+  flushSync(() => root.render(<CheckoutPage key="covered" locale="zh" scenario="high-balance" initialPayment="card" cartHref="#cart" />));
+  const balance = page.getByRole("checkbox", { name: /礼品卡余额/ });
+  await balance.click();
+  await page.getByRole("button", { name: /编辑信用卡 Visa/ }).click();
+  const holder = page.getByRole("textbox", { name: "持卡人姓名" });
+  await holder.fill("Demo Li");
+  await balance.click();
+  await expect.element(holder).toHaveValue("Demo Li");
+  const submit = page.getByRole("button", { name: "提交订单" });
+  await expect.element(submit).toHaveAttribute("aria-disabled", "true");
+  await page.getByRole("button", { name: "保存并继续" }).click();
+  await expect.element(balance).toHaveFocus();
+  await expect.element(submit).not.toHaveAttribute("aria-disabled", "true");
+  await balance.click();
+  await page.getByRole("button", { name: "编辑银行卡" }).click();
+  await page.getByRole("button", { name: /编辑信用卡 Visa/ }).click();
+  await expect.element(holder).toHaveValue("Demo Li");
+});
+
+test.each([1024, 1280, 1440, 1920])("checkout payment controls fit a %i px desktop", async width => {
+  flushSync(() => root.render(<CheckoutPage locale="zh" scenario="default" initialPayment="alipay" payLaterAvailable cartHref="#cart" />));
+  await page.viewport(width, 768);
+  await page.getByRole("radio", { name: "银行卡", exact: true }).click();
+  const picker = page.getByRole("group", { name: "银行卡选择操作" });
+  await expect.element(picker).toBeVisible();
+  const confirm = picker.getByRole("button", { name: "保存并继续" }).element();
+  const cards = page.getByRole("radiogroup", { name: "已保存的银行卡" }).element();
+  expect(confirm.getBoundingClientRect().right).toBeCloseTo(cards.getBoundingClientRect().right, 0);
+  await page.getByRole("button", { name: "添加银行卡 +" }).click();
+  await page.getByRole("checkbox", { name: "使用收货地址作为账单地址" }).click();
+  const save = page.getByRole("button", { name: "保存并继续" }).element();
+  const zip = page.getByRole("textbox", { name: "邮政编码" }).element().closest('[data-slot="input"]')!;
+  expect(save.getBoundingClientRect().right).toBeCloseTo(zip.getBoundingClientRect().right, 0);
+  await page.getByRole("button", { name: "取消" }).click();
+  await page.getByRole("radio", { name: "PayPal" }).click();
+  await expect.element(page.getByRole("button", { name: "Pay Later" })).toBeVisible();
+  const buy = page.getByRole("button", { name: "PayPal 立即购买" }).element().getBoundingClientRect();
+  const later = page.getByRole("button", { name: "Pay Later" }).element().getBoundingClientRect();
+  expect(later.top).toBeGreaterThan(buy.bottom);
+  expect(buy.width).toBe(later.width);
+  expect(later.right).toBeLessThanOrEqual(width);
+  await page.getByRole("radio", { name: "Google Pay" }).click();
+  await expect.element(page.getByRole("button", { name: "使用 Google Pay 下单" })).toBeVisible();
+  expect(page.getByRole("button", { name: "使用 Google Pay 下单" }).element().getBoundingClientRect().width).toBe(buy.width);
+  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
+});
+
+test("address search keeps the country code and phone input separate and Escape closes only the suggestions", async () => {
+  await page.viewport(1024, 720);
+  await page.getByRole("button", { name: "更换地址" }).click();
+  await page.getByRole("button", { name: "添加新地址" }).click();
+  const code = page.getByRole("combobox", { name: "电话区号" }).element();
+  const phone = page.getByRole("textbox", { name: "电话号码" }).element().closest('[data-slot="input"]')!;
+  expect(code.getBoundingClientRect().right).toBeLessThan(phone.getBoundingClientRect().left);
+  const search = page.getByRole("combobox", { name: "搜索地址" });
+  await search.fill("98101");
+  await expect.element(page.getByRole("option", { name: /Seattle/ })).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(search).toHaveFocus();
+  await expect.element(page.getByRole("dialog", { name: "添加新地址" })).toBeVisible();
+  await search.fill("99999");
+  await expect.element(page.getByText(/未找到匹配/)).toBeVisible();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(search).toHaveFocus();
+  await expect.element(page.getByText("请输入姓名")).not.toBeInTheDocument();
+  await search.fill("Spring Lane");
+  await page.getByRole("option", { name: /Pasadena/ }).click();
+  await expect.element(page.getByRole("textbox", { name: "邮政编码" })).toHaveValue("91101");
+});
+
+test("contact edits preserve instructions and apartment edits restore only that unit's note", async () => {
+  const edit = page.getByRole("button", { name: "编辑地址", exact: true });
+  const drawer = page.getByRole("dialog", { name: "编辑地址" });
+  const save = drawer.getByRole("button", { name: "保存并继续" });
+  const unit = drawer.getByRole("textbox", { name: /公寓/ });
+  const note = page.getByText(/302 室门口/);
+  await page.getByRole("button", { name: /添加送货备注/ }).click();
+  await page.getByRole("textbox", { name: /送货备注/ }).fill("302 室门口");
+  await page.getByRole("button", { name: "保存并继续" }).click();
+  await edit.click();
+  await drawer.getByRole("textbox", { name: "电话号码" }).fill("7145550101");
+  await save.click();
+  await expect.element(edit).toHaveFocus();
+  await expect.element(note).toBeVisible();
+  await edit.click();
+  await unit.fill("Apt 303");
+  await save.click();
+  await expect.element(edit).toHaveFocus();
+  await expect.element(note).not.toBeInTheDocument();
+  await edit.click();
+  await unit.fill("Apt 302");
+  await save.click();
+  await expect.element(edit).toHaveFocus();
+  await expect.element(note).toBeVisible();
+});
+
+test.each(["shipping", "billing"])("country drafts stay isolated in the %s editor", async mode => {
+  const shipping = mode === "shipping";
+  const field = (name: string | RegExp) => page.getByRole("textbox", { name, exact: true });
+  const button = (name: string | RegExp) => page.getByRole("button", { name, exact: true });
+  const country = page.getByRole("combobox", { name: "国家" });
+  const changeCountry = async (name: string) => {
+    await country.click();
+    await page.getByRole("option", { name, exact: true }).click();
+    await expect.element(country).toHaveFocus();
+  };
+  if (shipping) {
+    await button("编辑地址").click();
+  } else {
+    await page.getByRole("radio", { name: "银行卡", exact: true }).click();
+    await button(/编辑信用卡 Visa/).click();
+    await page.getByRole("checkbox", { name: /作为账单地址/ }).click();
+    await field("名").fill("Jamie");
+    await field("姓").fill("Lin");
+    await page.getByRole("combobox", { name: "搜索地址" }).fill("92618");
+    await page.getByRole("option", { name: /Irvine/ }).click();
+  }
+  await field(/公寓/).fill("Apt 502");
+  await changeCountry("Canada");
+  for (const name of ["街道地址", /公寓/, "城市", "邮政编码"]) await expect.element(field(name)).toHaveValue("");
+  await button("保存并继续").click();
+  await expect.element(field("街道地址")).toHaveFocus();
+  await changeCountry("United States");
+  await expect.element(page.getByText("请输入街道地址")).not.toBeInTheDocument();
+  await expect.element(field(/公寓/)).toHaveValue("Apt 502");
+  await expect.element(field("城市")).toHaveValue("Irvine");
+  await expect.element(field("邮政编码")).toHaveValue("92618");
+  await field("邮政编码").fill("10001");
+  await button("保存并继续").click();
+  await expect.element(field("邮政编码")).toHaveFocus();
+  await expect.element(page.getByText(/10001.*New York, NY/)).toBeVisible();
+  await changeCountry("Canada");
+  await expect.element(page.getByText(/10001.*New York, NY/)).not.toBeInTheDocument();
+  await page.getByRole("combobox", { name: "搜索地址" }).fill("V6B1A1");
+  await page.getByRole("option", { name: /Vancouver/ }).click();
+  await changeCountry("United States");
+  await expect.element(field("街道地址")).toHaveValue("128 Maple Grove Drive");
+  await expect.element(field("邮政编码")).toHaveValue("10001");
+  await changeCountry("Canada");
+  await expect.element(field("街道地址")).toHaveValue("38 Harbour Lane");
+  await expect.element(field("邮政编码")).toHaveValue("V6B 1A1");
+  await expect.element(field(/公寓/)).toHaveValue("");
+  await expect.element(field(shipping ? /姓名/ : "名")).toHaveValue(shipping ? "Alex Chen" : "Jamie");
+  await button("保存并继续").click();
+  if (shipping) {
+    await expect.element(page.getByText(/Vancouver, BC V6B 1A1, Canada/)).toBeVisible();
+    await expect.element(page.getByText("$201.68")).toBeVisible();
+    await button("编辑地址").click();
+  } else {
+    await expect.element(page.getByText("$195.69")).toBeVisible();
+    await button("编辑银行卡").click();
+    await button(/编辑信用卡 Visa/).click();
+  }
+  await expect.element(field("城市")).toHaveValue("Vancouver");
+  await changeCountry("United States");
+  await expect.element(field("街道地址")).toHaveValue("");
+});
+
+test("correcting the city and region clears a known ZIP conflict without retyping the ZIP", async () => {
+  flushSync(() => root.render(<CheckoutPage key="us" locale="en" scenario="default" initialPayment="alipay" cartHref="#cart" />));
+  const edit = page.getByRole("button", { name: "Edit address" });
+  await edit.click();
+  const form = page.getByRole("dialog", { name: "Edit address" });
+  const zip = form.getByRole("textbox", { name: "ZIP code" });
+  const save = form.getByRole("button", { name: "Save and continue" });
+  const warning = form.getByText(/10001.*New York, NY/);
+  await zip.fill("10001");
+  await save.click();
+  await expect.element(zip).toHaveFocus();
+  await expect.element(warning).toBeVisible();
+  await form.getByRole("textbox", { name: "City" }).fill("New York");
+  await expect.element(warning).toBeVisible();
+  await form.getByRole("combobox", { name: "State", exact: true }).click();
+  await page.getByRole("option", { name: "NY", exact: true }).click();
+  await expect.element(warning).not.toBeInTheDocument();
+  await expect.element(zip).not.toHaveAttribute("aria-invalid", "true");
+  await save.click();
+  await expect.element(edit).toHaveFocus();
+  await expect.element(page.getByText(/New York, NY 10001/)).toBeVisible();
+  await expect.element(page.getByRole("radio", { name: /Local Express/ })).toBeDisabled();
+});
+
+test("an inactive country draft is protected on dismiss and discarded on explicit cancel", async () => {
+  const edit = page.getByRole("button", { name: "编辑地址", exact: true });
+  const drawer = page.getByRole("dialog", { name: "编辑地址" });
+  const switchTo = async (name: string) => {
+    await drawer.getByRole("combobox", { name: "国家" }).click();
+    await page.getByRole("option", { name }).click();
+  };
+  const street = drawer.getByRole("textbox", { name: "街道地址" });
+  await edit.click();
+  await switchTo("Canada");
+  await street.fill("Unit test lane");
+  await switchTo("United States");
+  await userEvent.keyboard("{Escape}");
+  await page.getByRole("button", { name: "继续编辑" }).click();
+  await switchTo("Canada");
+  await expect.element(street).toHaveValue("Unit test lane");
+  await drawer.getByRole("button", { name: "取消" }).click();
+  await expect.element(edit).toHaveFocus();
+  await edit.click();
+  await switchTo("Canada");
+  await expect.element(street).toHaveValue("");
+  await switchTo("United States");
+  await userEvent.keyboard("{Escape}");
+  await expect.element(edit).toHaveFocus();
+});
+
+test("a Canadian billing address starts with the shipping country and keeps Escape inside the card editor", async () => {
+  await page.viewport(1024, 720);
+  flushSync(() => root.render(<CheckoutPage key="canada" locale="zh" scenario="canada" initialPayment="card" cartHref="#cart" />));
+  const trigger = page.getByRole("button", { name: /编辑信用卡 Visa/ });
+  await trigger.click();
+  await page.getByRole("checkbox", { name: "使用收货地址作为账单地址" }).click();
+  const country = page.getByRole("combobox", { name: "国家" });
+  await expect.element(country.getByText("Canada")).toBeVisible();
+  await expect.element(page.getByRole("combobox", { name: "省或地区" })).not.toHaveTextContent("BC");
+  await country.click();
+  await page.getByRole("option", { name: "United States" }).click();
+  await expect.element(page.getByRole("combobox", { name: "州", exact: true })).not.toHaveTextContent("CA");
+  await userEvent.keyboard("{Enter}");
+  await expect.element(page.getByRole("option", { name: "Canada" })).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(country).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(trigger).toHaveFocus();
+  await expect.element(page.getByText("$201.68")).toBeVisible();
+});
+
+test("gift options restore the trigger on cancel and allow keyboard editing", async () => {
+  const toggle = page.getByRole("checkbox", { name: "设为礼物" });
+  await toggle.click();
+  await page.getByRole("button", { name: "取消" }).click();
+  await expect.element(toggle).not.toBeChecked();
+  await expect.element(toggle).toHaveFocus();
+  await userEvent.keyboard(" ");
+  await page.getByRole("checkbox", { name: /发送邮件/ }).click();
+  await page.getByRole("button", { name: "保存", exact: true }).click();
+  const edit = page.getByRole("button", { name: "编辑送礼信息" });
+  await edit.click();
+  const message = page.getByRole("textbox", { name: "赠言" });
+  await expect.element(message).not.toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(edit).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(message).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(edit).toHaveFocus();
+});
+
+test("checkout coupon drawer shows the terms and discards drafts on cancel and close", async () => {
+  await page.viewport(1024, 640);
+  const edit = page.getByRole("button", { name: "编辑优惠券" });
+  const drawer = page.getByRole("dialog", { name: "优惠券" });
+  const active = drawer.getByRole("checkbox", { name: /20% OFF/ });
+  await edit.click();
+  await expect.element(drawer.getByText("亚米自营商品通用，特殊商品除外")).toBeVisible();
+  await expect.element(drawer.getByText("有效期至 01/01/2028 16:00")).toBeVisible();
+  for (const name of ["取消", "关闭"]) {
+    await expect.element(active).toBeChecked();
+    await drawer.getByRole("checkbox", { name: /满 \$100/ }).click();
+    await expect.element(drawer.getByText(/\$233\.86/)).toBeVisible();
+    const cancel = drawer.getByRole("button", { name });
+    expect(cancel.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(640);
+    await cancel.click();
+    await expect.element(edit).toHaveFocus();
+    await expect.element(page.getByText("$195.69")).toBeVisible();
+    await userEvent.keyboard("{Enter}");
+  }
+  await expect.element(active).toBeChecked();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(edit).toHaveFocus();
+});
+
+test("points help uses a right drawer, restores keyboard focus and never toggles ineligible points", async () => {
+  const help = page.getByRole("button", { name: "查看积分帮助" });
+  await help.click();
+  const drawer = page.getByRole("dialog", { name: "积分规则说明" });
+  await expect.element(drawer.getByText(/会员等级/)).toBeVisible();
+  expect(drawer.element().getBoundingClientRect().width).toBe(480);
+  await userEvent.keyboard("{Escape}");
+  await expect.element(help).toHaveFocus();
+  await expect.element(page.getByRole("checkbox", { name: /不足200积分/ })).not.toBeChecked();
+  await expect.element(page.getByText("$195.69")).toBeVisible();
+});
+
+test("restoring payment methods keeps the focused gift checkbox in view on a short desktop", async () => {
+  await page.viewport(1280, 720);
+  flushSync(() => root.render(<CheckoutPage key="covered" locale="zh" scenario="high-balance" initialPayment="paypal" cartHref="#cart" />));
+  const gift = page.getByRole("checkbox", { name: /礼品卡余额/ });
+  await page.getByRole("checkbox", { name: /19269 积分/ }).click();
+  await gift.click();
+  await expect.element(page.getByRole("radio", { name: "PayPal" })).toBeChecked();
+  await expect.element(gift).toHaveFocus();
+  expect(gift.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(innerHeight);
+  await userEvent.keyboard(" ");
+  await expect.element(page.getByRole("button", { name: "提交订单" })).toBeVisible();
+  await expect.element(gift).toHaveFocus();
+  expect(gift.element().getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
+});
+
+test("the package drawer keeps the package amount visible as its items scroll", async () => {
+  await page.viewport(1024, 640);
+  const items = page.getByRole("button", { name: "包裹 1，查看11 件商品" });
+  await items.hover();
+  const button = items.element();
+  await Promise.all(button.getAnimations().map(animation => animation.finished));
+  expect(getComputedStyle(button).backgroundColor).toMatch(/^rgba\(\d+, \d+, \d+, 0\)$/);
+  await items.click();
+  const drawer = page.getByRole("dialog", { name: "商品清单" });
+  const total = drawer.getByText("包裹商品金额 · 11 件商品");
+  await expect.element(total).toBeVisible();
+  const body = drawer.element().querySelector<HTMLElement>("[data-drawer-content]")!;
+  expect(body.scrollWidth).toBeLessThanOrEqual(body.clientWidth);
+  body.scrollTop = body.scrollHeight;
+  expect(body.scrollTop).toBeGreaterThan(0);
+  expect(total.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(innerHeight);
+  const last = drawer.getByRole("listitem").elements().at(-1)!;
+  expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(total.element().getBoundingClientRect().top);
+  await userEvent.keyboard("{Escape}");
+  await expect.element(items).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(drawer.getByRole("button", { name: "关闭" })).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(items).toHaveFocus();
+});

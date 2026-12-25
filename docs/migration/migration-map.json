@@ -99,7 +99,7 @@
       "sourceSha256": "3b2f5b6f4971c5e6849952bc489d67f852ec61629a2cf3c5ae58edf9570e3458",
       "disposition": "migrated",
       "destination": "packages/design-system/assets/icons/README.md",
-      "destinationSha256": "e22cc353eee0d73ce09d1af01d1667f12693e47b8d0eeafd3cc69f7bf878f29b"
+      "destinationSha256": "a3a9074ef7792b608a99de96303d34d5c089938ef1edb64a386a4bd9ad7a5f86"
     },
     {
       "source": "assets/icons/action/arrow-left.svg",
@@ -680,7 +680,7 @@
       "sourceSha256": "5b66c99a250c9e188e3b9f330ecb172c08db3a9dcc103f4eabbde14bebfed502",
       "disposition": "migrated",
       "destination": "packages/design-system/assets/icons/icons.meta.json",
-      "destinationSha256": "0d214d1f1e325d3a7e64d03bffdb0dbbbcb72790f80f336f9eab6c0ba46a97bb"
+      "destinationSha256": "909e987bce6076b888e29912154622534a1b28b86e9319e0f032cb69300c4472"
     },
     {
       "source": "assets/icons/social-monochrome/facebook.svg",

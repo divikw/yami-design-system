@@ -35,6 +35,8 @@ export interface CartCoupon {
   title: string;
   description: string;
   minSubtotalCents: number;
+  /** For seller-specific offers, only this part of the basket counts toward the minimum. */
+  qualifyingSubtotalCents?: number;
   discountCents: number;
   /** Localized display date supplied by the fixture or host. */
   validUntil?: string;
@@ -48,6 +50,9 @@ export interface CartPageProps {
   initialSavedItems: CartItemData[];
   /** Reports the demonstration basket to a host that persists it across pages. */
   onCartChange?: (items: CartItemData[], savedItems: CartItemData[]) => void;
+  /** Desktop hosts can continue to checkout and share the committed coupon. */
+  onCheckout?: () => void;
+  couponSelection?: { id: string | null; saved: string[]; onChange: (id: string | null, saved: string[]) => void };
   recommendations: CartItemData[];
   history: CartItemData[];
   favorites: CartItemData[];

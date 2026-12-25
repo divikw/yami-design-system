@@ -3,7 +3,7 @@
 import { forwardRef, useId, useRef, useState } from "react";
 import { Button, ButtonGroup, ButtonLink, Checkbox, Coupon, Input, QuantitySelect } from "@yami/design-system";
 import type { CartCoupon, CartItemData, CartLocale, CartMerchant } from "./CartPage.types";
-import { type calculateCartTotals, formatCartMoney as money } from "./cart-totals";
+import { type calculateCartTotals, couponApplies, formatCartMoney as money } from "./cart-totals";
 import { cartGuarantees, cartPaymentMarks, cartProtectionDetails, cartSecurityCertifications } from "./fixtures";
 import { text } from "./CartPage.copy";
 import styles from "./CartPage.module.css";
@@ -18,10 +18,23 @@ export const CartAddNotice = forwardRef<HTMLDivElement, { item: CartItemData; lo
   </div>;
 });
 
-export function CouponCodeForm({ locale, onRedeem, compact = false, embeddedAction = false }: { locale: CartLocale; onRedeem: (code: string) => string; compact?: boolean; embeddedAction?: boolean }) {
+export function CouponCodeForm({ locale, onRedeem, appliedCode, applicableCoupons, compact = false, embeddedAction = false }: {
+  locale: CartLocale; onRedeem: (code: string) => string; appliedCode?: string; compact?: boolean; embeddedAction?: boolean;
+  applicableCoupons?: CartCoupon[];
+}) {
   const t = text[locale];
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
+  const [previousCode, setPreviousCode] = useState(appliedCode);
+  // A different coupon may have been committed in the other view. Keep this input mounted for keyboard redemption.
+  if (previousCode !== appliedCode) {
+    setPreviousCode(appliedCode);
+    if (code.trim().toUpperCase() !== appliedCode) setCode("");
+    setError("");
+  } else if (error && applicableCoupons?.some(coupon => coupon.code.toUpperCase() === code.trim().toUpperCase())) {
+    // The basket can qualify an earlier attempt. Only an explicit redemption changes the applied coupon.
+    setError("");
+  }
   const codeId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   return <form
@@ -61,11 +74,11 @@ export function CartRow({ item, locale, onSelect, onQuantity, onRemove, onSave, 
     {onSelect ? <label className={styles.itemCheck}><Checkbox checked={item.selected} onCheckedChange={onSelect} /><span className={styles.srOnly}>{t.select} {item.title}</span></label> : null}
     <div className={styles.rowContent}>
       <div className={styles.productGroup} data-slot="cart-product-group">
-        {available ? <a className={styles.itemImage} href={item.href} aria-label={item.title}><img src={item.image} alt="" width={100} height={100} loading="lazy" /></a>
+        {available && item.href ? <a className={styles.itemImage} href={item.href} aria-label={item.title}><img src={item.image} alt="" width={100} height={100} loading="lazy" /></a>
           : <div className={styles.itemImage}><img src={item.image} alt="" width={100} height={100} loading="lazy" /></div>}
         <div className={styles.productDetails} data-slot="cart-product-details">
           <div className={styles.itemInfo}>
-            <h3>{available ? <a href={item.href}><span>{item.title}</span></a> : <span>{item.title}</span>}</h3>
+            <h3>{available && item.href ? <a href={item.href}><span>{item.title}</span></a> : <span>{item.title}</span>}</h3>
             {item.attributes.map((attribute) => <p className={styles.attribute} key={attribute}>{attribute}</p>)}
             {item.lowStock && available ? <p className={`${styles.attention} ${styles.stockInfo}`}>{t.shortage}</p> : null}
           </div>
@@ -123,7 +136,7 @@ export function CartCoupons({ locale, coupons, couponId, subtotalCents, quantity
   mobile?: boolean;
 }) {
   const t = text[locale];
-  const eligible = coupons.filter((entry) => quantity > 0 && subtotalCents >= entry.minSubtotalCents);
+  const eligible = coupons.filter((entry) => quantity > 0 && couponApplies(entry, subtotalCents));
   return <div className={styles.couponContent}>{!mobile && <p>{t.couponHint}</p>}<CouponCodeForm locale={locale} onRedeem={onRedeem} compact embeddedAction={mobile} />
     {eligible.length === 0 ? <p className={styles.drawerEmpty}>{t.noCoupons}</p> : <ul className={styles.couponList} aria-label={t.availableCoupons}>{eligible.map((entry) => <li key={entry.id}>
       <Coupon title={entry.title} description={entry.description} validity={entry.validUntil ? `${t.validUntil} ${entry.validUntil}` : undefined}
