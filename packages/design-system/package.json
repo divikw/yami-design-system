@@ -23,7 +23,7 @@
     "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@base-ui/react": "1.9.0",
+    "@base-ui/react": "1.10.0",
     "@fontsource-variable/source-serif-4": "5.3.2",
     "@fontsource/noto-serif-sc": "5.3.2",
     "react": "19.3.1",
