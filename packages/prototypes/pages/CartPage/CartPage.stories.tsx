@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { CartPage } from "./CartPage";
+import { CartCheckoutPreview } from "../CheckoutPage/CartCheckoutPreview";
 import { createCartPageFixture } from "./fixtures";
 import type { CartLocale, CartPageProps } from "./CartPage.types";
 
@@ -9,7 +10,7 @@ type Scenario = "default" | "selected" | "empty" | "loading" | "error" | "long" 
 type View = "cart" | "reorder" | "saved" | "coupons" | "unavailable" | "protection" | "summary";
 type Account = "scenario" | "guest" | "signed-in";
 type CartStoryArgs = CartPageProps & { scenario: Scenario; view: View; account: Account };
-function Demo({ locale, scenario = "default", view = "cart", account = "scenario" }: { locale: CartLocale; scenario?: Scenario; view?: View; account?: Account }) {
+function Demo({ locale, scenario = "default", view = "cart", account = "scenario", connected }: { locale: CartLocale; scenario?: Scenario; view?: View; account?: Account; connected?: boolean }) {
   const [failed, setFailed] = useState(scenario === "error");
   const signedIn = account === "scenario" ? scenario !== "empty" : account === "signed-in";
   const fixture = createCartPageFixture(locale);
@@ -18,8 +19,17 @@ function Demo({ locale, scenario = "default", view = "cart", account = "scenario
   if (scenario === "empty") fixture.initialItems = [];
   if (scenario === "no-coupons") fixture.coupons = [];
   if (scenario === "long") fixture.initialItems = Array.from({ length: 8 }, (_, index) => fixture.initialItems.filter((item) => item.availability === "available").map((item) => ({ ...item, id: `${item.id}-${index}` }))).flat();
-  return <CartPage {...fixture} signedIn={signedIn} initialPageTab={view === "reorder" ? "reorder" : "cart"} initialCollection={view === "saved" ? "saved" : "recommended"}
-    initialDrawer={view === "coupons" || view === "unavailable" || view === "protection" || view === "summary" ? view : null} loading={scenario === "loading"} error={failed ? locale === "zh" ? "购物车加载失败，请重试" : "Could not load your cart. Try again." : undefined} onRetry={() => setFailed(false)} />;
+  const props: CartPageProps = {
+    ...fixture, signedIn, initialPageTab: view === "reorder" ? "reorder" : "cart",
+    initialCollection: view === "saved" ? "saved" : "recommended",
+    initialDrawer: view === "coupons" || view === "unavailable" || view === "protection" || view === "summary" ? view : null,
+    loading: scenario === "loading", error: failed ? locale === "zh" ? "购物车加载失败，请重试" : "Could not load your cart. Try again." : undefined,
+    onRetry: () => setFailed(false),
+  };
+  if (!connected || !signedIn) return <CartPage {...props} />;
+  return <CartCheckoutPreview cart={props} checkout={{
+    locale, scenario: "default", initialPayment: "alipay", cartHref: `./?path=/story/yami-pages-cart--pc&globals=locale:${locale}`,
+  }} />;
 }
 const meta = {
   id: "yami-pages-cart",
@@ -35,7 +45,7 @@ const meta = {
   },
   render: ({ scenario, view, account }, { globals }) => <Demo key={`${globals.locale}-${scenario}-${view}-${account}`} locale={globals.locale === "en" ? "en" : "zh"} scenario={scenario} view={view} account={account} />,
   parameters: { layout: "fullscreen", controls: { include: ["scenario", "view", "account"] }, docs: {
-    description: { component: "**Draft · 草稿**：基于 2026-10-13 线上 PC 购物车观察的响应式原型。商品图片和可见价格为来源快照；库存、数量、优惠券和集合是可重复的示例数据，所有操作仅在本次预览内生效。Mobile 参考 Figma Cart / Reorder App 方案；购买次数与分类为本地示例。去结算打开订单摘要，不提交订单。" },
+    description: { component: "**Draft · 草稿**：基于 2026-10-13 线上 PC 购物车观察的响应式原型。商品图片和可见价格为来源快照；库存、数量、优惠券和集合是可重复的示例数据，所有操作仅在本次预览内生效。Mobile 参考 Figma Cart / Reorder App 方案；购买次数与分类为本地示例。PC 去结算进入本地结算页，Mobile 打开订单摘要，均不提交真实订单。" },
     story: { inline: false, height: "1200px" },
   } },
   globals: { theme: "light", viewport: { value: "yamiDesktopLg", isRotated: false } },
@@ -47,6 +57,8 @@ function renderScenario(scenario: Scenario): NonNullable<Story["render"]> {
   return (_args, { globals }) => <Demo key={`${globals.locale}-${scenario}`} locale={globals.locale === "en" ? "en" : "zh"} scenario={scenario} />;
 }
 export const PC: Story = {
+  render: ({ scenario, view, account }, { globals }) => <Demo connected key={`${globals.locale}-${scenario}-${view}-${account}`}
+    locale={globals.locale === "en" ? "en" : "zh"} scenario={scenario} view={view} account={account} />,
   tags: ["figma-desktop"], argTypes: { view: { options: ["cart", "saved", "coupons", "unavailable", "protection", "summary"] } } };
 export const Mobile: Story = {
   tags: ["figma-mobile"], globals: { viewport: { value: "yamiMobile", isRotated: false } } };
@@ -101,14 +113,14 @@ export const Interaction: Story = { tags: ["!dev", "!autodocs"], render: () => <
     await userEvent.click(summary.getByRole("button", { name: "Redeem" }));
     await expect(summary.getByText("$283.67")).toBeVisible();
     await userEvent.click(canvas.getByRole("combobox", { name: `${first.title} quantity` }));
-    await userEvent.click(await within(canvasElement.ownerDocument.body).findByRole("option", { name: "2", exact: true }));
+    await userEvent.click(await within(canvasElement.ownerDocument.body).findByRole("option", { name: "2" }));
     await expect(summary.getByText("$413.66")).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: `Save for later ${first.title}`, exact: true }));
+    await userEvent.click(canvas.getByRole("button", { name: `Save for later ${first.title}` }));
     await expect(summary.getByText("$153.68")).toBeVisible();
     await userEvent.click(canvas.getByRole("tab", { name: "Save for later (3)" }));
     const savedPanel = canvas.getByRole("tabpanel", { name: "Save for later (3)" });
-    await expect(within(savedPanel).getAllByRole("link", { name: first.title, exact: true })).toHaveLength(2);
-    await userEvent.click(within(savedPanel).getByRole("button", { name: `Move to cart ${first.title}`, exact: true }));
+    await expect(within(savedPanel).getAllByRole("link", { name: first.title })).toHaveLength(2);
+    await userEvent.click(within(savedPanel).getByRole("button", { name: `Move to cart ${first.title}` }));
     await expect(canvas.getByRole("checkbox", { name: `Select ${first.title}` })).not.toBeChecked();
     await expect(canvas.getByRole("combobox", { name: `${first.title} quantity` })).toHaveTextContent("2");
     await userEvent.click(canvas.getByRole("button", { name: "View all Unavailable items" }));

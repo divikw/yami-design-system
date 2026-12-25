@@ -7,7 +7,7 @@ import {
   TabBar, Tabs, TabsContent, TabsList, TabsTrigger,
 } from "@yami/design-system";
 import type { CartItemData, CartPageProps } from "./CartPage.types";
-import { calculateCartTotals, formatCartMoney as money } from "./cart-totals";
+import { calculateCartTotals, couponApplies, formatCartMoney as money } from "./cart-totals";
 import { cartGuarantees, cartPaymentMarks } from "./fixtures";
 import styles from "./CartPage.module.css";
 import { text } from "./CartPage.copy";
@@ -25,7 +25,7 @@ const mobileIcons = {
 
 type RowFeedback = { item: CartItemData; index: number; action: "removed" | "saved" };
 
-export function CartPage({ locale, header, footer, merchants, initialItems, initialSavedItems, onCartChange, recommendations, history, favorites, reorderItems = [], frequentlyBoughtItems = [], coupons, signedIn = true, loading = false, error, onRetry, initialPageTab = "cart", initialCollection = "recommended", initialDrawer = null }: CartPageProps) {
+export function CartPage({ locale, header, footer, merchants, initialItems, initialSavedItems, onCartChange, onCheckout, couponSelection, recommendations, history, favorites, reorderItems = [], frequentlyBoughtItems = [], coupons, signedIn = true, loading = false, error, onRetry, initialPageTab = "cart", initialCollection = "recommended", initialDrawer = null }: CartPageProps) {
   const t = text[locale];
   const [mobile, setMobile] = useState(false);
   const desktopHeaderRef = useRef<HTMLDivElement>(null);
@@ -68,8 +68,15 @@ export function CartPage({ locale, header, footer, merchants, initialItems, init
   const [signInOpen, setSignInOpen] = useState(requiresSignIn);
   const [drawer, setDrawer] = useState<Exclude<CartPageProps["initialDrawer"], undefined>>(requiresSignIn ? null : initialDrawer);
   const [checkoutError, setCheckoutError] = useState(false);
-  const [couponId, setCouponId] = useState<string | null>(null);
+  const [localCouponId, setCouponId] = useState<string | null>(null);
+  const couponId = signedIn && couponSelection ? couponSelection.id : localCouponId;
   const [draftCouponId, setDraftCouponId] = useState<string | null>(null);
+  const [draftSaved, setDraftSaved] = useState(() => couponSelection?.saved ?? coupons.map(entry => entry.id));
+  // Leaving the cart Activity also dismisses any uncommitted drawer selection.
+  const connected = Boolean(onCheckout);
+  useLayoutEffect(() => {
+    if (connected) return () => setDrawer(null);
+  }, [connected]);
   const [notice, setNotice] = useState<{ message: string; drawer: typeof drawer; item?: CartItemData }>({ message: "", drawer: null });
   const [feedback, setFeedback] = useState<RowFeedback | null>(null);
   const [notifications, setNotifications] = useState<string[]>([]);
@@ -77,7 +84,10 @@ export function CartPage({ locale, header, footer, merchants, initialItems, init
   const unavailable = items.filter((item) => item.availability !== "available");
   const coupon = coupons.find((entry) => entry.id === couponId);
   const totals = calculateCartTotals(items, merchants, coupon);
-  const eligibleCoupons = coupons.filter((entry) => totals.quantity > 0 && totals.subtotalCents >= entry.minSubtotalCents);
+  const savedCoupons = couponSelection?.saved ?? coupons.map(entry => entry.id);
+  const applicable = coupons.filter((entry) => totals.quantity > 0 && couponApplies(entry, totals.subtotalCents));
+  const eligibleCoupons = applicable.filter(entry => savedCoupons.includes(entry.id));
+  const validDraft = !draftCouponId || applicable.some(entry => entry.id === draftCouponId);
   const cartQuantity = available.reduce((sum, item) => sum + item.quantity, 0);
   const merchantCount = merchants.filter((merchant) => available.some((item) => item.merchantId === merchant.id)).length;
   const itemCountLabel = (count: number) => `${count} ${locale === "en" && count === 1 ? "item" : t.items}`;
@@ -141,20 +151,26 @@ export function CartPage({ locale, header, footer, merchants, initialItems, init
     setItems((current) => current.filter((entry) => entry.id !== item.id));
     showItemFeedback(item, "removed");
   }
-  function applyCoupon(id: string | null) {
+  function applyCoupon(id: string | null, saved = savedCoupons) {
     if (!signedIn) { setSignInOpen(true); return; }
     setFeedback(null);
-    setCouponId(id);
+    if (couponSelection) couponSelection.onChange(id, id && !saved.includes(id) ? [...saved, id] : saved);
+    else setCouponId(id);
     showNotice("");
   }
   function openCoupons() {
+    setDraftSaved(savedCoupons);
     setDraftCouponId(eligibleCoupons.some((entry) => entry.id === couponId) ? couponId : null);
     setDrawer("coupons");
   }
   function saveCoupons() {
-    if (draftCouponId && !eligibleCoupons.some((entry) => entry.id === draftCouponId)) return;
-    if (draftCouponId !== couponId) applyCoupon(draftCouponId);
+    if (!validDraft) return;
+    if (draftCouponId !== couponId || draftSaved.length > savedCoupons.length) applyCoupon(draftCouponId, draftSaved);
     closeDrawer();
+  }
+  function redeemDraft(id: string) {
+    setDraftSaved(current => current.includes(id) ? current : [...current, id]);
+    setDraftCouponId(id);
   }
   function saveItem(item: CartItemData) {
     if (!signedIn) { setSignInOpen(true); return; }
@@ -180,7 +196,7 @@ export function CartPage({ locale, header, footer, merchants, initialItems, init
     if (!signedIn) { setSignInOpen(true); return ""; }
     const found = coupons.find((entry) => entry.code.toUpperCase() === code.toUpperCase());
     if (!found) return t.couponInvalid;
-    if (totals.quantity === 0 || totals.subtotalCents < found.minSubtotalCents) return `${t.condition} · ${money(found.minSubtotalCents)}`;
+    if (!applicable.includes(found)) return found.minSubtotalCents ? `${t.condition} · ${money(found.minSubtotalCents)}` : t.condition;
     select(found.id);
     return "";
   }
@@ -220,7 +236,7 @@ export function CartPage({ locale, header, footer, merchants, initialItems, init
           <ul className={styles.guarantees}>{cartGuarantees.map((guarantee) => <li key={guarantee.en}><Button className={styles.guaranteeAction} variant="tertiary" size="sm" aria-haspopup="dialog" onClick={() => setDrawer("protection")} leftIcon={<img src={`https://cdn.yamibuy.net/mkt/${guarantee.image}_0x0.png`} alt="" width={20} height={20} />}>{mobile && locale === "en" && guarantee === cartGuarantees[0] ? "Global & Secure Payments" : guarantee[locale]}</Button></li>)}</ul>
           {!mobile ? <Button className={styles.learnLink} variant="tertiary" size="sm" aria-haspopup="dialog" onClick={() => setDrawer("protection")}>{t.learn}</Button> : null}
         </section>;
-  const couponSection = <section className={styles.couponSection}><h2>{t.coupons}</h2>{!mobile ? <CouponCodeForm locale={locale} onRedeem={redeem} /> : null}
+  const couponSection = <section className={styles.couponSection}><h2>{t.coupons}</h2>{!mobile ? <CouponCodeForm locale={locale} onRedeem={redeem} appliedCode={couponSelection && coupon?.code} applicableCoupons={applicable} /> : null}
           {signedIn ? <div className={styles.sectionHeader}><span>{coupon ? coupon.title : eligibleCoupons.length > 0 ? locale === "zh" ? `${eligibleCoupons.length} 张可用优惠券` : `${eligibleCoupons.length} available ${eligibleCoupons.length === 1 ? "coupon" : "coupons"}` : t.noCoupons}</span><Button className={`${styles.actionLink} ${styles.couponAction}`} size="md" variant="tertiary" aria-label={`${t.edit} ${t.coupons}`} aria-haspopup="dialog" onClick={openCoupons}>{t.edit}</Button></div>
             : <p className={styles.couponSignIn}><Button className={`${styles.actionLink} ${styles.signInLink}`} variant="tertiary" size="sm" aria-haspopup="dialog" onClick={() => setSignInOpen(true)}>{t.emptyLogin}</Button>{" "}{t.signInCoupons}</p>}
           {coupon && totals.discountCents === 0 ? <p className={styles.attention}>{t.couponSelected}</p> : null}
@@ -231,9 +247,17 @@ export function CartPage({ locale, header, footer, merchants, initialItems, init
   }
 
 
+  function checkout(inSummary: boolean) {
+    if (!signedIn) {
+      if (inSummary) closeDrawer();
+      setSignInOpen(true);
+    } else if (totals.quantity === 0) setCheckoutError(true);
+    else if (!mobile && onCheckout) onCheckout();
+    else setDrawer("summary");
+  }
   function renderCheckoutBar(inSummary = false) {
     return <div className={styles.checkoutBar} data-slot="cart-checkout-bar" hidden={mobileSummaryOpen && !inSummary}>
-          {mobile ? <><label className={styles.checkoutAll}><Checkbox checked={allSelected} onCheckedChange={selectAll} /><span>{locale === "zh" ? t.all : "All"}</span></label><Button className={styles.checkoutTotal} variant="tertiary" aria-label={`${t.details} ${money(totals.totalCents)}`} aria-haspopup="dialog" aria-expanded={mobileSummaryOpen} onClick={() => mobileSummaryOpen ? closeDrawer() : setDrawer("summary")}><span><small>{inSummary ? t.orderSubtotal : t.estimated}</small> <strong>{money(totals.totalCents)}</strong><span className={styles.totalChevron} aria-hidden="true" /></span><small>{totals.quantity === 0 ? "" : totals.shippingCents === 0 ? t.free : `${t.shipping} ${money(totals.shippingCents)}`}</small></Button></> : null}{checkoutError && totals.quantity === 0 ? <p className={styles.checkoutHint} role="alert">{t.choose}</p> : null}<Button variant="emphasis" size="lg" form="full" onClick={() => { if (!signedIn) { if (inSummary) closeDrawer(); setSignInOpen(true); return; } if (totals.quantity === 0) { setCheckoutError(true); return; } setDrawer("summary"); }}>{t.checkout}{totals.quantity > 0 && !inSummary ? ` (${totals.quantity})` : ""}</Button></div>;
+          {mobile ? <><label className={styles.checkoutAll}><Checkbox checked={allSelected} onCheckedChange={selectAll} /><span>{locale === "zh" ? t.all : "All"}</span></label><Button className={styles.checkoutTotal} variant="tertiary" aria-label={`${t.details} ${money(totals.totalCents)}`} aria-haspopup="dialog" aria-expanded={mobileSummaryOpen} onClick={() => mobileSummaryOpen ? closeDrawer() : setDrawer("summary")}><span><small>{inSummary ? t.orderSubtotal : t.estimated}</small> <strong>{money(totals.totalCents)}</strong><span className={styles.totalChevron} aria-hidden="true" /></span><small>{totals.quantity === 0 ? "" : totals.shippingCents === 0 ? t.free : `${t.shipping} ${money(totals.shippingCents)}`}</small></Button></> : null}{checkoutError && totals.quantity === 0 ? <p className={styles.checkoutHint} role="alert">{t.choose}</p> : null}<Button variant="emphasis" size="lg" form="full" onClick={() => checkout(inSummary)}>{t.checkout}{totals.quantity > 0 && !inSummary ? ` (${totals.quantity})` : ""}</Button></div>;
   }
   function renderAppNavigation(inSummary = false) {
     return <TabBar data-slot="cart-app-navigation" hidden={mobileSummaryOpen && !inSummary} className={styles.appNavigation}
@@ -381,9 +405,11 @@ export function CartPage({ locale, header, footer, merchants, initialItems, init
     <Drawer className={`${styles.cartDrawer} ${drawer === "protection" ? styles.protectionDrawer : drawer === "unavailable" ? styles.unavailableDrawer : drawer === "coupons" ? styles.couponDrawer : drawer === "summary" ? styles.summaryDrawer : ""}`} open={drawer !== null && (signedIn || drawer !== "coupons")} title={mobileSummaryOpen ? t.orderDetails : drawer ? drawerTitles[drawer] : ""} lang={locale} size={mobileSummaryOpen ? "content" : drawer === "coupons" ? "half" : "full"} closeLabel={t.close} onClose={closeDrawer}
       description={mobile && drawer === "coupons" ? t.couponHint : undefined}
       onAfterClose={() => { if (restoreTitleRef.current) { (mobile ? mobileCartTabRef.current : titleRef.current)?.focus({ preventScroll: true }); restoreTitleRef.current = false; } }}
-      footer={mobileSummaryOpen ? <>{renderCheckoutBar(true)}{renderAppNavigation(true)}</> : drawer === "coupons" ? <CartCouponActions locale={locale} onSave={saveCoupons} disabled={Boolean(draftCouponId && !eligibleCoupons.some((entry) => entry.id === draftCouponId))} /> : drawer === "protection" || drawer === "unavailable" ? undefined : <div className={styles.drawerFooter}><Button size="lg" form="full" onClick={closeDrawer}>{drawer === "summary" ? t.back : t.done}</Button></div>}>
+      footer={mobileSummaryOpen ? <>{renderCheckoutBar(true)}{renderAppNavigation(true)}</> : drawer === "coupons" ? <CartCouponActions locale={locale} onSave={saveCoupons} disabled={!validDraft} /> : drawer === "protection" || drawer === "unavailable" ? undefined : <div className={styles.drawerFooter}><Button size="lg" form="full" onClick={closeDrawer}>{drawer === "summary" ? t.back : t.done}</Button></div>}>
       {notice.message && drawer && notice.drawer === drawer ? <div className={styles.drawerNotice}><p role="status">{notice.message}</p></div> : null}
-      {drawer === "coupons" ? <CartCoupons locale={locale} coupons={coupons} couponId={draftCouponId} subtotalCents={totals.subtotalCents} quantity={totals.quantity} mobile={mobile} onRedeem={(code) => redeem(code, setDraftCouponId)} onSelect={setDraftCouponId} /> : null}
+      {drawer === "coupons" ? <CartCoupons locale={locale} coupons={couponSelection ? coupons.filter(entry => draftSaved.includes(entry.id)) : coupons}
+        couponId={draftCouponId} subtotalCents={totals.subtotalCents} quantity={totals.quantity} mobile={mobile}
+        onRedeem={(code) => redeem(code, redeemDraft)} onSelect={setDraftCouponId} /> : null}
       {drawer === "unavailable" ? unavailable.length === 0 ? <p ref={emptyDrawerRef} tabIndex={-1} className={styles.drawerEmpty}>{t.unavailableEmpty}</p> : <ul className={styles.itemList}>{unavailableRows}</ul> : null}
       {drawer === "protection" ? <CartProtectionDetails locale={locale} /> : null}
       {drawer === "summary" ? mobile ? <CartOrderDetails locale={locale} items={items} merchants={merchants} totals={totals} /> : <><p>{t.selected} {itemCountLabel(totals.quantity)}</p><ul className={styles.orderItems}>{available.filter((item) => item.selected).map((item) => <li key={item.id}><span>{item.title}<small>× {item.quantity}</small></span><strong>{money(item.priceCents * item.quantity)}</strong></li>)}</ul>

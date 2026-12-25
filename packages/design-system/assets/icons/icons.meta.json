@@ -16,7 +16,7 @@
       "canvas": 24
     },
     "base": {
-      "count": 46,
+      "count": 47,
       "canvas": 24
     },
     "category": {
@@ -392,6 +392,14 @@
       "width": 24,
       "height": 24,
       "sha1": "44a7f35c34"
+    },
+    {
+      "name": "gifting",
+      "category": "base",
+      "path": "assets/icons/base/gifting.png",
+      "width": 24,
+      "height": 24,
+      "sha1": "006842fca4"
     },
     {
       "name": "image",

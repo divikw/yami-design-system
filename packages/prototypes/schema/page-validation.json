@@ -10,8 +10,8 @@
     "schemaVersion": { "const": 1 },
     "pages": {
       "type": "array",
-      "minItems": 9,
-      "maxItems": 9,
+      "minItems": 10,
+      "maxItems": 10,
       "items": { "$ref": "#/$defs/page" }
     }
   },
