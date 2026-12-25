@@ -205,6 +205,35 @@ test("H5 mode also adapts imported cart pages without affecting standalone Story
   await expect(frame.locator('[data-slot="cart-app-navigation"]')).toBeVisible();
 });
 
+for (const variant of ["v1", "v2"]) test(`H5 PDP ${variant} keeps the app prompt above checkout and opens the welcome offer`, async ({ page, context }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto(`/design?project=h5-pdp&variant=${variant}&viewport=375&locale=en`);
+  await expectSafariFrame(page);
+  const frame = page.frameLocator("#canvas-preview");
+  const offer = frame.getByRole("link", { name: "View welcome offer" });
+  const app = frame.getByRole("button", { name: "Shop in the App" });
+  await expect(offer).toBeVisible();
+  await expect(app).toBeHidden();
+  const coupon = (await offer.boundingBox())!;
+  const counter = (await frame.locator('[data-slot="product-media-gallery-counter"]').boundingBox())!;
+  const bar = (await frame.locator('[data-slot="product-detail-purchase-checkout"]').boundingBox())!;
+  expect(counter.y + counter.height).toBeLessThanOrEqual(coupon.y - 8);
+  expect(coupon.y + coupon.height).toBe(bar.y - 8);
+  await frame.locator("body").evaluate(() => window.scrollBy(0, 120));
+  await expect(app).toBeVisible();
+  await expect(app).toBeDisabled();
+  const destination = "https://m.yami.com/us/en/story/pgZ6Y3m82?type=story";
+  await expect(offer).toHaveAttribute("href", destination);
+  await context.route(destination, route => route.fulfill({ contentType: "text/html", body: "" }));
+  const popup = context.waitForEvent("page");
+  await offer.click();
+  const story = await popup;
+  await expect(story).toHaveURL(destination);
+  await story.close();
+  await expect(frame.getByRole("dialog")).toHaveCount(0);
+  await expect(offer).toBeFocused();
+});
+
 for (const variant of ["v1", "v2"]) test(`H5 PDP ${variant} adds the selected options and quantity to the demo cart`, async ({ page }) => {
   await page.goto(`/design?project=h5-pdp&variant=${variant}&viewport=375&locale=zh`);
   await expectSafariFrame(page);
@@ -217,6 +246,8 @@ for (const variant of ["v1", "v2"]) test(`H5 PDP ${variant} adds the selected op
   const bar = frame.locator('[data-slot="product-detail-purchase-checkout"]');
   const message = (await notice.boundingBox())!;
   expect(message.y + message.height).toBeLessThan((await bar.boundingBox())!.y);
+  const actions = (await frame.locator('[data-slot="pdp-floating-actions"]').boundingBox())!;
+  expect(message.y + message.height).toBeLessThan(actions.y);
   await frame.locator('header a[href*="path=%2Fcart"]').click();
   const item = frame.locator('[data-slot="cart-item"]');
   await expect(item).toHaveCount(1);
