@@ -1,10 +1,13 @@
-import type { PointerEvent } from "react";
-import { useDesktopViewport } from "@yami/design-system";
+import { useEffect, useState, type PointerEvent } from "react";
+import { Button, ButtonLink, useDesktopViewport } from "@yami/design-system";
 import { H5V1Header } from "../../design-system/storybook/H5HeaderDrafts";
 import { createProductDetailPageFixture, ProductDetailPage } from "../pages/ProductDetailPage";
 import { CategoryResultsPreview, useCategoryNavigation } from "./global-navigation-preview";
 import type { DesignPreviewProps } from "./projects";
 import styles from "./h5-pdp.module.css";
+
+const appIcon = new URL("./assets/yami-app.svg", import.meta.url).href;
+const welcomeOffer = new URL("./assets/welcome-offer@3x.png", import.meta.url).href;
 
 // Remaining photos after the six shared Beauty PDP images, in Yami SKU 1127059081 order.
 const packagingPhotos = [
@@ -142,6 +145,59 @@ function followGallerySelection(page: HTMLDivElement | null) {
   };
 }
 
+function FloatingActions({ locale }: Pick<DesignPreviewProps, "locale">) {
+  const zh = locale === "zh";
+  const [showApp, setShowApp] = useState(false);
+
+  useEffect(() => {
+    // Ignore elastic overscroll at both ends and scrolling inside the gallery.
+    const scrollPosition = () => Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight));
+    let previous = scrollPosition();
+    let travel = 0;
+    const onScroll = () => {
+      const current = scrollPosition();
+      const delta = current - previous;
+      if (delta === 0) return;
+      previous = current;
+
+      // Count only uninterrupted travel in one direction, including the first reveal.
+      if (Math.sign(delta) !== Math.sign(travel)) travel = 0;
+      travel += delta;
+      if (current === 0 || travel <= -24) setShowApp(false);
+      else if (travel >= 64) setShowApp(true);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <div className={styles.floatingActions} data-slot="pdp-floating-actions">
+      <Button
+        disabled
+        className={styles.shopInApp}
+        variant="secondary"
+        size="lg"
+        inert={!showApp}
+        leftIcon={<img className={styles.appIcon} src={appIcon} width={32} height={32} alt="" />}
+      >
+        {zh ? "在 App 内购物" : "Shop in the App"}
+      </Button>
+      <ButtonLink
+        className={styles.offerButton}
+        size="lg"
+        variant="secondary"
+        form="icon"
+        href="https://m.yami.com/us/en/story/pgZ6Y3m82?type=story"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={zh ? "查看新人优惠" : "View welcome offer"}
+      >
+        <img src={welcomeOffer} width={64} height={48} alt="" />
+      </ButtonLink>
+    </div>
+  );
+}
+
 function H5ProductDetail({ locale, id, hrefFor, onAddToCart }: DesignPreviewProps & { id: "v1" | "v2" }) {
   const desktop = useDesktopViewport();
   const sideThumbnails = id === "v1";
@@ -162,15 +218,18 @@ function H5ProductDetail({ locale, id, hrefFor, onAddToCart }: DesignPreviewProp
     <ProductDetailPage
       {...product}
       headerContent={desktop ? undefined : (
-        <div className={styles.navigation} data-slot="sticky-storefront-header">
-          <H5V1Header
-            layout="standard"
-            locale={locale}
-            categoryHref={categoryHref}
-            searchHref={hrefFor?.("/search/all") ?? product.header.mobileSearchHref}
-            cartHref={hrefFor?.("/cart") ?? `./iframe.html?id=yami-pages-cart--mobile&viewMode=story&globals=locale:${locale}`}
-          />
-        </div>
+        <>
+          <div className={styles.navigation} data-slot="sticky-storefront-header">
+            <H5V1Header
+              layout="standard"
+              locale={locale}
+              categoryHref={categoryHref}
+              searchHref={hrefFor?.("/search/all") ?? product.header.mobileSearchHref}
+              cartHref={hrefFor?.("/cart") ?? `./iframe.html?id=yami-pages-cart--mobile&viewMode=story&globals=locale:${locale}`}
+            />
+          </div>
+          <FloatingActions locale={locale} />
+        </>
       )}
       className={sideThumbnails ? styles.thumbnails : styles.peek}
       ref={desktop ? undefined : followGallerySelection}

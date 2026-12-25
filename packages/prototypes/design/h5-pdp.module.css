@@ -6,6 +6,110 @@
     background: var(--surface-primary);
   }
 
+  :is(.peek, .thumbnails) [data-slot="product-detail-main"] {
+    /* Leave the final row clear of both fixed rows, even when the app button is hidden. */
+    padding-bottom: calc(2 * var(--space-800));
+  }
+
+  .floatingActions {
+    --pdp-offer-width: calc(var(--space-800) + var(--space-100));
+    --pdp-offer-inset: var(--space-150);
+    position: fixed;
+    z-index: 10;
+    inset-inline: 0;
+    bottom: calc(var(--space-800) + var(--space-100) + var(--pdp-bottom-inset, 0px));
+    display: flex;
+    justify-content: center;
+    /* Reserve the offer and its gap on both sides to keep the prompt centered. */
+    padding-inline: calc(var(--pdp-offer-inset) + var(--pdp-offer-width) + var(--space-050));
+    pointer-events: none;
+  }
+
+  :global(html[data-phone-preview-content][data-prototype-preview-mode="h5"]) :is(.peek, .thumbnails) {
+    --pdp-top-inset: 62px;
+    --pdp-bottom-inset: 86px;
+  }
+
+  :is(.peek, .thumbnails):has([data-slot="product-media-preview"][open]) .floatingActions {
+    display: none;
+  }
+
+  /* The workbench's demo-cart notice normally occupies the same row. */
+  :global(.prototype-root):has(.floatingActions) :global(.prototype-notice) {
+    margin-bottom: var(--space-600);
+  }
+
+  .floatingActions :is(.shopInApp, .offerButton) {
+    box-sizing: border-box;
+    background-color: var(--fill-primary);
+    box-shadow: 0 0 0 var(--stroke-default) var(--border-default), var(--elevation-300-tooltip);
+    pointer-events: auto;
+  }
+
+  .floatingActions .shopInApp {
+    gap: var(--space-100);
+    padding-inline: var(--space-200);
+    white-space: normal;
+    text-wrap: balance;
+    transition: opacity 150ms ease-out, transform 150ms ease-out, visibility 0s;
+  }
+
+  /* Preview the intended artwork without enabling a download destination. */
+  .floatingActions .shopInApp[aria-disabled="true"] {
+    background-color: var(--fill-primary);
+    color: var(--text-primary);
+  }
+
+  .floatingActions .shopInApp[inert] {
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(var(--space-100));
+    transition-delay: 0s, 0s, 150ms;
+  }
+
+  .appIcon {
+    background: var(--text-on-emphasis);
+    border-radius: var(--radius-component-default);
+  }
+
+  .floatingActions .offerButton {
+    position: absolute;
+    right: var(--pdp-offer-inset);
+    width: var(--pdp-offer-width);
+    overflow: hidden;
+  }
+
+  /* Keep the regular label on one line on narrow phones. */
+  @media (width < 372px) {
+    .floatingActions .shopInApp {
+      gap: var(--space-050);
+      padding-inline: var(--space-100);
+    }
+  }
+
+  @media (width < 344px) {
+    .floatingActions .shopInApp {
+      font-size: var(--font-size-body-md);
+    }
+
+    .appIcon {
+      width: var(--space-300);
+      height: var(--space-300);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .floatingActions .shopInApp {
+      transition: none;
+    }
+  }
+
+  /* The selected PDP option already has a 2px border. Keep FilterChip's hover fill only. */
+  :is(.peek, .thumbnails) [data-pdp-option-group] [data-slot="filter-chip"][aria-pressed="true"]:not(:disabled) {
+    box-shadow: none;
+  }
+
   :is(.peek, .thumbnails) [data-slot="product-detail-purchase-checkout"] {
     grid-template-columns: minmax(120px, max-content) minmax(0, 1fr);
     gap: var(--space-100);
@@ -58,6 +162,9 @@
   }
 
   :is(.peek, .thumbnails) [data-slot="product-media-gallery-counter"] {
+    /* In short previews, clear the header, floating actions and checkout (64px each, including gaps). */
+    --pdp-gallery-room: calc(100dvh - var(--pdp-top-inset, 0px) - var(--pdp-bottom-inset, 0px) - 3 * var(--space-800));
+    bottom: clamp(var(--space-100), 100% - var(--pdp-gallery-room), 100% - var(--space-250) - var(--space-100));
     min-width: 0;
     height: var(--space-250);
     padding-inline: calc(var(--space-050) + var(--space-025));
@@ -119,12 +226,7 @@
   }
 
   .peek [data-slot="product-media-gallery-counter"] {
-    right: calc(100% - var(--pdp-photo-size) - var(--pdp-offset) + var(--space-150));
-  }
-
-  /* At the end of the rail, the active photo aligns with the trailing gutter. */
-  .peek [data-slot="product-media-gallery-rail"]:has(> [data-active="true"]:last-child) ~ [data-slot="product-media-gallery-counter"] {
-    right: calc(var(--pdp-gutter) + var(--space-150));
+    right: var(--space-150);
   }
 
   .thumbnails [data-slot="product-media-gallery"] {
@@ -200,7 +302,7 @@
 
   /* Keep the preview controls clear of the simulated status and Safari bars. */
   :global(html[data-phone-preview-content][data-prototype-preview-mode="h5"]) :is(.peek, .thumbnails) [data-slot="product-media-preview"] {
-    inset-block: 62px 86px;
+    inset-block: var(--pdp-top-inset) var(--pdp-bottom-inset);
     height: auto;
   }
 }

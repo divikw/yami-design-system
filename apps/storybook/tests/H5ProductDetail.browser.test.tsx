@@ -31,6 +31,7 @@ test.each([V1.args.id, V2.args.id])("H5 PDP %s keeps image selection through pre
     const sources = Array.from(slides, (slide) => slide.querySelector("img")!.src);
     expect(new Set(sources).size).toBe(20);
     if (swipeGallery) {
+      expect(innerWidth - firstBadge.right).toBe(12);
       expect(slides[1]!.getBoundingClientRect().left).toBeLessThan(innerWidth - 24);
       gallery.focus();
       await userEvent.keyboard("{ArrowRight}");
@@ -44,6 +45,8 @@ test.each([V1.args.id, V2.args.id])("H5 PDP %s keeps image selection through pre
     trigger.focus();
     await userEvent.keyboard("{Enter}");
     await expect.poll(() => gallery.querySelector("dialog")?.open).toBe(true);
+    const floating = container.querySelector<HTMLElement>('[data-slot="pdp-floating-actions"]')!;
+    expect(floating.getClientRects()).toHaveLength(0);
     const previewThumbs = gallery.querySelectorAll('[data-slot="product-media-preview-thumbnails"] > button');
     expect(previewThumbs).toHaveLength(slides.length);
     expect(previewThumbs[1]!.parentElement!.scrollLeft).toBe(0);
@@ -57,6 +60,7 @@ test.each([V1.args.id, V2.args.id])("H5 PDP %s keeps image selection through pre
     expect(gallery.dataset.activeIndex).toBe("2");
     expect(counter.textContent).toBe("3 / 20");
     expect(document.activeElement).toBe(gallery);
+    expect(floating.getClientRects()).toHaveLength(1);
 
     const widths = swipeGallery ? [320, 328, 402, 408, 480, 752, 885, 1023, 375] : [320, 402, 408, 480, 375];
     for (const width of widths) {
@@ -96,7 +100,7 @@ test.each([V1.args.id, V2.args.id])("H5 PDP %s keeps image selection through pre
           strip.dispatchEvent(new TouchEvent("touchend"));
           expect(snapTargets()).toHaveLength(slides.length);
         }
-        expect(image.right - badge.right).toBe(12);
+        expect(width - badge.right).toBe(12);
         expect(image.bottom - badge.bottom).toBe(8);
       } else {
         const first = thumbs[0]!.getBoundingClientRect();
@@ -232,7 +236,7 @@ test.each([V1.args.id, V2.args.id])("H5 PDP %s keeps image selection through pre
       // The last photo snaps against the right gutter instead of the left.
       const last = slides[19]!.getBoundingClientRect();
       expect(gallery.getBoundingClientRect().right - last.right).toBe(8);
-      expect(last.right - counter.getBoundingClientRect().right).toBe(12);
+      expect(innerWidth - counter.getBoundingClientRect().right).toBe(12);
       expect(last.bottom - counter.getBoundingClientRect().bottom).toBe(8);
       // At the widest H5 size, the last two photos must still have distinct snap points.
       await page.viewport(767, 812);
@@ -241,7 +245,7 @@ test.each([V1.args.id, V2.args.id])("H5 PDP %s keeps image selection through pre
       const rail = gallery.querySelector<HTMLElement>('[data-slot="product-media-gallery-rail"]')!;
       await expect.poll(() => rail.scrollLeft).toBeLessThan(rail.scrollWidth - rail.clientWidth);
       expect(gallery.dataset.activeIndex).toBe("18");
-      expect(slides[18]!.getBoundingClientRect().right - counter.getBoundingClientRect().right).toBe(12);
+      expect(innerWidth - counter.getBoundingClientRect().right).toBe(12);
       await userEvent.keyboard("{ArrowLeft}");
       await expect.poll(() => gallery.dataset.activeIndex).toBe("17");
       await userEvent.keyboard("{ArrowRight}");
@@ -255,11 +259,11 @@ test.each([V1.args.id, V2.args.id])("H5 PDP %s keeps image selection through pre
       await page.viewport(752, 812);
       await expect.poll(() => rail.scrollLeft).toBeLessThan(rail.scrollWidth - rail.clientWidth);
       expect(counter.textContent).toBe("19 / 20");
-      expect(slides[18]!.getBoundingClientRect().right - counter.getBoundingClientRect().right).toBe(12);
+      expect(innerWidth - counter.getBoundingClientRect().right).toBe(12);
       await userEvent.keyboard("{ArrowRight}");
       await expect.poll(() => counter.textContent).toBe("20 / 20");
       expect(slides[19]!.getBoundingClientRect().right).toBe(innerWidth - 8);
-      expect(slides[19]!.getBoundingClientRect().right - counter.getBoundingClientRect().right).toBe(12);
+      expect(innerWidth - counter.getBoundingClientRect().right).toBe(12);
       // Multiple photos fit at tablet widths. Every visible photo must remain selectable.
       for (const width of [885, 1023]) {
         await page.viewport(width, 812);
@@ -268,11 +272,143 @@ test.each([V1.args.id, V2.args.id])("H5 PDP %s keeps image selection through pre
           await userEvent.keyboard(`{Arrow${key}}`);
           await expect.poll(() => counter.textContent).toBe(`${index + 1} / 20`);
           const active = slides[index]!.getBoundingClientRect();
-          expect(active.right - counter.getBoundingClientRect().right).toBe(12);
+          expect(width - counter.getBoundingClientRect().right).toBe(12);
           expect(active.left - slides[index - 1]!.getBoundingClientRect().right).toBe(4);
         }
       }
     }
+  } finally {
+    root.unmount();
+    container.remove();
+    await page.viewport(...viewport);
+  }
+});
+
+test.each([V1.args.id, V2.args.id])("H5 PDP %s changes only the selected option's background on hover", async (id) => {
+  const viewport = [innerWidth, innerHeight] as const;
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  try {
+    await page.viewport(375, 812);
+    flushSync(() => root.render(<meta.component locale="zh" id={id} />));
+    for (const group of ["mask-type", "packaging"]) {
+      const options = container.querySelector<HTMLElement>(`[data-pdp-option-group="${group}"]`)!;
+      options.scrollIntoView({ block: "center" });
+      const selected = options.querySelector<HTMLButtonElement>('[aria-pressed="true"]')!;
+      const other = options.querySelector<HTMLButtonElement>('[aria-pressed="false"][data-availability="available"]')!;
+      await page.elementLocator(other).hover();
+      const hoverColor = getComputedStyle(other).backgroundColor;
+      const { backgroundColor, border, boxShadow } = getComputedStyle(selected);
+      expect(hoverColor).not.toBe(backgroundColor);
+      await page.elementLocator(selected).hover();
+      const hovered = getComputedStyle(selected);
+      expect(hovered.backgroundColor).toBe(hoverColor);
+      expect(hovered.border).toBe(border);
+      expect(hovered.boxShadow).toBe(boxShadow);
+    }
+  } finally {
+    root.unmount();
+    container.remove();
+    await page.viewport(...viewport);
+  }
+});
+
+test.each([
+  { id: V1.args.id, locale: "en" },
+  { id: V2.args.id, locale: "zh" },
+] as const)("H5 PDP $id keeps the offer visible and shows the app button on scroll down ($locale)", async ({ id, locale }) => {
+  const viewport = [innerWidth, innerHeight] as const;
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  const zh = locale === "zh";
+  try {
+    await page.viewport(402, 812);
+    flushSync(() => root.render(<meta.component locale={locale} id={id} />));
+    const row = container.querySelector<HTMLElement>('[data-slot="pdp-floating-actions"]')!;
+    const app = row.querySelector<HTMLButtonElement>('button[aria-disabled="true"]')!;
+    const offer = row.querySelector<HTMLAnchorElement>("a[href]")!;
+    const coupon = offer.querySelector("img")!;
+    const bar = container.querySelector('[data-slot="product-detail-purchase-checkout"]')!;
+    expect(app.textContent).toBe(zh ? "在 App 内购物" : "Shop in the App");
+    expect(app.closest("a")).toBeNull();
+    expect(app.inert).toBe(true);
+    expect(offer.href).toBe("https://m.yami.com/us/en/story/pgZ6Y3m82?type=story");
+    expect(offer.target).toBe("_blank");
+    expect(offer.getAttribute("aria-label")).toBe(zh ? "查看新人优惠" : "View welcome offer");
+    await Promise.all([coupon.decode(), app.querySelector("img")!.decode(), document.fonts.ready]);
+    expect([coupon.naturalWidth, coupon.naturalHeight]).toEqual([192, 144]);
+    expect(coupon.getBoundingClientRect()).toMatchObject({ width: 64, height: 48 });
+    const initial = offer.getBoundingClientRect();
+    expect(initial).toMatchObject({ width: 72, height: 48, right: 390, bottom: 740 });
+
+    const scrollTo = async (top: number, visible: boolean) => {
+      window.scrollTo(0, top);
+      // Allow each scroll to reach React even when visibility should stay unchanged.
+      await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      await expect.poll(() => app.inert).toBe(!visible);
+      await expect.poll(() => getComputedStyle(app).opacity).toBe(visible ? "1" : "0");
+      expect(offer.getBoundingClientRect().bottom).toBe(bar.getBoundingClientRect().top - 8);
+    };
+    await scrollTo(63, false);
+    await scrollTo(64, true);
+    await scrollTo(64 - 23, true);
+    await scrollTo(64 - 24, false);
+    await scrollTo(40 + 63, false);
+    await scrollTo(40 + 64, true);
+    await scrollTo(180, true);
+    expect(offer.getBoundingClientRect().right).toBe(initial.right);
+    for (const action of [app, offer]) {
+      expect(getComputedStyle(action).boxShadow).toBe(
+        "rgba(0, 0, 0, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.12) 0px 4px 8px -4px",
+      );
+    }
+    for (const width of [320, 344, 360, 372, 375, 402]) {
+      await page.viewport(width, 812);
+      const button = app.getBoundingClientRect();
+      const badge = offer.getBoundingClientRect();
+      expect(button.height).toBe(48);
+      expect(button.bottom).toBe(badge.bottom);
+      expect(button.left + button.right).toBeCloseTo(width, 0);
+      expect(width - badge.right).toBe(12);
+      expect(badge.left - button.right).toBeGreaterThanOrEqual(4);
+      expect(app.scrollWidth).toBeLessThanOrEqual(app.clientWidth);
+    }
+
+    // Wider fallback fonts must fit without clipping the label or covering the offer.
+    app.style.fontFamily = "monospace";
+    await page.viewport(320, 812);
+    const prompt = app.getBoundingClientRect();
+    expect(offer.getBoundingClientRect().left - prompt.right).toBeGreaterThanOrEqual(4);
+    expect(prompt.left + prompt.right).toBeCloseTo(320, 0);
+    const label = app.lastElementChild!;
+    expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+    expect(label.scrollHeight).toBeLessThanOrEqual(prompt.height);
+    app.style.removeProperty("font-family");
+    await page.viewport(402, 812);
+
+    const originalUrl = location.href;
+    app.focus();
+    await userEvent.keyboard("{Enter}{Tab}");
+    expect(location.href).toBe(originalUrl);
+    expect(document.activeElement).toBe(offer);
+    expect(getComputedStyle(offer).outlineWidth).toBe("2px");
+    expect(window.scrollY).toBe(180);
+    expect(app.inert).toBe(false);
+    // Changing direction starts a new 24px hide or 64px reveal distance.
+    await scrollTo(160, true);
+    await scrollTo(170, true);
+    await scrollTo(147, true);
+    await scrollTo(146, false);
+    await scrollTo(180, false);
+    await scrollTo(80, false);
+    await scrollTo(80 + 63, false);
+    await scrollTo(80 + 64, true);
+    await scrollTo(0, false);
+    expect(offer.getBoundingClientRect().right).toBe(initial.right);
+    await page.viewport(1024, 812);
+    await expect.poll(() => container.querySelector('[data-slot="pdp-floating-actions"]')).toBeNull();
   } finally {
     root.unmount();
     container.remove();
