@@ -364,7 +364,7 @@ test.each([
         "rgba(0, 0, 0, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.12) 0px 4px 8px -4px",
       );
     }
-    for (const width of [320, 344, 360, 375, 402]) {
+    for (const width of [320, 344, 360, 372, 375, 402]) {
       await page.viewport(width, 812);
       const button = app.getBoundingClientRect();
       const badge = offer.getBoundingClientRect();
@@ -375,6 +375,18 @@ test.each([
       expect(badge.left - button.right).toBeGreaterThanOrEqual(4);
       expect(app.scrollWidth).toBeLessThanOrEqual(app.clientWidth);
     }
+
+    // Wider fallback fonts must fit without clipping the label or covering the offer.
+    app.style.fontFamily = "monospace";
+    await page.viewport(320, 812);
+    const prompt = app.getBoundingClientRect();
+    expect(offer.getBoundingClientRect().left - prompt.right).toBeGreaterThanOrEqual(4);
+    expect(prompt.left + prompt.right).toBeCloseTo(320, 0);
+    const label = app.lastElementChild!;
+    expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+    expect(label.scrollHeight).toBeLessThanOrEqual(prompt.height);
+    app.style.removeProperty("font-family");
+    await page.viewport(402, 812);
 
     const originalUrl = location.href;
     app.focus();

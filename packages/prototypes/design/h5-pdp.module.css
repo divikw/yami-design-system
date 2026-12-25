@@ -12,12 +12,16 @@
   }
 
   .floatingActions {
+    --pdp-offer-width: calc(var(--space-800) + var(--space-100));
+    --pdp-offer-inset: var(--space-150);
     position: fixed;
     z-index: 10;
     inset-inline: 0;
     bottom: calc(var(--space-800) + var(--space-100) + var(--pdp-bottom-inset, 0px));
     display: flex;
     justify-content: center;
+    /* Reserve the offer and its gap on both sides to keep the prompt centered. */
+    padding-inline: calc(var(--pdp-offer-inset) + var(--pdp-offer-width) + var(--space-050));
     pointer-events: none;
   }
 
@@ -45,6 +49,8 @@
   .floatingActions .shopInApp {
     gap: var(--space-100);
     padding-inline: var(--space-200);
+    white-space: normal;
+    text-wrap: balance;
     transition: opacity 150ms ease-out, transform 150ms ease-out, visibility 0s;
   }
 
@@ -69,12 +75,12 @@
 
   .floatingActions .offerButton {
     position: absolute;
-    right: var(--space-150);
-    width: calc(var(--space-800) + var(--space-100));
+    right: var(--pdp-offer-inset);
+    width: var(--pdp-offer-width);
     overflow: hidden;
   }
 
-  /* Keep the app button centered and clear of the independent 72px offer button. */
+  /* Keep the regular label on one line on narrow phones. */
   @media (width < 372px) {
     .floatingActions .shopInApp {
       gap: var(--space-050);
