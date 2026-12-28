@@ -305,7 +305,7 @@ it changes the 75 × 36 control geometry.
 
 ## Search
 
-The desktop field is a 40px pill with an embedded 52 × 32 submit. Search text uses 12px of horizontal padding on desktop and mobile.
+The desktop field is a 40px pill with an embedded 52 × 32 submit and 12px of horizontal padding on the search text.
 
 ```tsx
 <Header
@@ -327,15 +327,33 @@ Discovery tags accept an optional `image`. Use it for image-backed Popular
 Searches; the component renders a 32px circular crop before the label. Keep the
 image `alt` empty when the adjacent label already names the destination.
 
-Below 1024px the same field renders as a 36px pill with a 48 × 28 submit on its
-own row, plus a visual-search control that reports through `onScan`. That
-control consumes `assets/icons/action/camera.svg` — **not** `action/scan.svg`,
-which is the barcode glyph. Give it a localized `scanLabel`; without one the
-control is not rendered at all, since an unnamed icon button is unusable to
-assistive tech. Set `mobileSearchHref` when mobile search lives on a dedicated
-page; activating the field then opens that destination instead of editing the
-header field in place. A supplied `searchValue` remains visible in the link and
-is included in its accessible name.
+The mobile search row uses a 36px pill with 14px text. Set
+`mobileSearchAppearance` on `Header` or `appearance` on a standalone
+`HeaderSearch` with `variant="mobile"`.
+
+- **Home** uses `emphasis` by default, with a 2px outline and a 48 × 28 trailing submit button.
+- **New Shopper Reco** uses `standard`, with a subtle fill, no border and a 16px leading search icon.
+
+Both appearances support editing and submission. For a dedicated search page,
+pass `mobileSearchHref` to `Header` or `openHref` to `HeaderSearch`. The pill
+becomes a native link. It announces the current query or placeholder and
+navigates on click or Enter. Focus alone keeps the shopper on the page.
+
+```tsx
+import { HeaderSearch } from '@yami/design-system'
+
+<HeaderSearch
+  variant="mobile"
+  appearance="standard"
+  placeholder="Best 300K Asian products to explore"
+  searchLabel="Search"
+  openHref="/en/search"
+/>
+```
+
+Standalone mobile search can also show a separate camera button. Supply
+a localized `scanLabel` and handle `onScan`. The button uses
+`assets/icons/action/camera.svg`.
 
 ### Why the search field is not an `Input`
 

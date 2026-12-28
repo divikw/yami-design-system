@@ -191,6 +191,8 @@ export interface HeaderProps extends Omit<ComponentProps<'header'>, 'children'> 
   onSearchSubmit?: (query: string) => void
   /** PC search discovery content. Omit to keep the field without a popover. */
   searchPanel?: HeaderSearchPanel
+  /** Appearance of the 36px mobile search row. Defaults to emphasis. */
+  mobileSearchAppearance?: HeaderSearchProps['appearance']
   /** Destination opened by activating the mobile search link. Without it, search is a form. */
   mobileSearchHref?: string
   /** Visual search, mobile field only. The control is disabled without a callback. */
@@ -224,20 +226,18 @@ export interface HeaderSearchProps {
   open?: boolean
   onOpenChange?: (open: boolean) => void
   placeholder: string
-  value: string | undefined
-  onValueChange: ((value: string) => void) | undefined
-  onSubmit: ((query: string) => void) | undefined
+  value?: string
+  onValueChange?: (value: string) => void
+  onSubmit?: (query: string) => void
   searchLabel: string
   panel?: HeaderSearchPanel
   /** Destination opened when the mobile field is activated. */
   openHref?: string
-  /**
-   * `pc` is the 40px field embedded in the utility row. `mobile` is the 36px
-   * field on its own row below the brand bar, which carries an extra
-   * visual-search control. Defaults to `pc`.
-   */
+  /** Desktop uses a 40px field by default. Mobile uses a 36px field. */
   variant?: 'pc' | 'mobile'
-  /** Accessible name for the visual-search control. Required by `mobile`. */
+  /** Mobile only. Emphasis uses an outline and trailing button. Standard uses a fill and leading icon. */
+  appearance?: 'emphasis' | 'standard'
+  /** Provide a localized name to show the optional mobile visual-search control. */
   scanLabel?: string
   onScan?: () => void
 }

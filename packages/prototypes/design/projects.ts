@@ -1,7 +1,7 @@
 import { createElement, type ComponentType, type ReactNode } from "react";
 import { combineTags, isExportStory, storyNameFromExport, toId, type IncludeExcludeOptions } from "storybook/internal/csf/csf-utils";
 import type { EcommerceHomeLocale, EcommerceHomeProps } from "../pages/EcommerceHome";
-import type { ProductDetailPageProps } from "../pages/ProductDetailPage";
+import type { ProductListItem } from "@yami/design-system";
 import { designTitle } from "./title";
 
 export interface DesignPreviewProps {
@@ -9,7 +9,7 @@ export interface DesignPreviewProps {
   theme?: "light" | "dark";
   path?: string;
   home?: EcommerceHomeProps;
-  onAddToCart?: ProductDetailPageProps["onAddToCart"];
+  onAddToCart?: (quantity: number, options: Record<string, string>, selected?: ProductListItem) => void;
   hrefFor?: (path: string) => string;
 }
 

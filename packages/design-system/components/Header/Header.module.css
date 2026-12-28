@@ -954,6 +954,56 @@
   height: 28px;
 }
 
+.searchMobile[data-appearance='standard'] {
+  gap: 0;
+  padding: 0;
+  border: 0;
+  background: var(--fill-secondary);
+}
+
+.searchMobile[data-appearance='standard'] .searchField {
+  padding-inline: 0 var(--space-100);
+}
+
+.searchMobile[data-appearance='standard'] .searchSubmit {
+  width: var(--space-400);
+  height: 100%;
+  order: -1;
+  padding: 0;
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.searchIcon {
+  --search-icon: url('../../assets/icons/action/search.svg');
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: var(--search-icon) center / contain no-repeat;
+  mask: var(--search-icon) center / contain no-repeat;
+}
+
+.searchLink {
+  display: flex;
+  position: relative;
+  min-width: 0;
+  height: 100%;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-100);
+  padding-inline-start: var(--space-100);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+/* Extend the link to a 44px target without changing the visible height. */
+.searchLink::after {
+  position: absolute;
+  inset: calc(-1 * var(--space-050)) 0;
+  content: '';
+}
+
 .searchDestination {
   position: relative;
 }
@@ -976,12 +1026,12 @@
   content: '';
 }
 
-.searchDestination:has(.searchSubmit:focus-visible) {
+.searchDestination:has(a:focus-visible) {
   outline: var(--stroke-thick) solid var(--focus-ring);
   outline-offset: var(--space-025);
 }
 
-.searchDestination .searchSubmit:focus-visible {
+.searchDestination a:focus-visible {
   outline: none;
 }
 

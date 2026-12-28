@@ -250,9 +250,9 @@
       "title": "Header",
       "type": "component",
       "status": "beta",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "path": "registry-items/header.json",
-      "digest": "b5cce0c355a78b0d0156f32afb12bd636bc9dbd26e04f2ecbfb6247f7bad6d96"
+      "digest": "570b0b28c0ddcd8955317b3f87bb709c787984ed04ca3f7b27d56b7d9560673d"
     },
     {
       "name": "hero-banner",
@@ -484,9 +484,9 @@
       "title": "TabBar",
       "type": "component",
       "status": "experimental",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "path": "registry-items/tab-bar.json",
-      "digest": "5032ea0b3ba7c0f882fc2eb1adc4e1d82467ed5f4f3f2567035d7be7c01eea13"
+      "digest": "fee0c3f1ab78929ba14a6b87a63b3e35d9a170468bd59958ba013c198d0e06a4"
     },
     {
       "name": "tabs",

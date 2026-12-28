@@ -87,9 +87,12 @@ test("multiple designs use a collapsed floating switch without shifting the page
   await page.keyboard.press("Escape");
   await expect(toggle).toBeFocused();
   await expect(panel).toBeHidden();
+  await screen.evaluate(el => el.scrollTop = 640);
+  await expect(screen).toHaveJSProperty("scrollTop", 640);
   await toggle.click();
   await panel.getByRole("combobox").selectOption("/cart");
   await expect(screen.locator("output")).toHaveText("/cart");
+  await expect(screen).toHaveJSProperty("scrollTop", 0);
   await expect(panel).toBeHidden();
   await toggle.click();
   await panel.getByText("Second").press("Enter");

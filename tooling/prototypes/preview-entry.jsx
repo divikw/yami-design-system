@@ -32,9 +32,12 @@ function render(hash = location.hash) {
   const { Preview } = current;
   document.documentElement.lang = locale === "zh" ? "zh-CN" : locale;
   document.documentElement.classList.toggle("dark", theme === "dark");
+  // Reset the scroll container on navigation without remounting the story and losing its cart.
+  const screen = host.querySelector("#screen");
+  if (screen && screen.dataset.path !== path) screen.scrollTop = 0;
   root.render(<>
     <div id="preview-frame" key={current.id} style={{ maxWidth: current.maxPreviewWidth }}>
-      <div id="screen">
+      <div id="screen" data-path={path}>
         <Preview path={path} locale={locale} theme={theme} hrefFor={hrefFor} />
       </div>
     </div>

@@ -27,6 +27,15 @@
   display: block;
 }
 
+.mobileStory[data-reco-preview] .storyNavigation img {
+  width: var(--space-500);
+  height: var(--space-500);
+}
+
+.mobileStory[data-reco-preview="reco"] > .main {
+  padding-block: var(--layout-page-margin-card);
+}
+
 @media (max-width: 767px) {
   :global(html:not([data-prototype-preview-mode="h5"])) .mobileStory:not([data-reco-preview]),
   .mobileStory[data-h5-home-draft] {

@@ -44,11 +44,9 @@ function HomeSearch({ locale }: { locale: HeaderLocale }) {
     <div className={styles.searchRow}>
       <HeaderSearch
         variant="mobile"
+        appearance="emphasis"
         placeholder={site.searchPlaceholder}
         searchLabel={site.searchLabel}
-        value={undefined}
-        onValueChange={undefined}
-        onSubmit={undefined}
       />
     </div>
   )

@@ -1,4 +1,5 @@
 import { Header } from './Header'
+import { HeaderSearch } from './HeaderSearch'
 import type { HeaderCategory, HeaderImage } from './Header.types'
 
 /**
@@ -39,6 +40,18 @@ const categories: HeaderCategory[] = [
     startsGroup: true,
   },
 ]
+
+export function MobileSearch() {
+  return (
+    <HeaderSearch
+      variant="mobile"
+      appearance="standard"
+      placeholder="Best 300K Asian products to explore"
+      searchLabel="Search"
+      openHref="/en/search"
+    />
+  )
+}
 
 export function PcHeader() {
   return (

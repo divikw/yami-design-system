@@ -63,17 +63,40 @@ test("opens each workbench design at its matching interactive Storybook entry", 
   }
 });
 
-test("keeps Reco, category and home navigation inside the Storybook preview", async ({ page }) => {
+test("keeps For You, category and home navigation inside the Storybook preview", async ({ page }) => {
   await page.goto("http://localhost:6006/?path=/story/yami-design-new-shopper-reco--h5");
   const preview = page.frameLocator("#storybook-preview-iframe");
-  const reco = preview.getByRole("link", { name: "Reco", exact: true });
-  await reco.click();
+  const reco = preview.getByRole("link", { name: "For You", exact: true });
+  const image = reco.locator("img");
+  await expect(image).toBeVisible();
+  const searchRow = preview.getByRole("search");
+  await expect(searchRow).toHaveAttribute("data-appearance", "emphasis");
+  await expect(searchRow).toHaveCSS("height", "36px");
+  await preview.locator('[data-slot="ecommerce-home"]').evaluate(() => window.scrollTo(0, 700));
+  await image.click();
   await expect(reco).toHaveAttribute("aria-current", "page");
+  await expect(image).toBeVisible();
+  await expect(reco).toHaveText("");
+  await expect(searchRow).toHaveAttribute("data-appearance", "standard");
+  await expect(searchRow).toHaveCSS("height", "36px");
+  const search = searchRow.getByRole("link", { name: /^Search:/ });
+  await expect(search).toHaveText("Best 300K Asian products to explore");
+  await expect(search).toHaveAttribute("href", /yami-pages-search--mobile-discovery/);
+  const picks = preview.getByRole("main", { name: "New Shopper Reco" });
+  await expect(picks.locator('[data-slot="product-list"]')).toHaveCount(7);
+  await expect(picks.getByRole("heading", { name: "Starter Picks" })).toBeInViewport();
+  await expect(picks.getByRole("tablist")).toHaveCount(0);
+  await picks.getByRole("link", { name: "View all Starter Picks" }).click();
+  await expect(picks.getByRole("heading", { name: "Starter Picks" })).toBeVisible();
+  await picks.getByRole("button", { name: /Add Fino Premium Touch/ }).click();
+  await expect(preview.getByRole("button", { name: "Cart 1" })).toBeVisible();
   await preview.getByRole("button", { name: "Open navigation menu" }).click();
   await preview.getByRole("link", { name: "Shop by Categories" }).click();
   await expect(preview.locator('[data-slot="search-results-page"]')).toBeVisible();
   await preview.locator('[data-slot="search-results-mobile-back"]').click();
   await expect(reco).toHaveAttribute("aria-current", "page");
+  await expect(preview.getByRole("button", { name: "Cart 1" })).toBeVisible();
+  await expect(image).toBeVisible();
   await preview.locator('[data-slot="header-mobile-brand"]').click();
   await expect(preview.locator('[data-slot="ecommerce-home"]')).toBeVisible();
 });

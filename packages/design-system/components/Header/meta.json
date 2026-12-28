@@ -4,7 +4,7 @@
   "category": "composite",
   "semanticCategories": ["navigation"],
   "status": "beta",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "YAMI global navigation band. At and above 1024px: brand lockup, storefront hall switcher, locale, deliver-to, search, account / cart, and a category rail whose entries are campaign artwork rather than icon components. Below 1024px it swaps to mobile chrome. The default variant uses a 56px brand bar over a 36px search field; the PDP variant uses a single 56px H5 row with lockup, deliver-to, search, and cart.",
   "figma": {
     "fileKey": "6oOAy72DBff4P6NzJYc2hi",
@@ -129,6 +129,12 @@
       "required": false,
       "description": "PC search discovery content. Focus with an empty query shows recent, popular, and deal tags; a non-empty query switches to image suggestions."
     },
+    "mobileSearchAppearance": {
+      "type": "'emphasis' | 'standard'",
+      "required": false,
+      "default": "emphasis",
+      "description": "Appearance of the 36px mobile HeaderSearch row. Emphasis uses an outline and trailing button for Home. Standard uses a subtle fill and leading search icon for pages such as New Shopper Reco. Both support editing and links."
+    },
     "mobileSearchHref": {
       "type": "string",
       "required": false,
@@ -225,7 +231,7 @@
     },
     "typeHierarchy": {
       "ruleId": "type-hierarchy",
-      "note": "Three levels in the chrome: link-md (halls, deliver-to, account), body-md (query field), caption-sm (category labels and promotion badges), plus link-sm for the locale code."
+      "note": "Halls, delivery and account use link-md. Search uses body-md on desktop and caption-md on mobile. Category labels and promotion badges use caption-sm, and the locale code uses link-sm."
     },
     "numeralsFont": {
       "ruleId": "numerals-font",
@@ -280,6 +286,8 @@
     "--line-height-link-md",
     "--font-size-link-sm",
     "--line-height-link-sm",
+    "--font-size-caption-md",
+    "--line-height-caption-md",
     "--font-size-caption-sm",
     "--line-height-caption-sm",
     "--space-025",
@@ -293,7 +301,9 @@
     "--space-600"
   ],
   "tokenBindings": {
-    "--space-150": { "property": "padding-inline", "selector": ".searchField" },
+    "--space-150": { "property": "padding-inline", "selector": ".searchField in desktop and emphasis search" },
+    "--fill-secondary": { "property": "background", "selector": ".searchMobile[data-appearance='standard']" },
+    "--font-size-caption-md": { "property": "font-size", "selector": ".searchMobile .searchField" },
     "--focus-ring": { "property": "outline-color", "selector": ".brand:focus-visible, .search:has(.searchField:focus-visible), other focusable slots" },
     "--surface-primary": {
       "property": "background",
@@ -364,5 +374,5 @@
     "devOnly": []
   },
   "usageRef": "./usage.md",
-  "examples": ["./examples.tsx#PcHeader"]
+  "examples": ["./examples.tsx#PcHeader", "./examples.tsx#MobileSearch"]
 }

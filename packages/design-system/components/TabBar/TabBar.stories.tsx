@@ -18,7 +18,7 @@ const meta = {
     },
   } },
   args: { items: tabBarExampleItems(), value: "cart", "aria-label": "App navigation" },
-  argTypes: { items: { control: false }, value: { control: "select", options: ["home", "shop", "community", "cart", "account"] }, "aria-label": { control: "text" } },
+  argTypes: { items: { control: false }, value: { control: "select", options: ["home", "shop", "community", "cart", "account"] }, centerImageSrc: { control: "text" }, "aria-label": { control: "text" } },
 } satisfies Meta<typeof TabBar>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -61,12 +61,12 @@ export const Interaction: Story = {
 };
 
 function renderSelectablePreview(platform: "App" | "H5"): NonNullable<Story["render"]> {
-  return function Preview({ value }, { globals }) {
+  return function Preview({ value, centerImageSrc }, { globals }) {
     const [, updateArgs] = useArgs();
     const locale = globals.locale === "en" ? "en" : "zh";
     const items = selectableTabBarItems(locale, (nextValue) => updateArgs({ value: nextValue }));
     return <div style={{ maxWidth: 402, margin: "var(--space-200) auto" }}>
-      <TabBar lang={locale} aria-label={locale === "zh" ? `${platform} 导航` : `${platform} navigation`} value={value} items={items} />
+      <TabBar lang={locale} aria-label={locale === "zh" ? `${platform} 导航` : `${platform} navigation`} value={value} items={items} centerImageSrc={centerImageSrc} />
     </div>;
   };
 }
@@ -76,7 +76,7 @@ export const MobilePreview: Story = {
   name: "APP",
   tags: ["component-device", "dev", "autodocs", "!test"],
   globals: { viewport: { value: "yamiMobile", isRotated: false } },
-  parameters: { controls: { include: ["value"] } },
+  parameters: { controls: { include: ["value", "centerImageSrc"] } },
   render: renderSelectablePreview("App"),
   play: undefined,
 };
@@ -85,6 +85,6 @@ export const H5Preview: Story = {
   name: "H5",
   tags: ["component-device", "dev", "autodocs", "!test"],
   globals: { viewport: { value: "yamiMobile", isRotated: false } },
-  parameters: { controls: { include: ["value"] } },
+  parameters: { controls: { include: ["value", "centerImageSrc"] } },
   render: renderSelectablePreview("H5"),
 };

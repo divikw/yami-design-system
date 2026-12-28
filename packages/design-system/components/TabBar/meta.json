@@ -3,8 +3,8 @@
   "name": "TabBar",
   "category": "navigation",
   "status": "experimental",
-  "version": "0.1.0",
-  "description": "App destination navigation extracted from CartPage, with native links or action buttons, controlled current destination, decorative icons and quantity badges.",
+  "version": "0.2.0",
+  "description": "App and H5 navigation with native links or buttons, a controlled current destination, quantity badges and an optional image-only center item.",
   "figma": {
     "nodeId": null,
     "componentKey": null,
@@ -19,6 +19,7 @@
     "Badge"
   ],
   "variants": {
+    "centerItem": ["icon-and-label", "image-only"],
     "state": [
       "current",
       "default",
@@ -37,6 +38,11 @@
       "type": "string",
       "required": true,
       "description": "Host-controlled current destination. Does not update automatically."
+    },
+    "centerImageSrc": {
+      "type": "string",
+      "required": false,
+      "description": "Optional 46px image for the middle of an odd set of at least three items. The original icon, label and badge remain until the image loads successfully."
     },
     "aria-label": {
       "type": "string",
@@ -108,7 +114,7 @@
       "space"
     ],
     "ariaPattern": "Named nav with explicit aria-current=page; not an ARIA tablist.",
-    "notes": "Icons are decorative; count badges are included in each item accessible name using the full quantity. Native link and button keyboard behavior."
+    "notes": "Icons and center artwork are decorative. An image-only destination keeps its label and full count as its accessible name. Native link and button keyboard behavior."
   },
   "dependencies": {
     "runtime": [
@@ -119,10 +125,11 @@
   },
   "usageRef": "./usage.md",
   "examples": [
-    "./examples.tsx#CartTabBar"
+    "./examples.tsx#CartTabBar",
+    "./examples.tsx#GiftGuideTabBar"
   ],
   "testing": {
     "interaction": "covered",
-    "rationale": "Story play checks controlled action activation and keyboard focus; browser coverage checks links, counts, geometry and responsive CartPage integration."
+    "rationale": "Story play checks controlled action activation and keyboard focus. Browser tests cover geometry, links, counts, center-only artwork, fallback and responsive CartPage integration."
   }
 }

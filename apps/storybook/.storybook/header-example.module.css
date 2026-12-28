@@ -1,5 +1,12 @@
 .menuPreview { inline-size: 100%; }
 
+.searchExamples {
+  display: grid;
+  gap: var(--space-200);
+  inline-size: min(100%, 386px);
+  margin-inline: auto;
+}
+
 @media (min-width: 1024px) {
   .menuPreview { min-block-size: 360px; }
 }
