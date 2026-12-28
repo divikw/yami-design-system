@@ -63,7 +63,7 @@ function visibleLockup(canvasElement: HTMLElement, slot: string) {
  * `2725:151904`: a 56px brand bar over a 36px search row, and none of the PC
  * anatomy.
  */
-async function validateH5Home(canvasElement: HTMLElement) {
+async function validateH5Home(canvasElement: HTMLElement, appearance: HeaderProps['mobileSearchAppearance'] = 'emphasis') {
   const bar = canvasElement.querySelector<HTMLElement>('[data-slot="header-mobile-bar"]')
   if (!bar) throw new Error('Mobile brand bar did not render')
   if (Math.round(bar.getBoundingClientRect().height) !== 56) {
@@ -121,6 +121,9 @@ async function validateH5Home(canvasElement: HTMLElement) {
   }
   if (Math.round(search.getBoundingClientRect().height) !== 36) {
     throw new Error(`Mobile search field must be 36px, got ${search.getBoundingClientRect().height}px`)
+  }
+  if (search.dataset.appearance !== appearance || getComputedStyle(search).borderWidth !== (appearance === 'standard' ? '0px' : '2px')) {
+    throw new Error(`Mobile search must use the ${appearance} appearance`)
   }
 
   // Production ships no closing rule under the mobile header.
@@ -616,12 +619,30 @@ export const Mobile: Story = {
     docs: {
       description: {
         story:
-          'H5 home navigation below `--breakpoints-desktop`: a 56px brand bar with the Mobile lockup plus adjacent deliver-to and language entries, over a 36px text search field.',
+          'H5 Home uses a 56px brand bar above a 36px HeaderSearch with the emphasis appearance.',
       },
     },
   },
   play: async ({ canvasElement }) => {
     await validateH5Home(canvasElement)
+  },
+}
+
+export const StandardMobileSearch: Story = {
+  tags: ['!dev', '!autodocs'],
+  globals: { viewport: { value: 'yamiMobile', isRotated: false } },
+  render: (_args, { globals }) => {
+    const locale = localeFromGlobals(globals.locale)
+    return (
+      <Header
+        {...createH5HeaderProps(locale)}
+        mobileSearchAppearance="standard"
+        mobileSearchHref={`./iframe.html?id=yami-pages-search--mobile-discovery&viewMode=story&globals=locale%3A${locale}`}
+      />
+    )
+  },
+  play: async ({ canvasElement }) => {
+    await validateH5Home(canvasElement, 'standard')
   },
 }
 

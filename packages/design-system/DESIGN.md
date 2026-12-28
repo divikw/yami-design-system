@@ -479,10 +479,11 @@ PC-only numbered pagination, shown from 1024px and hidden below it. / 仅 PC 使
 
 ### TabBar — `components/TabBar/`
 
-App destination navigation extracted from the cart footer. / 从购物车底部导航抽取的共享 App 导航。
+Shared App and H5 destination navigation. / App 和 H5 共用的底部导航。
 
 - `items` supply labels, decorative icons, optional native links or action callbacks and optional quantity badges. Items without either destination or action are disabled; `value` identifies the current destination with `aria-current="page"`.
 - Preserves the 49px bar, 48px targets, 24px icons, app-tabbar-label typography, semantic surfaces and count Badge. Counts above 99 display 99+ while accessible names retain the full quantity.
+- Optional `centerImageSrc` replaces only the middle item's visuals in an odd set of at least three. Artwork fits within 46 × 46px. Until it loads successfully the original icon, label and badge remain visible.
 - Host pages own routes, fixed positioning, breakpoint visibility and state updates. The component owns safe-area padding and blue keyboard focus; system chrome remains preview-owned.
 - No independently verified Figma component mapping. See [usage](./components/TabBar/usage.md) and the Showcase, Playground and Interaction stories.
 
@@ -774,7 +775,7 @@ Web storefront navigation with desktop and mobile layouts. `StickyStorefrontHead
 | **Category entries** | Artwork, not icon components. Each entry renders `categories[].image` as a 24px `<img>` above a `caption-sm` label capped at 76px, so campaign teams reskin categories without a component release. Omitting the image yields the built-in grid glyph, reserved for the leading Categories entry. `startsGroup` opens the regional block with one 1px × 32px divider. |
 | **Halls** | `All \| Beauty` switches the **storefront**, not the search query, so it sits in the brand group as an exclusive `radiogroup` and reports through `onHallChange`. **EN-only** — the CN storefront ships no hall switcher, and the lockup is separated from deliver-to by a rule instead. The two locales are separate CMS feeds, so their rails differ in count, labels, order, and some artwork. |
 | **Promotion badges** | Optional per-category counts and promotion flags in `--text-emphasis`, stacked above the artwork and clipped to one line so a multi-badge entry cannot change the row height. This is the **only** red permitted in the chrome, and only for promotions (rule `red-usage`). |
-| **Search** | Desktop uses a 40px pill with a 52 × 32 submit. The default mobile header uses a 36px pill. With `mobileSearchHref`, the pill is a native link that shows the current search value or placeholder and navigates on activation. |
+| **Search** | Desktop uses a 40px pill with a 52 × 32 submit. Mobile `HeaderSearch` uses a 36px pill and 14px text. Home uses `emphasis` (default) with an outline and a 48 × 28 trailing button. New Shopper Reco uses `standard` with `--fill-secondary` and a 16px leading icon. Choose with `appearance` or `Header.mobileSearchAppearance`. Passing `openHref` or `Header.mobileSearchHref` makes the pill a link that shows the current value or placeholder and navigates on activation. |
 | **Rail paging** | 36px controls overlaid on the rail edges, ringed with `--border-default` rather than a shadow (rule `elevation-on-press`). They page one viewport minus a single anchor entry and **unmount** at the boundaries, matching production's `display: none`, so no dead control sits in the chrome. |
 | **Structure** | `banner` landmark containing a `search` landmark and a `nav` region wrapping a list of category links. The account control shows its label visibly; the cart is icon-only and folds its item count into `aria-label`, since the chrome renders no visible count. |
 

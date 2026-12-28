@@ -5,10 +5,14 @@
   "title": "TabBar",
   "type": "component",
   "status": "experimental",
-  "version": "0.1.0",
-  "description": "App destination navigation extracted from CartPage, with native links or action buttons, controlled current destination, decorative icons and quantity badges.",
+  "version": "0.2.0",
+  "description": "App and H5 navigation with native links or buttons, a controlled current destination, quantity badges and an optional image-only center item.",
   "source": "components/TabBar",
   "files": [
+    {
+      "source": "components/TabBar/assets/gift-guide.png",
+      "target": "components/TabBar/assets/gift-guide.png"
+    },
     {
       "source": "components/TabBar/index.ts",
       "target": "components/TabBar/index.ts"
@@ -43,7 +47,8 @@
       "components/TabBar/TabBar.stories.tsx"
     ],
     "examples": [
-      "components/TabBar/examples.tsx#CartTabBar"
+      "components/TabBar/examples.tsx#CartTabBar",
+      "components/TabBar/examples.tsx#GiftGuideTabBar"
     ]
   },
   "design": {
@@ -107,9 +112,9 @@
         "space"
       ],
       "ariaPattern": "Named nav with explicit aria-current=page; not an ARIA tablist.",
-      "notes": "Icons are decorative; count badges are included in each item accessible name using the full quantity. Native link and button keyboard behavior."
+      "notes": "Icons and center artwork are decorative. An image-only destination keeps its label and full count as its accessible name. Native link and button keyboard behavior."
     },
     "interactionCoverage": "covered"
   },
-  "contentDigest": "5032ea0b3ba7c0f882fc2eb1adc4e1d82467ed5f4f3f2567035d7be7c01eea13"
+  "contentDigest": "fee0c3f1ab78929ba14a6b87a63b3e35d9a170468bd59958ba013c198d0e06a4"
 }

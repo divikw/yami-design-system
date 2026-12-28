@@ -1,0 +1,59 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 21;
+  padding: 0 var(--space-100) var(--space-100);
+  background: var(--surface-primary);
+  color: var(--text-primary);
+  font-family: var(--font-family-ios);
+}
+
+.bar,
+.brand,
+.location,
+.language {
+  display: flex;
+  align-items: center;
+}
+
+.bar {
+  padding-block: var(--space-100);
+}
+
+.brand,
+.location,
+.language {
+  min-height: var(--space-500);
+  border-radius: var(--radius-component-default);
+}
+
+.brand {
+  margin-inline: var(--space-100) auto;
+}
+
+.location,
+.language {
+  padding-inline: var(--space-100);
+  gap: var(--space-025);
+}
+
+.location {
+  color: inherit;
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  text-decoration: none;
+}
+
+.language {
+  font-size: var(--font-size-app-tabbar-label);
+  line-height: var(--line-height-app-tabbar-label);
+}
+
+.bar a:focus-visible {
+  outline: var(--stroke-thick) solid var(--focus-ring);
+  outline-offset: var(--space-025);
+}
+
+:global(.dark) .icon {
+  filter: invert(1);
+}

@@ -5,7 +5,7 @@
   "title": "Header",
   "type": "component",
   "status": "beta",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "YAMI global navigation band. At and above 1024px: brand lockup, storefront hall switcher, locale, deliver-to, search, account / cart, and a category rail whose entries are campaign artwork rather than icon components. Below 1024px it swaps to mobile chrome. The default variant uses a 56px brand bar over a 36px search field; the PDP variant uses a single 56px H5 row with lockup, deliver-to, search, and cart.",
   "source": "components/Header",
   "files": [
@@ -451,7 +451,8 @@
       "components/Header/Header.stories.tsx"
     ],
     "examples": [
-      "components/Header/examples.tsx#PcHeader"
+      "components/Header/examples.tsx#PcHeader",
+      "components/Header/examples.tsx#MobileSearch"
     ]
   },
   "design": {
@@ -471,6 +472,7 @@
       "--focus-ring",
       "--font-family-ios",
       "--font-size-body-md",
+      "--font-size-caption-md",
       "--font-size-caption-sm",
       "--font-size-heading-sm",
       "--font-size-link-md",
@@ -478,6 +480,7 @@
       "--font-weight-emphasize",
       "--font-weight-normal",
       "--line-height-body-md",
+      "--line-height-caption-md",
       "--line-height-caption-sm",
       "--line-height-heading-sm",
       "--line-height-link-md",
@@ -518,7 +521,15 @@
     "tokenBindings": {
       "--space-150": {
         "property": "padding-inline",
-        "selector": ".searchField"
+        "selector": ".searchField in desktop and emphasis search"
+      },
+      "--fill-secondary": {
+        "property": "background",
+        "selector": ".searchMobile[data-appearance='standard']"
+      },
+      "--font-size-caption-md": {
+        "property": "font-size",
+        "selector": ".searchMobile .searchField"
       },
       "--focus-ring": {
         "property": "outline-color",
@@ -597,5 +608,5 @@
     },
     "interactionCoverage": "covered"
   },
-  "contentDigest": "b5cce0c355a78b0d0156f32afb12bd636bc9dbd26e04f2ecbfb6247f7bad6d96"
+  "contentDigest": "570b0b28c0ddcd8955317b3f87bb709c787984ed04ca3f7b27d56b7d9560673d"
 }

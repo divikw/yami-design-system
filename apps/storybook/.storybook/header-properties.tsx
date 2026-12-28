@@ -8,11 +8,16 @@ import styles from "./header-example.module.css";
 type HeaderValues = {
   appLayout: "default" | "pdp";
   h5Layout: "h5-home" | "h5-menu" | "pdp";
+  mobileSearchAppearance: NonNullable<HeaderProps["mobileSearchAppearance"]>;
   zipcode: string;
   searchPlaceholder: string;
   accountState: "signed-out" | "signed-in";
   categoryMenu: boolean;
 };
+
+export function mobileSearchHref(locale: DocsLocale) {
+  return `./iframe.html?id=yami-pages-search--mobile-discovery&viewMode=story&globals=locale%3A${locale}`;
+}
 
 export function headerExample(locale: DocsLocale, values: HeaderValues, device?: "PC" | "Mobile" | "App" | "H5") {
   const zh = locale === "zh";
@@ -43,11 +48,14 @@ export function headerExample(locale: DocsLocale, values: HeaderValues, device?:
   };
   if (device === "App") {
     props.mobileVariant = values.appLayout;
-    props.mobileSearchHref = `./iframe.html?id=yami-pages-search--mobile-discovery&viewMode=story&globals=locale%3A${locale}`;
+    props.mobileSearchHref = mobileSearchHref(locale);
   }
   if (device === "H5") {
     props.mobileVariant = values.h5Layout;
-    if (values.h5Layout === "h5-menu") props.mobileSearchHref = `./iframe.html?id=yami-pages-search--mobile-discovery&viewMode=story&globals=locale%3A${locale}`;
+    if (values.h5Layout === "h5-menu") props.mobileSearchHref = mobileSearchHref(locale);
+  }
+  if (props.mobileVariant === "default" || props.mobileVariant === "h5-home") {
+    props.mobileSearchAppearance = values.mobileSearchAppearance;
   }
   if (device !== "H5") props.inbox = { label: site.inbox };
   if (values.categoryMenu && (!device || device === "PC")) {
@@ -79,6 +87,7 @@ export const headerProperties: PropertiesDefinition<HeaderValues> = {
     return {
       appLayout: "default",
       h5Layout: "h5-home",
+      mobileSearchAppearance: "emphasis",
       zipcode: site.zipcode.code,
       searchPlaceholder: site.searchPlaceholder,
       accountState: "signed-out",
@@ -98,6 +107,12 @@ export const headerProperties: PropertiesDefinition<HeaderValues> = {
         options: ["h5-home", "h5-menu", "pdp"], description: zh ? "选择首页、单行侧边导航或商品详情页页头。" : "Choose Home, single-row side navigation, or Product Detail.",
       } as const] : []),
       { key: "zipcode", name: "zipcode.code", label: zh ? "配送邮编" : "Delivery ZIP code", kind: "text", description: zh ? "配送入口显示的邮编。" : "Postal code shown in the delivery entry." },
+      ...(!singleRow && (device === "H5" || device === "App") ? [{
+        key: "mobileSearchAppearance", label: zh ? "搜索框样式" : "Search appearance", kind: "select",
+        options: ["emphasis", "standard"],
+        optionLabels: { emphasis: zh ? "强调" : "Emphasis", standard: zh ? "常规" : "Standard" },
+        description: zh ? "两种样式均高 36px。首页用强调样式，新人推荐页用常规样式。" : "Both styles are 36px tall. Use emphasis on Home and standard on New Shopper Reco.",
+      } as const] : []),
       ...(!singleRow ? [{
         key: "searchPlaceholder", label: zh ? "搜索提示" : "Search placeholder", kind: "text",
         description: zh ? "搜索框提示，或 App 搜索入口的显示文案。" : "Hint shown in the search field or the App search entry.",

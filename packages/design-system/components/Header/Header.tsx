@@ -115,6 +115,7 @@ export function Header({
   onSearchValueChange,
   onSearchSubmit,
   searchPanel,
+  mobileSearchAppearance,
   mobileSearchHref,
   onScan,
   account,
@@ -320,6 +321,7 @@ export function Header({
         <div className={styles.mobileSearchRow} data-slot="header-mobile-search-row">
           <HeaderSearch
             variant="mobile"
+            appearance={mobileSearchAppearance}
             placeholder={searchPlaceholder}
             value={searchValue}
             onValueChange={onSearchValueChange}

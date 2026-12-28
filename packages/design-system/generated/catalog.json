@@ -5094,7 +5094,7 @@
           "navigation"
         ],
         "status": "beta",
-        "version": "0.3.0",
+        "version": "0.4.0",
         "description": "YAMI global navigation band. At and above 1024px: brand lockup, storefront hall switcher, locale, deliver-to, search, account / cart, and a category rail whose entries are campaign artwork rather than icon components. Below 1024px it swaps to mobile chrome. The default variant uses a 56px brand bar over a 36px search field; the PDP variant uses a single 56px H5 row with lockup, deliver-to, search, and cart.",
         "figma": {
           "fileKey": "6oOAy72DBff4P6NzJYc2hi",
@@ -5219,6 +5219,12 @@
             "required": false,
             "description": "PC search discovery content. Focus with an empty query shows recent, popular, and deal tags; a non-empty query switches to image suggestions."
           },
+          "mobileSearchAppearance": {
+            "type": "'emphasis' | 'standard'",
+            "required": false,
+            "default": "emphasis",
+            "description": "Appearance of the 36px mobile HeaderSearch row. Emphasis uses an outline and trailing button for Home. Standard uses a subtle fill and leading search icon for pages such as New Shopper Reco. Both support editing and links."
+          },
           "mobileSearchHref": {
             "type": "string",
             "required": false,
@@ -5315,7 +5321,7 @@
           },
           "typeHierarchy": {
             "ruleId": "type-hierarchy",
-            "note": "Three levels in the chrome: link-md (halls, deliver-to, account), body-md (query field), caption-sm (category labels and promotion badges), plus link-sm for the locale code."
+            "note": "Halls, delivery and account use link-md. Search uses body-md on desktop and caption-md on mobile. Category labels and promotion badges use caption-sm, and the locale code uses link-sm."
           },
           "numeralsFont": {
             "ruleId": "numerals-font",
@@ -5370,6 +5376,8 @@
           "--line-height-link-md",
           "--font-size-link-sm",
           "--line-height-link-sm",
+          "--font-size-caption-md",
+          "--line-height-caption-md",
           "--font-size-caption-sm",
           "--line-height-caption-sm",
           "--space-025",
@@ -5385,7 +5393,15 @@
         "tokenBindings": {
           "--space-150": {
             "property": "padding-inline",
-            "selector": ".searchField"
+            "selector": ".searchField in desktop and emphasis search"
+          },
+          "--fill-secondary": {
+            "property": "background",
+            "selector": ".searchMobile[data-appearance='standard']"
+          },
+          "--font-size-caption-md": {
+            "property": "font-size",
+            "selector": ".searchMobile .searchField"
           },
           "--focus-ring": {
             "property": "outline-color",
@@ -5469,7 +5485,8 @@
         },
         "usageRef": "./usage.md",
         "examples": [
-          "./examples.tsx#PcHeader"
+          "./examples.tsx#PcHeader",
+          "./examples.tsx#MobileSearch"
         ]
       }
     },
@@ -10029,8 +10046,8 @@
         "name": "TabBar",
         "category": "navigation",
         "status": "experimental",
-        "version": "0.1.0",
-        "description": "App destination navigation extracted from CartPage, with native links or action buttons, controlled current destination, decorative icons and quantity badges.",
+        "version": "0.2.0",
+        "description": "App and H5 navigation with native links or buttons, a controlled current destination, quantity badges and an optional image-only center item.",
         "figma": {
           "nodeId": null,
           "componentKey": null,
@@ -10045,6 +10062,10 @@
           "Badge"
         ],
         "variants": {
+          "centerItem": [
+            "icon-and-label",
+            "image-only"
+          ],
           "state": [
             "current",
             "default",
@@ -10063,6 +10084,11 @@
             "type": "string",
             "required": true,
             "description": "Host-controlled current destination. Does not update automatically."
+          },
+          "centerImageSrc": {
+            "type": "string",
+            "required": false,
+            "description": "Optional 46px image for the middle of an odd set of at least three items. The original icon, label and badge remain until the image loads successfully."
           },
           "aria-label": {
             "type": "string",
@@ -10134,7 +10160,7 @@
             "space"
           ],
           "ariaPattern": "Named nav with explicit aria-current=page; not an ARIA tablist.",
-          "notes": "Icons are decorative; count badges are included in each item accessible name using the full quantity. Native link and button keyboard behavior."
+          "notes": "Icons and center artwork are decorative. An image-only destination keeps its label and full count as its accessible name. Native link and button keyboard behavior."
         },
         "dependencies": {
           "runtime": [
@@ -10145,11 +10171,12 @@
         },
         "usageRef": "./usage.md",
         "examples": [
-          "./examples.tsx#CartTabBar"
+          "./examples.tsx#CartTabBar",
+          "./examples.tsx#GiftGuideTabBar"
         ],
         "testing": {
           "interaction": "covered",
-          "rationale": "Story play checks controlled action activation and keyboard focus; browser coverage checks links, counts, geometry and responsive CartPage integration."
+          "rationale": "Story play checks controlled action activation and keyboard focus. Browser tests cover geometry, links, counts, center-only artwork, fallback and responsive CartPage integration."
         }
       }
     },

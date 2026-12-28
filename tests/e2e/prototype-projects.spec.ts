@@ -27,47 +27,127 @@ test("redirects old workbench links with their preview settings", async ({ page 
   await expect(page.frameLocator("#canvas-preview").locator('[data-slot="ecommerce-home"]')).toBeVisible();
 });
 
-test("opens the blank New Shopper Reco page from the third H5 tab", async ({ page }) => {
+test("opens New Shopper Reco from the third H5 tab and adds a recommended product", async ({ page }) => {
   await page.goto("/design?project=new-shopper-reco&variant=h5&viewport=402");
   const preview = page.frameLocator("#canvas-preview");
   const nav = preview.getByRole("navigation", { name: "H5 navigation" });
-  const reco = nav.getByRole("link", { name: "Reco", exact: true });
-  await expect(nav.getByRole("link")).toHaveText(["YAMI", "Reco"]);
-  await expect(nav.locator(":scope > :nth-child(3)")).toHaveText("Reco");
+  const mobileSearch = preview.locator('[data-slot="header-search"][data-variant="mobile"]');
+  await expect(mobileSearch).toHaveAttribute("data-appearance", "emphasis");
+  await expect(mobileSearch).toHaveCSS("height", "36px");
+  await expect(mobileSearch).toHaveCSS("border-width", "2px");
+  await expect(mobileSearch.getByRole("searchbox")).toHaveCSS("font-size", "14px");
+  await expect(mobileSearch.getByRole("button", { name: "Search" })).toHaveCSS("width", "48px");
+  const reco = nav.getByRole("link", { name: "For You", exact: true });
+  const image = reco.locator("img");
+  await expect(nav.getByRole("link")).toHaveCount(2);
+  await expect(nav.locator(":scope > :nth-child(3)")).toHaveAccessibleName("For You");
+  await expect(image).toBeVisible();
+  const homeImage = await image.getAttribute("src");
+  await expect(image).toHaveCSS("width", "40px");
+  await expect(image).toHaveCSS("height", "40px");
+  await expect(reco).toHaveCSS("height", "48px");
+  await expect(reco).toHaveText("");
   for (const name of ["Shop", "Cart", "Account"]) {
     await expect(nav.getByRole("button", { name, exact: true })).toBeDisabled();
   }
   await nav.getByRole("link", { name: "YAMI" }).focus();
   await page.keyboard.press("Tab");
   await expect(reco).toBeFocused();
-  await reco.click();
+  await page.keyboard.press("Enter");
   await expect(page.getByRole("combobox", { name: "页面", exact: true })).toHaveText("New Shopper Reco");
   await expect(reco).toHaveAttribute("aria-current", "page");
+  await expect(image).toBeVisible();
+  await expect(image).not.toHaveAttribute("src", homeImage!);
+  await expect(image).toHaveCSS("width", "40px");
+  await expect(image).toHaveCSS("height", "40px");
   const statusBar = page.locator("[data-phone-preview-status]");
   const header = preview.getByRole("banner");
   await expect(statusBar).toBeVisible();
-  const search = header.getByRole("link", { name: "Search", exact: true });
-  await expect(search).toBeVisible();
+  const search = mobileSearch.getByRole("link", { name: "Search: Best 300K Asian products to explore", exact: true });
+  await expect(header).toHaveCSS("height", "100px");
+  await expect(header.locator('[data-slot="header-mobile-bar"]')).toHaveCSS("height", "56px");
+  await expect(header.getByRole("link", { name: "Deliver to 91789" })).toBeVisible();
+  await expect(header.locator('[data-slot="header-mobile-locale"]')).toHaveText("EN");
+  await expect(header.getByRole("img", { name: "United States" })).toBeVisible();
   await expect(header.locator('[data-slot="header-mobile-cart"]')).toHaveCount(0);
-  await expect(header.locator('[data-slot="header-mobile-search-row"]')).toBeHidden();
-  await expect(header.locator('[data-slot="header-mobile-locale"]')).toHaveCount(0);
+  await expect(header.getByRole("search")).toBeVisible();
+  await expect(mobileSearch).toHaveAttribute("data-appearance", "standard");
+  await expect(mobileSearch).toHaveCSS("height", "36px");
+  await expect(mobileSearch).toHaveCSS("border-width", "0px");
+  await expect(mobileSearch.getByRole("searchbox")).toHaveCount(0);
+  await expect(search).toHaveText("Best 300K Asian products to explore");
+  await expect(search.getByText("Best 300K Asian products to explore")).toHaveCSS("font-size", "14px");
+  await expect(search).toHaveCSS("height", "36px");
+  await expect(search).toHaveCSS("width", "386px");
+  await expect(search).toHaveAttribute("href", /path=%2Fsearch%2Fall/);
   await header.getByRole("button", { name: "Open navigation menu" }).click();
   const menu = preview.getByRole("dialog", { name: "Navigation menu" });
   await expect(menu.getByRole("link", { name: "Shop by Categories" })).toBeVisible();
   await menu.press("Escape");
   await expect(menu).toBeHidden();
+  await expect(header.getByRole("button", { name: "Open navigation menu" })).toBeFocused();
   await expect.poll(async () => {
     const status = await statusBar.boundingBox();
     const bar = await header.boundingBox();
     return status && bar ? Math.round(bar.y - status.y - status.height) : null;
   }).toBe(0);
-  await expect(preview.getByRole("main", { name: "New Shopper Reco" })).toBeEmpty();
+  const main = preview.getByRole("main", { name: "New Shopper Reco" });
+  const rails = main.locator('[data-slot="product-list"][data-layout="rail"][data-mobile-surface="card"][data-appearance="standard"]');
+  await expect(rails.locator('[data-slot="product-list-title"]')).toHaveText([
+    "Starter Picks", "TikTok Hits", "Gift Ideas", "Japanese Snack Favorites",
+    "Anua Best Sellers", "Matcha at Home", "Calbee Snack Picks",
+  ]);
+  await expect(main.getByRole("tablist")).toHaveCount(0);
+  await expect(rails.locator('[data-slot="product-list-item"]')).toHaveCount(28);
+  const first = rails.first();
+  await expect(first.getByRole("img", { name: /Fino Premium Touch/ })).toBeVisible();
+  await expect.poll(() => first.locator("img").evaluateAll((images) =>
+    new Set(images.filter((image) => image.naturalWidth > 0).map((image) => image.currentSrc)).size,
+  )).toBeGreaterThanOrEqual(2);
   await expect(nav.locator("button:disabled")).toHaveCount(3);
   await expect(nav.getByRole("button", { name: "Cart", exact: true })).toHaveText("Cart");
+  const add = first.getByRole("button", { name: /Add Fino Premium Touch/ });
+  await add.press("Enter");
+  await expect(add).toBeFocused();
+  await expect(preview.getByRole("status")).toHaveText("Added to demo cart");
+  await expect(nav.getByRole("button", { name: "Cart 1" })).toBeVisible();
+  const list = first.getByRole("list");
+  await list.press("ArrowRight");
+  await expect.poll(() => list.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
   await page.reload();
   await expect(reco).toHaveAttribute("aria-current", "page");
+  await expect(image).toBeVisible();
+  await expect(nav.getByRole("button", { name: "Cart 1" })).toBeVisible();
   await nav.getByRole("link", { name: "YAMI" }).click();
   await expect(preview.locator('[data-slot="ecommerce-home"]')).toBeVisible();
+  await expect(image).toBeVisible();
+  await expect(image).toHaveAttribute("src", homeImage!);
+});
+
+test("switches to history-based picks on the same Reco page without category tabs", async ({ page }) => {
+  await page.goto("/design?project=new-shopper-reco&variant=h5&path=%2Freco&viewport=360");
+  const preview = page.frameLocator("#canvas-preview");
+  const main = preview.getByRole("main", { name: "New Shopper Reco" });
+  await expect(main.getByRole("heading", { name: "Calbee Snack Picks" })).toBeVisible();
+  await page.getByRole("combobox", { name: "设计方案" }).click();
+  await page.getByRole("option", { name: "H5 · 有用户历史行为" }).click();
+  await expect(main.locator('[data-slot="product-list-title"]')).toHaveText([
+    "Starter Picks", "TikTok Hits", "Gift Ideas", "Matcha at Home",
+    "Japanese Snack Favorites", "Anua Best Sellers", "Matcha Snacks & Sweets",
+  ]);
+  await expect(main.getByRole("tablist")).toHaveCount(0);
+  await expect(main.getByRole("listitem")).toHaveCount(28);
+  await expect(main.getByRole("img").first()).toHaveAttribute("alt", /Matcha Dark Chocolate Oat Crisps/);
+  await main.getByRole("button", { name: /Add Matcha Dark Chocolate/ }).click();
+  await expect(preview.getByRole("button", { name: "Cart 1" })).toBeVisible();
+  await expect(main.getByRole("heading", { name: "Starter Picks" })).toBeVisible();
+  const row = preview.getByRole("banner").getByRole("search");
+  await expect(row).toHaveAttribute("data-appearance", "standard");
+  const search = row.getByRole("link", { name: /^Search:/ });
+  await expect(search).toHaveCSS("height", "36px");
+  await expect(search).toHaveCSS("width", "344px");
+  await search.press("Enter");
+  await expect(preview.locator('[data-slot="search-results-page"]')).toBeVisible();
 });
 
 test("keeps device selection in sync with typed widths and drag boundaries", async ({ page }) => {

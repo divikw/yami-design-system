@@ -21,8 +21,8 @@ function SearchIcon() {
 }
 
 /**
- * Search field — 40px pill with an embedded 52 × 32 submit at PC, 36px with a
- * 48 × 28 submit and a visual-search control at mobile.
+ * Search field with a 40px desktop pill and two 36px mobile appearances.
+ * Both mobile appearances support inline editing or a dedicated search page.
  *
  * Deliberately not composed from `Input`: the header field is a pill
  * (`--radius-button-primary`) with an embedded submit control and no embedded
@@ -38,12 +38,14 @@ export function HeaderSearch({
   panel,
   openHref,
   variant = 'pc',
+  appearance = 'emphasis',
   scanLabel,
   onScan,
   open,
   onOpenChange,
 }: HeaderSearchProps) {
   const isMobile = variant === 'mobile'
+  const standard = isMobile && appearance === 'standard'
   const [draftValue, setDraftValue] = useState(value ?? '')
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
   const isOpen = open ?? uncontrolledOpen
@@ -151,32 +153,42 @@ export function HeaderSearch({
     </button>
   )
 
+  const icon = standard ? <span className={styles.searchIcon} aria-hidden="true" /> : <SearchIcon />
+
   if (isMobile && openHref) {
     const prompt = query || placeholder
+    const promptText = (
+      <span
+        className={`${styles.searchField} ${styles.searchPrompt}`}
+        data-placeholder={!query || undefined}
+        aria-hidden="true"
+      >
+        {prompt}
+      </span>
+    )
+    const link = (
+      <a
+        className={standard ? styles.searchLink : styles.searchSubmit}
+        data-slot="header-search-field"
+        href={openHref}
+        aria-label={prompt && prompt !== searchLabel ? `${searchLabel}: ${prompt}` : searchLabel}
+      >
+        {icon}
+        {standard && promptText}
+      </a>
+    )
     return (
       <div
         className={`${styles.search} ${styles.searchMobile} ${styles.searchDestination}`}
         data-slot="header-search"
         data-variant={variant}
+        data-appearance={appearance}
         role="search"
         aria-label={searchLabel}
       >
-        <span
-          className={`${styles.searchField} ${styles.searchPrompt}`}
-          data-placeholder={!query || undefined}
-          aria-hidden="true"
-        >
-          {prompt}
-        </span>
+        {standard ? link : promptText}
         {scan}
-        <a
-          className={styles.searchSubmit}
-          data-slot="header-search-field"
-          href={openHref}
-          aria-label={prompt && prompt !== searchLabel ? `${searchLabel}: ${prompt}` : searchLabel}
-        >
-          <SearchIcon />
-        </a>
+        {!standard && link}
       </div>
     )
   }
@@ -186,6 +198,7 @@ export function HeaderSearch({
       className={isMobile ? `${styles.search} ${styles.searchMobile}` : styles.search}
       data-slot="header-search"
       data-variant={variant}
+      data-appearance={isMobile ? appearance : undefined}
       data-open={isOpen || undefined}
       role="search"
       aria-label={searchLabel}
@@ -222,7 +235,7 @@ export function HeaderSearch({
       />
       {scan}
       <button className={styles.searchSubmit} type="submit" aria-label={searchLabel}>
-        <SearchIcon />
+        {icon}
       </button>
 
       {canOpenPanel && isOpen && (
