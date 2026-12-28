@@ -83,11 +83,12 @@ export async function bundlePreview(root, story, commit = "local", { matchCanvas
           if (!source.includes("import.meta.url")) return;
           const imports = [];
           const contents = source.replace(
-            /new URL\(\s*(["'])(\.[^"']+\.(?:svg|png|jpe?g|webp|avif|gif))\1,\s*import\.meta\.url\s*,?\s*\)\.href/g,
-            (_, quote, asset) => {
+            /new URL\(\s*(["'])(\.[^"']+\.(?:svg|png|jpe?g|webp|avif|gif))\1,\s*import\.meta\.url\s*,?\s*\)(\s*\.href\b)?/g,
+            (_, quote, asset, href) => {
               const name = "__previewAsset" + imports.length;
               imports.push(`import ${name} from ${JSON.stringify(asset)};`);
-              return name;
+              // The bundled asset is a data URL string. Some fixtures read .href later.
+              return href ? name : `new URL(${name})`;
             },
           );
           return { contents: imports.join("\n") + "\n" + contents, loader: path.extname(args.path).slice(1) };

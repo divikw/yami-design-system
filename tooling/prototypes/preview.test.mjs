@@ -42,6 +42,19 @@ test("bundle only the requested Canvas story and its local source dependencies",
   await assert.rejects(bundlePreview(root, "../sample.stories.tsx"), /story path/);
   await symlink(path.join(design, "sample.stories.tsx"), path.join(design, "linked.stories.tsx"));
   await assert.rejects(bundlePreview(root, "linked.stories.tsx"), /story path/);
+  await t.test("fixture helpers receive URL objects for local product images", async () => {
+    const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64");
+    await writeFile(path.join(design, "product.png"), png);
+    await writeFile(path.join(design, "product.stories.tsx"), `
+      const product = (url: URL) => ({ image: url.href });
+      const pick = product(new URL("./product.png", import.meta.url));
+      export const First = { render: () => <img src={pick.image} /> };
+    `);
+    const { html, zip } = await bundlePreview(root, "product.stories.tsx");
+    assert.deepEqual(Buffer.from(unzipSync(zip)["packages/prototypes/design/product.png"]), png);
+    assert.ok(html.includes("data:image/png;base64," + png.toString("base64")));
+    assert.ok(!html.includes("./product.png"));
+  });
   await t.test("SVG URLs used in quoted CSS masks keep the original icon without nested quotes", async () => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3 6l5 5 5-5"/></svg>';
     await writeFile(path.join(design, "arrow.svg"), svg);
