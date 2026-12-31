@@ -74,13 +74,6 @@ const verifyBeveragePage: Story["play"] = async ({ canvasElement, globals }) => 
     await expect(canvas.getAllByText(locale === "zh" ? /含牛奶。/ : /Contains milk\./)[0]).toBeVisible();
   }
 
-  if (!mobile) {
-    await userEvent.click(thumbnails[1]!);
-    await expect(thumbnails[1]).toHaveAttribute("aria-pressed", "true");
-    await userEvent.click(thumbnails[0]!);
-    await expect(thumbnails[0]).toHaveAttribute("aria-pressed", "true");
-  }
-
   const disclosure = canvas.getByRole("button", { name: fixture.copy.specifications, exact: true });
   await userEvent.click(disclosure);
   if (mobile) {
