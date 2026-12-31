@@ -111,6 +111,7 @@ export interface ProductDetailPageCopy {
   decreaseQuantity: string;
   increaseQuantity: string;
   addToCart: string;
+  buyNow: string;
   optionSoldOut?: string;
   optionOtherCombination?: string;
   seller: string;
@@ -149,6 +150,15 @@ export interface ProductDetailPageProps
   promotions?: Pick<PDPPromotionProps, "coupon" | "discountCode" | "gifts" | "divided">;
   optionGroups: readonly ProductDetailOptionGroup[];
   onAddToCart?: (quantity: number, options: Record<string, string>) => void;
+  onBuyNow?: (quantity: number, options: Record<string, string>) => void;
+  /** "beauty": PC 描边步进器（可直接输入数字）+ Mobile 下拉选择；默认沿用原步进器。 */
+  quantityPicker?: "stepper" | "beauty";
+  /** 显示「立即购买 / Buy Now」按钮；默认不显示。 */
+  showBuyNow?: boolean;
+  /** PC 分享操作（Affiliate / 分享 / 收藏）的位置："utility" 面包屑行右侧（默认），"brand" 品牌行右侧。 */
+  shareActionsPlacement?: "utility" | "brand";
+  /** 数量选择器下方的库存提示，仅 quantityPicker="beauty" 时显示。 */
+  stockNotice?: string;
   /** Complete SKU inventory; omitted combinations are unavailable. Overrides option.unavailable. */
   skus?: readonly {
     options: Readonly<Record<string, string>>;

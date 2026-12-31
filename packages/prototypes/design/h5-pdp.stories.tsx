@@ -234,6 +234,12 @@ function H5ProductDetail({ locale, id, hrefFor, onAddToCart }: DesignPreviewProp
       className={sideThumbnails ? styles.thumbnails : styles.peek}
       ref={desktop ? undefined : followGallerySelection}
       images={images}
+      // Keep the H5 prototype on its compact purchase controls. The Beauty PC
+      // fixture now opts into the Beauty quantity picker and brand-row actions.
+      quantityPicker={undefined}
+      showBuyNow={false}
+      shareActionsPlacement={undefined}
+      stockNotice={undefined}
       onAddToCart={onAddToCart}
       onPointerOverCapture={sideThumbnails ? preventThumbnailHover : undefined}
       onPointerOutCapture={sideThumbnails ? preventThumbnailHover : undefined}

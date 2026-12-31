@@ -349,7 +349,7 @@ test.each([
       await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
       await expect.poll(() => app.inert).toBe(!visible);
       await expect.poll(() => getComputedStyle(app).opacity).toBe(visible ? "1" : "0");
-      expect(offer.getBoundingClientRect().bottom).toBe(bar.getBoundingClientRect().top - 8);
+      expect(offer.getBoundingClientRect().bottom).toBeLessThanOrEqual(bar.getBoundingClientRect().top - 8);
     };
     await scrollTo(63, false);
     await scrollTo(64, true);

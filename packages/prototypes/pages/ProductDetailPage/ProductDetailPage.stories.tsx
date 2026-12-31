@@ -327,6 +327,15 @@ export const DesktopRegression: Story = {
     locale: "en",
     viewport: { value: "yamiDesktopXl", isRotated: false },
   },
+  render: (_args, { globals }) => (
+    <ProductDetailPage
+      {...createProductDetailPageFixture(globals.locale === "zh" ? "zh" : "en")}
+      quantityPicker={undefined}
+      showBuyNow={false}
+      shareActionsPlacement={undefined}
+      stockNotice={undefined}
+    />
+  ),
   play: async ({ canvasElement, args }) => {
     verifyWriteReviewIcon(canvasElement);
     verifyOptionChipWeights(canvasElement, "500");
@@ -1410,6 +1419,15 @@ export const MobileRegression: Story = {
     locale: "en",
     viewport: { value: "yamiMobile", isRotated: false },
   },
+  render: (_args, { globals }) => (
+    <ProductDetailPage
+      {...createProductDetailPageFixture(globals.locale === "zh" ? "zh" : "en")}
+      quantityPicker={undefined}
+      showBuyNow={false}
+      shareActionsPlacement={undefined}
+      stockNotice={undefined}
+    />
+  ),
   play: async ({ canvasElement }) => {
     verifyWriteReviewIcon(canvasElement);
     verifyOptionChipWeights(canvasElement, "500");

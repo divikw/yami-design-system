@@ -295,6 +295,10 @@ export function createProductDetailPageFixture(
       }))
     ),
     bestBefore: "Sep 15, 2028",
+    quantityPicker: "beauty",
+    showBuyNow: true,
+    shareActionsPlacement: "brand",
+    stockNotice: "Low stock",
     highlights: [
       "Contains a 5D hyaluronic acid complex designed for multi-layer hydration.",
       "Soft vegan cellulose sheets hold a full bottle of essence and conform closely to skin.",
@@ -562,6 +566,7 @@ export function createProductDetailPageFixture(
       decreaseQuantity: "Decrease quantity",
       increaseQuantity: "Increase quantity",
       addToCart: "Add to Cart",
+      buyNow: "Buy Now",
       seller: "Sold & Shipped by Yami",
       shipTo: "Ship to",
       deliveryEstimate: "Get it tomorrow, Aug 21, if you order before 1:30 AM tomorrow.",
@@ -646,6 +651,10 @@ export function createProductDetailPageFixture(
       },
     ],
     bestBefore: "2028年9月15日",
+    quantityPicker: "beauty",
+    showBuyNow: true,
+    shareActionsPlacement: "brand",
+    stockNotice: "库存紧张",
     highlights: [
       "蕴含 5D 玻尿酸复合成分，帮助多层补水。",
       "柔软纯素纤维膜布承载充足精华，贴合肌肤。",
@@ -741,6 +750,7 @@ export function createProductDetailPageFixture(
       decreaseQuantity: "减少数量",
       increaseQuantity: "增加数量",
       addToCart: "加入购物车",
+      buyNow: "立即购买",
       optionSoldOut: "所有规格均无货",
       optionOtherCombination: "当前组合无货，选择后切换到有货规格",
       seller: "由亚米销售并发货",

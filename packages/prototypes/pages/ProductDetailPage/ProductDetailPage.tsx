@@ -25,6 +25,7 @@ import { ProductStickyPurchaseBar } from "./components/ProductStickyPurchaseBar"
 import type { ProductDetailPageProps } from "./ProductDetailPage.types";
 import { ProductNutritionSheet } from "./ProductNutritionSheet";
 import { ProductDetailSheet } from "./ProductDetailSheet";
+import { BeautyQuantityPicker } from "./components/BeautyQuantityPicker";
 import { PDPMobileDescription } from "./components/PDPDescription/mobile/PDPMobileDescription";
 import { ProductNutritionTable } from "./ProductNutritionTable";
 import { FrequentlyBoughtTogether } from "./components/FrequentlyBoughtTogether/FrequentlyBoughtTogether";
@@ -210,6 +211,11 @@ export function ProductDetailPage({
   promotions,
   optionGroups,
   onAddToCart,
+  onBuyNow,
+  quantityPicker = "stepper",
+  showBuyNow = false,
+  shareActionsPlacement = "utility",
+  stockNotice,
   skus,
   bestBefore,
   desktopHidden,
@@ -365,6 +371,109 @@ export function ProductDetailPage({
       : primaryImage.src.src
     : "";
 
+  const checkoutGroup = (
+    <div
+      className={styles.purchaseCheckoutGroup}
+      data-slot="product-detail-purchase-checkout"
+      data-quantity-picker={quantityPicker}
+      data-buy-now={showBuyNow ? "true" : undefined}
+    >
+      {quantityPicker === "beauty" ? (
+        <BeautyQuantityPicker
+          quantity={quantity}
+          onQuantityChange={setQuantity}
+          quantityLabel={copy.quantity}
+          decreaseLabel={copy.decreaseQuantity}
+          increaseLabel={copy.increaseQuantity}
+          stockNotice={stockNotice}
+        />
+      ) : (
+      <div
+        className={styles.quantityRow}
+        data-slot="product-detail-quantity-row"
+      >
+        <span className={styles.purchaseLabel}>
+          {copy.quantity}
+        </span>
+        <div className={styles.stepper} data-slot="product-detail-stepper">
+          <Button
+            className={styles.quantityButton}
+            variant="secondary"
+            form="icon"
+            size="sm"
+            aria-label={copy.decreaseQuantity}
+            disabled={quantity === 1}
+            onClick={() =>
+              setQuantity((value) => Math.max(1, value - 1))
+            }
+          >
+            <span
+              className={styles.stepperIcon}
+              data-slot="product-detail-stepper-icon"
+              aria-hidden="true"
+              style={{
+                ["--product-detail-stepper-icon" as string]: `url("${minusIcon}")`,
+              }}
+            />
+          </Button>
+          <output aria-live="polite">{quantity}</output>
+          <Button
+            className={styles.quantityButton}
+            variant="secondary"
+            form="icon"
+            size="sm"
+            aria-label={copy.increaseQuantity}
+            onClick={() => setQuantity((value) => value + 1)}
+          >
+            <span
+              className={styles.stepperIcon}
+              data-slot="product-detail-stepper-icon"
+              aria-hidden="true"
+              style={{
+                ["--product-detail-stepper-icon" as string]: `url("${addIcon}")`,
+              }}
+            />
+          </Button>
+        </div>
+      </div>
+      )}
+
+      <Button
+        ref={addToCartRef}
+        variant="emphasis"
+        form="full"
+        size="lg"
+        data-pdp-add-to-cart="true"
+        onClick={() => onAddToCart?.(quantity, selectedOptions)}
+        disabled={!selectionAvailable}
+      >
+        {copy.addToCart}
+      </Button>
+      {showBuyNow ? (
+        <Button
+          variant="primary"
+          form="full"
+          size="lg"
+          data-pdp-buy-now="true"
+          onClick={() => onBuyNow?.(quantity, selectedOptions)}
+          disabled={!selectionAvailable}
+        >
+          {copy.buyNow}
+        </Button>
+      ) : null}
+    </div>
+  );
+  const checkoutInPurchaseCard = quantityPicker === "beauty";
+  const shareActionsInBrandRow = shareActionsPlacement === "brand";
+  const shareActions = (
+    <ProductShareActions
+      affiliateLabel={copy.getAffiliateLink}
+      shareLabel={copy.share}
+      favoriteLabel={copy.addToFavorites}
+      locale={rest.lang?.startsWith("zh") ? "zh" : "en"}
+    />
+  );
+
   return (
     <div
       {...rest}
@@ -403,12 +512,7 @@ export function ProductDetailPage({
             <Breadcrumb items={breadcrumb} locale={rest.lang?.startsWith("zh") ? "zh" : "en"}
               data-slot="product-detail-breadcrumb" />
 
-            <ProductShareActions
-              affiliateLabel={copy.getAffiliateLink}
-              shareLabel={copy.share}
-              favoriteLabel={copy.addToFavorites}
-              locale={rest.lang?.startsWith("zh") ? "zh" : "en"}
-            />
+            {shareActionsInBrandRow ? null : shareActions}
           </div>
 
           <article className={styles.product} aria-labelledby="product-title">
@@ -460,6 +564,14 @@ export function ProductDetailPage({
                         ) : (
                           <span className={styles.brand}>{brand}</span>
                         )}
+                        {shareActionsInBrandRow ? (
+                          <div
+                            className={styles.brandRowShareActions}
+                            data-slot="product-detail-brand-share-actions"
+                          >
+                            {shareActions}
+                          </div>
+                        ) : null}
                         <div
                           className={styles.mobileSummaryActions}
                           data-slot="product-detail-mobile-summary-actions"
@@ -800,76 +912,14 @@ export function ProductDetailPage({
                     className={styles.purchaseStickyGroup}
                     data-slot="product-detail-purchase-sticky"
                   >
-                    <div
-                      className={styles.purchaseCheckoutGroup}
-                      data-slot="product-detail-purchase-checkout"
-                    >
-                      <div
-                        className={styles.quantityRow}
-                        data-slot="product-detail-quantity-row"
-                      >
-                        <span className={styles.purchaseLabel}>
-                          {copy.quantity}
-                        </span>
-                        <div className={styles.stepper} data-slot="product-detail-stepper">
-                          <Button
-                            className={styles.quantityButton}
-                            variant="secondary"
-                            form="icon"
-                            size="sm"
-                            aria-label={copy.decreaseQuantity}
-                            disabled={quantity === 1}
-                            onClick={() =>
-                              setQuantity((value) => Math.max(1, value - 1))
-                            }
-                          >
-                            <span
-                              className={styles.stepperIcon}
-                              data-slot="product-detail-stepper-icon"
-                              aria-hidden="true"
-                              style={{
-                                ["--product-detail-stepper-icon" as string]: `url("${minusIcon}")`,
-                              }}
-                            />
-                          </Button>
-                          <output aria-live="polite">{quantity}</output>
-                          <Button
-                            className={styles.quantityButton}
-                            variant="secondary"
-                            form="icon"
-                            size="sm"
-                            aria-label={copy.increaseQuantity}
-                            onClick={() => setQuantity((value) => value + 1)}
-                          >
-                            <span
-                              className={styles.stepperIcon}
-                              data-slot="product-detail-stepper-icon"
-                              aria-hidden="true"
-                              style={{
-                                ["--product-detail-stepper-icon" as string]: `url("${addIcon}")`,
-                              }}
-                            />
-                          </Button>
-                        </div>
-                      </div>
-
-                      <Button
-                        ref={addToCartRef}
-                        variant="emphasis"
-                        form="full"
-                        size="lg"
-                        data-pdp-add-to-cart="true"
-                        onClick={() => onAddToCart?.(quantity, selectedOptions)}
-                        disabled={!selectionAvailable}
-                      >
-                        {copy.addToCart}
-                      </Button>
-                    </div>
+                    {checkoutInPurchaseCard ? null : checkoutGroup}
 
                     <div
                       className={`${styles.purchaseGroup} ${styles.purchaseSecondaryGroup}`}
                       data-slot="product-detail-purchase-secondary"
+                      data-checkout-inside={checkoutInPurchaseCard ? "true" : undefined}
                     >
+                      {checkoutInPurchaseCard ? checkoutGroup : null}
                       <div
                         className={styles.purchaseFulfillmentGroup}
                         data-slot="product-detail-purchase-fulfillment"
