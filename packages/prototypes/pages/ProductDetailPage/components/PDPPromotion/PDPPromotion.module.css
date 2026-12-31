@@ -78,7 +78,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-050);
-  margin-left: auto;
+  /* 行内 gap 为 16px，抵消后 Details 与左侧内容保持 8px */
+  margin-left: calc(var(--space-100) - var(--space-200));
   padding: 0;
   border: 0;
   background: transparent;
@@ -190,7 +191,7 @@
   display: flex;
   width: 100%;
   min-width: 0;
-  gap: var(--space-800);
+  gap: var(--space-200);
   margin-top: var(--space-150);
   overflow: hidden;
 }
@@ -198,9 +199,13 @@
 .giftActivity {
   display: flex;
   min-width: max-content;
+  box-sizing: border-box;
   flex: 0 0 auto;
   align-items: center;
   gap: var(--space-200);
+  padding: var(--space-200);
+  border-radius: var(--radius-surface-default);
+  background: var(--surface-secondary);
 }
 
 .giftActivity:not([data-visible="true"]) {
@@ -226,8 +231,6 @@
   display: flex;
   flex: 0 0 auto;
   gap: var(--space-100);
-  padding-block-start: 6px;
-  padding-inline-end: 6px;
 }
 
 .giftSku,
@@ -309,4 +312,14 @@
   .giftSkus {
     flex-wrap: nowrap;
   }
+}
+
+/* 无行间分割线：每行上下各收 4px，行与行之间缩小 8px；模块底部分割线保留 */
+.undivided .row + .row::before,
+.undivided .row + .gifts::before {
+  content: none;
+}
+.undivided .row,
+.undivided .gifts {
+  padding-block: calc(var(--space-200) - var(--space-050));
 }

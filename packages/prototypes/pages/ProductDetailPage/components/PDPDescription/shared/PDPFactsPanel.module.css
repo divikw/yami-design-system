@@ -17,9 +17,9 @@
 
 .title {
   margin: 0 0 var(--space-100);
-  font-size: var(--font-size-heading-3xl);
-  font-weight: var(--font-weight-emphasize);
-  line-height: var(--line-height-heading-3xl);
+  font-size: var(--font-size-heading-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading-sm);
 }
 
 .subtitle {
@@ -60,9 +60,9 @@
 
 .calories {
   padding-bottom: var(--space-050);
-  font-size: var(--font-size-heading-2xl);
-  font-weight: var(--font-weight-emphasize);
-  line-height: var(--line-height-heading-2xl);
+  font-size: var(--font-size-heading-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading-sm);
 }
 
 /* ---------- Tables ---------- */

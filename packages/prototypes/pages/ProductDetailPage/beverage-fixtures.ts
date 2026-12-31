@@ -2,6 +2,7 @@ import type { ProductListItem } from "@yami/design-system";
 
 import { createProductDetailPageFixture, type ProductDetailPageLocale } from "./fixtures";
 import type { ProductDetailNutrition, ProductDetailPageProps } from "./ProductDetailPage.types";
+import { createBeverageMobileDescription } from "./beverage-mobile-description";
 
 export const beverageProductSource = {
   url: "https://www.yami.com/us/en/p/binggrae-banana-flavored-milk-drink-6pack-200ml/1020002371",
@@ -145,6 +146,15 @@ function createBeverageNutrition(locale: ProductDetailPageLocale): ProductDetail
 export function createBeverageProductDetailPageFixture(
   locale: ProductDetailPageLocale = "en",
 ): ProductDetailPageProps {
+  const page = createBeveragePage(locale);
+  return {
+    ...page,
+    mobileDescription: createBeverageMobileDescription(locale, page),
+    mobileDescriptionPlatforms: ["desktop"],
+  };
+}
+
+function createBeveragePage(locale: ProductDetailPageLocale): ProductDetailPageProps {
   const { header, footer, copy, reviewSection } = createProductDetailPageFixture(locale);
   const zh = locale === "zh";
   const site = `https://www.yami.com/us/${locale}`;
@@ -201,6 +211,7 @@ export function createBeverageProductDetailPageFixture(
       actionLabel: zh ? "立即解锁" : "Unlock Now",
     },
     promotions: {
+      divided: false,
       coupon: {
         title: zh ? "最高立减 $10.00" : "Up to $10.00 off with coupon",
         description: zh ? "满 $100 减 $10 · 满 $50 减 $5" : "Spend $100, Get $10 Off · Spend $50, Get $5 Off",
@@ -214,6 +225,12 @@ export function createBeverageProductDetailPageFixture(
     },
     optionGroups: [],
     bestBefore: zh ? "2027年4月22日" : "Apr 22, 2027",
+    // PC 使用 About This Item 新架构；Mobile 保持原样。
+    desktopHidden: {
+      bestBefore: true,
+      purchaseMetadata: true,
+      detailSections: ["highlights", "specifications", "nutrition", "ingredients", "disclaimer"],
+    },
     highlights: zh ? [
       "来自韩国 BINGGRAE 宾格瑞的香蕉味牛奶饮料。",
       "奶香与香甜香蕉风味结合，口感顺滑。",

@@ -56,13 +56,13 @@
   padding-bottom: var(--space-200);
 }
 
-/* Max 400px, then View More */
+/* Max 640px, then View More expands in place (same as Shop Related Collections "Show more") */
 .clip {
   position: relative;
 }
 
 .clamped {
-  max-height: 400px;
+  max-height: 640px;
   overflow: hidden;
 }
 
@@ -78,7 +78,7 @@
 }
 
 .viewMore {
-  margin-top: var(--space-150);
+  margin-top: var(--space-100);
 }
 
 .content {
@@ -103,13 +103,38 @@
   gap: var(--space-100);
 }
 
-.tagLink {
-  color: inherit;
-  text-decoration: none;
+/* Collection tags: Button Inline · Tertiary · Small (hover fill from Button) + outline + right arrow */
+.collectionTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-100);
+}
+.collectionTagsClamped {
+  /* 2 rows: 2 × 32px tags + one 8px gap */
+  max-height: calc(2 * var(--space-400) + var(--space-100));
+  overflow: hidden;
+}
+.collectionTagHidden {
+  visibility: hidden;
+}
+.collectionTag {
+  border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 var(--stroke-default) var(--border-default);
+}
+.collectionTagArrow {
+  display: block;
+  width: var(--space-200);
+  height: var(--space-200);
+  background-color: currentColor;
+  -webkit-mask: url("../../../../../../design-system/assets/icons/system/arrow-right.svg") center / contain no-repeat;
+  mask: url("../../../../../../design-system/assets/icons/system/arrow-right.svg") center / contain no-repeat;
 }
 
+/* 设计规范 Button「Inline · Link · Medium」：Tertiary Inline MD + 下划线文字 + 箭头。
+   代码库 Button 尚无 Link variant，这里在 tertiary 上补下划线；保留自带 padding，hover 底色不会被容器裁切。 */
 .showMore {
-  padding-inline: 0;
+  text-decoration: underline;
+  text-underline-offset: var(--space-050);
 }
 
 .showMoreArrow {
@@ -171,6 +196,53 @@
   font: inherit;
   font-size: var(--font-size-body-md);
   line-height: var(--line-height-body-md);
+  text-decoration: underline;
+  text-underline-offset: var(--space-050);
+}
+
+/* PC：Key Info 按可用宽度自动分列（每列至少 140px），营养成分限制最大宽度 */
+@media (min-width: 1024px) {
+  .root .keyInfoGrid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: var(--space-200);
+  }
+  .title {
+    display: none;
+  }
+  /* 限宽只作用于营养数字与营养成分表，下方灰色说明按模块宽度显示 */
+  .nutritionGroup > :not(.labelNote) {
+    max-width: 400px;
+  }
+}
+
+/* Legal drawer (WARNING / Disclaimer) */
+.warningTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-150);
+  font-size: var(--font-size-heading-4xl);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-heading-4xl);
+}
+.warningIcon {
+  width: var(--space-400);
+  height: var(--space-400);
+  flex: 0 0 auto;
+  color: var(--text-primary);
+}
+.legalBody {
+  display: grid;
+  gap: var(--space-150);
+  color: var(--text-primary);
+  font-family: var(--font-family-ios);
+  font-size: var(--font-size-body-xl);
+  line-height: var(--line-height-body-xl);
+}
+.legalBody p {
+  margin: 0;
+}
+.legalBody a {
+  color: inherit;
   text-decoration: underline;
   text-underline-offset: var(--space-050);
 }

@@ -1,5 +1,6 @@
 import { CalendarIcon, GlobeIcon, NoAddedSugarIcon, NoArtificialFlavorsIcon } from "./components/PDPDescription/mobile/icons";
 import type { PDPMobileDescriptionData } from "./components/PDPDescription/mobile/PDPMobileDescription.types";
+import { createDisclaimerLegal } from "./disclaimer-legal";
 import type { ProductDetailPageLocale } from "./fixtures";
 import type { ProductDetailPageProps } from "./ProductDetailPage.types";
 
@@ -20,11 +21,11 @@ export function createFoodMobileDescription(
   });
 
   return {
-    title: zh ? "商品信息" : "About This Item",
+    title: zh ? "商品详情" : "About This Item",
     keyInfo: {
       title: zh ? "关键信息" : "Key Info",
       items: [
-        { icon: <CalendarIcon />, caption: zh ? "赏味期限" : "Best before", value: page.bestBefore },
+        { icon: <CalendarIcon />, caption: zh ? "有效期至" : "Best before", value: page.bestBefore },
         { icon: <GlobeIcon />, caption: zh ? "品牌属地" : "Brand origin", value: zh ? "日本" : "Japan", showArrow: true },
         { icon: <NoAddedSugarIcon />, value: zh ? "无添加糖" : "No added sugar" },
         { icon: <NoArtificialFlavorsIcon />, value: zh ? "无人工香料" : "No artificial flavors" },
@@ -39,7 +40,7 @@ export function createFoodMobileDescription(
         body: zh ? "不含主要过敏原。" : "Contains no major allergens.",
       },
       nutrition: {
-        title: zh ? "营养成分" : "Nutrition",
+        title: zh ? "营养成分" : "Nutrition info",
         basis: zh ? "每份（1包，40克）" : "Per serving (1 package, 40g)",
         summary: [
           { value: "91", label: zh ? "热量" : "Calories" },
@@ -86,7 +87,7 @@ export function createFoodMobileDescription(
     },
     specifications: { title: page.copy.specifications, rows: page.specifications },
     usageCare: {
-      title: zh ? "使用与保存" : "Usage & Care",
+      title: zh ? "食用与存储" : "Usage & Care",
       directions: {
         title: zh ? "使用方法" : "Instructions",
         steps: [
@@ -109,7 +110,7 @@ export function createFoodMobileDescription(
       },
     },
     collections: {
-      title: zh ? "相关合集" : "Shop Related Collections",
+      title: zh ? "更多相关商品" : "Shop Related Collections",
       tags: [
         tag("Sugar Free", "无糖"),
         tag("Diet Drinks", "轻卡饮品"),
@@ -120,20 +121,30 @@ export function createFoodMobileDescription(
         tag("Sugar-Free Lite Drinks", "无糖轻饮"),
         tag("Caffeine", "含咖啡因"),
       ],
-      showMoreLabel: zh ? "查看更多" : "Show more",
-      showLessLabel: zh ? "收起" : "Show less",
+      showMoreLabel: zh ? "查看更多" : "View More",
+      showLessLabel: zh ? "收起" : "View Less",
     },
     legal: [
       {
+        // Wording follows the Yami source page Prop 65 drawer.
         id: "warning",
-        label: "WARNING",
-        body: zh
-          ? "警告：可能导致癌症及生殖危害。详情请访问 www.P65Warnings.ca.gov。"
-          : "WARNING: Cancer and Reproductive Harm – www.P65Warnings.ca.gov.",
+        label: zh ? "警告：加州 65 号提案" : "WARNING: California Proposition 65",
+        title: zh ? "警告" : "WARNING",
+        tone: "warning",
+        body: (
+          <p>
+            {zh
+              ? "本产品含有加利福尼亚州已知会导致癌症、出生缺陷或其他生殖危害的化学物质。更多信息请访问 "
+              : "This product contains chemicals known to the State of California to cause cancer and birth defects or other reproductive harm. For more information go to "}
+            <a href="https://www.P65Warnings.ca.gov" target="_blank" rel="noreferrer">www.P65Warnings.ca.gov</a>
+            {zh ? "。" : "."}
+          </p>
+        ),
       },
-      { id: "disclaimer", label: page.copy.disclaimer, body: page.copy.disclaimerBody },
+      createDisclaimerLegal(locale, page.copy.disclaimer),
     ],
     viewMoreLabel: zh ? "查看更多" : "View More",
+    viewLessLabel: zh ? "收起" : "View Less",
     closeLabel: (title) => (zh ? `关闭${title}` : `Close ${title}`),
   };
 }

@@ -54,7 +54,19 @@ export interface PDPMobileDescriptionData {
     showLessLabel: string;
   };
   /** Low-key links at the end; each opens its full text in a sheet. */
-  legal?: readonly { id: string; label: string; body: ReactNode }[];
+  legal?: readonly {
+    id: string;
+    /** Link text in the legal row. */
+    label: string;
+    /** Drawer heading; defaults to `label`. */
+    title?: string;
+    /** "warning" shows the Prop 65 warning triangle and a large heading. */
+    tone?: "warning";
+    body: ReactNode;
+  }[];
+  /** 模块内容超过最大高度时，展开全文的按钮文案。 */
   viewMoreLabel: string;
+  /** 展开全文后收起的按钮文案。 */
+  viewLessLabel: string;
   closeLabel: (title: string) => string;
 }

@@ -1,34 +1,45 @@
 import { type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
-import { Button } from "@yami/design-system";
-import { ProductDetailSheet } from "../../../ProductDetailSheet";
+import { Button, ButtonLink, Drawer } from "@yami/design-system";
 import { PDPFactsPanel } from "../shared";
 import { PDPBulletList, PDPTextBlock } from "./atoms";
-import { PDPIconText, PDPKeyNumbers, PDPKeyValueTable, PDPKeyValueText, PDPSectionTitle, PDPStepByStep, PDPTags } from "./modules";
+import { PDPIconText, PDPKeyNumbers, PDPKeyValueTable, PDPKeyValueText, PDPSectionTitle, PDPStepByStep } from "./modules";
 import type { PDPMobileDescriptionData } from "./PDPMobileDescription.types";
 import styles from "./PDPMobileDescription.module.css";
 
-/** Expanded content taller than this is clipped and opened in a sheet via View More. */
-const MAX_CONTENT_HEIGHT = 400;
-const VISIBLE_TAGS = 5;
+/** Expanded content taller than this is clipped; View More expands it in place. Keep in sync with `.clamped`. */
+const MAX_CONTENT_HEIGHT = 640;
+/** Collections show at most this many rows of tags before View More. */
+const MAX_TAG_ROWS = 2;
 
+/** California Prop 65 warning symbol: yellow triangle, black outline and exclamation mark. */
+function WarningTriangleIcon() {
+  return (
+    <svg className={styles.warningIcon} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2.8 22.2 20.5H1.8L12 2.8Z" fill="var(--color-yellow-300)" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M12 9v5.2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="12" cy="17.2" r="1.1" fill="currentColor" />
+    </svg>
+  );
+}
 function cx(...classes: Array<string | undefined | false>) {
   return classes.filter(Boolean).join(" ");
 }
 
-function Section({ id, title, defaultExpanded = false, isStatic = false, viewMoreLabel, closeLabel, children }: {
+function Section({ id, title, defaultExpanded = false, isStatic = false, viewMoreLabel, viewLessLabel, children }: {
   id: string;
   title: string;
   defaultExpanded?: boolean;
   isStatic?: boolean;
   viewMoreLabel: string;
-  closeLabel: string;
+  viewLessLabel: string;
   children: ReactNode;
 }) {
   const [expanded, setExpanded] = useState(defaultExpanded || isStatic);
   const [clamped, setClamped] = useState(false);
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const [showAll, setShowAll] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   const contentId = useId();
+  const clipId = useId();
 
   useLayoutEffect(() => {
     const content = contentRef.current;
@@ -52,35 +63,76 @@ function Section({ id, title, defaultExpanded = false, isStatic = false, viewMor
       <div className={styles.body} id={contentId} data-expanded={expanded} aria-hidden={!expanded}>
         <div className={styles.bodyInner}>
           <div className={styles.bodyPad}>
-            <div className={cx(styles.clip, clamped && styles.clamped)}>
+            <div id={clipId} className={cx(styles.clip, clamped && !showAll && styles.clamped)}>
               <div ref={contentRef} className={styles.content}>{children}</div>
             </div>
             {clamped ? (
-              <Button className={styles.viewMore} variant="secondary" form="full" size="md" tabIndex={expanded ? undefined : -1} onClick={() => setSheetOpen(true)}>
-                {viewMoreLabel}
+              <Button
+                className={cx(styles.showMore, styles.viewMore)}
+                variant="tertiary"
+                form="inline"
+                size="md"
+                tabIndex={expanded ? undefined : -1}
+                aria-expanded={showAll}
+                aria-controls={clipId}
+                onClick={() => setShowAll((value) => !value)}
+              >
+                {showAll ? viewLessLabel : viewMoreLabel}
+                <span className={cx(styles.showMoreArrow, showAll && styles.showMoreArrowUp)} aria-hidden="true" />
               </Button>
             ) : null}
           </div>
         </div>
       </div>
-      {sheetOpen ? (
-        <ProductDetailSheet id={`mobile-${id}`} title={title} closeLabel={closeLabel} onClose={() => setSheetOpen(false)}>
-          <div className={styles.content}>{children}</div>
-        </ProductDetailSheet>
-      ) : null}
     </section>
   );
 }
 
 function Collections({ data }: { data: NonNullable<PDPMobileDescriptionData["collections"]> }) {
   const [showAll, setShowAll] = useState(false);
+  /** Index of the first tag that wraps to a 3rd row; null when everything fits in 2 rows. */
+  const [overflowFrom, setOverflowFrom] = useState<number | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const listId = useId();
-  const tags = showAll ? data.tags : data.tags.slice(0, VISIBLE_TAGS);
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const measure = () => {
+      const rowTops: number[] = [];
+      let first: number | null = null;
+      Array.from(list.children).forEach((child, index) => {
+        const top = (child as HTMLElement).offsetTop;
+        if (!rowTops.includes(top)) rowTops.push(top);
+        if (first === null && rowTops.indexOf(top) >= MAX_TAG_ROWS) first = index;
+      });
+      setOverflowFrom(first);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [data.tags]);
+  const collapsed = overflowFrom !== null && !showAll;
   return (
     <div className={styles.collections}>
-      <PDPTags id={listId} tags={tags.map((tag) => <a key={tag.href} className={styles.tagLink} href={tag.href}>{tag.label}</a>)} />
-      {data.tags.length > VISIBLE_TAGS ? (
-        <Button className={styles.showMore} variant="tertiary" form="inline" size="sm" aria-expanded={showAll} aria-controls={listId} onClick={() => setShowAll((value) => !value)}>
+      {/* All tags stay rendered so wrapping can be measured; rows after the 2nd are hidden while collapsed. */}
+      <div ref={listRef} id={listId} className={cx(styles.collectionTags, collapsed && styles.collectionTagsClamped)}>
+        {data.tags.map((tag, index) => (
+          <ButtonLink
+            key={tag.href}
+            className={cx(styles.collectionTag, collapsed && index >= overflowFrom! && styles.collectionTagHidden)}
+            href={tag.href}
+            variant="tertiary"
+            form="inline"
+            size="sm"
+            rightIcon={<span className={styles.collectionTagArrow} aria-hidden="true" />}
+          >
+            {tag.label}
+          </ButtonLink>
+        ))}
+      </div>
+      {overflowFrom !== null ? (
+        <Button className={styles.showMore} variant="tertiary" form="inline" size="md" aria-expanded={showAll} aria-controls={listId} onClick={() => setShowAll((value) => !value)}>
           {showAll ? data.showLessLabel : data.showMoreLabel}
           <span className={cx(styles.showMoreArrow, showAll && styles.showMoreArrowUp)} aria-hidden="true" />
         </Button>
@@ -98,7 +150,7 @@ export function PDPMobileDescription({ data, className, onOpenImage }: {
 }) {
   const [legalOpen, setLegalOpen] = useState<string>();
   const { keyInfo, highlights, labelInfo, specifications, usageCare, collections, legal = [] } = data;
-  const sectionProps = (title: string) => ({ title, viewMoreLabel: data.viewMoreLabel, closeLabel: data.closeLabel(title) });
+  const sectionProps = (title: string) => ({ title, viewMoreLabel: data.viewMoreLabel, viewLessLabel: data.viewLessLabel });
   const nutrition = labelInfo?.nutrition;
   const openLegal = legal.find((item) => item.id === legalOpen);
 
@@ -107,7 +159,7 @@ export function PDPMobileDescription({ data, className, onOpenImage }: {
       <h2 className={styles.title}>{data.title}</h2>
 
       <Section id="key-info" isStatic {...sectionProps(keyInfo.title)}>
-        <PDPIconText items={keyInfo.items} />
+        <PDPIconText className={styles.keyInfoGrid} items={keyInfo.items} />
         {keyInfo.attributes?.map((item) => <PDPKeyValueText key={item.label} label={item.label} value={item.value} />)}
       </Section>
 
@@ -121,7 +173,7 @@ export function PDPMobileDescription({ data, className, onOpenImage }: {
         <Section id="label-info" defaultExpanded {...sectionProps(labelInfo.title)}>
           {labelInfo.allergens ? <PDPTextBlock title={labelInfo.allergens.title} body={labelInfo.allergens.body} /> : null}
           {nutrition ? (
-            <div className={styles.group}>
+            <div className={cx(styles.group, styles.nutritionGroup)}>
               <PDPTextBlock title={nutrition.title} body={nutrition.basis} />
               {nutrition.summary.length >= 3 ? <PDPKeyNumbers items={nutrition.summary.slice(0, 5)} /> : null}
               <PDPFactsPanel {...nutrition.facts} />
@@ -180,11 +232,23 @@ export function PDPMobileDescription({ data, className, onOpenImage }: {
           ))}
         </div>
       ) : null}
-      {openLegal ? (
-        <ProductDetailSheet id={`mobile-legal-${openLegal.id}`} title={openLegal.label} closeLabel={data.closeLabel(openLegal.label)} onClose={() => setLegalOpen(undefined)}>
-          <PDPTextBlock body={openLegal.body} />
-        </ProductDetailSheet>
-      ) : null}
+      {/* PC 从右侧滑出，Mobile 从底部弹出（Drawer 默认方向） */}
+      <Drawer
+        open={Boolean(openLegal)}
+        id={openLegal ? `pdp-legal-${openLegal.id}` : undefined}
+        title={openLegal?.title ?? openLegal?.label ?? ""}
+        titleContent={openLegal?.tone === "warning" ? (
+          <span className={styles.warningTitle}>
+            <WarningTriangleIcon />
+            {openLegal.title ?? openLegal.label}
+          </span>
+        ) : undefined}
+        closeLabel={openLegal ? data.closeLabel(openLegal.title ?? openLegal.label) : ""}
+        onClose={() => setLegalOpen(undefined)}
+        data-slot="pdp-legal-drawer"
+      >
+        {openLegal ? <div className={styles.legalBody}>{openLegal.body}</div> : null}
+      </Drawer>
     </div>
   );
 }
