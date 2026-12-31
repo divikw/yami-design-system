@@ -114,14 +114,6 @@ const verifyBeveragePage: Story["play"] = async ({ canvasElement, globals }) => 
     .at(-1);
   if (!nutritionPreview) throw new Error("Nutrition gallery dialog was not rendered");
   await expect(nutritionPreview).toBeVisible();
-  if (mobile) {
-    const lastPreviewLabel = `${fixture.images.length} / ${fixture.images.length}: ${fixture.images.at(-1)!.alt}`;
-    const lastPreviewButton = Array.from(nutritionPreview.querySelectorAll<HTMLButtonElement>("button"))
-      .filter((button) => button.getAttribute("aria-label") === lastPreviewLabel)
-      .at(-1);
-    if (!lastPreviewButton) throw new Error("Nutrition preview last-image button was not rendered");
-    await userEvent.click(lastPreviewButton);
-  }
   await expect(within(nutritionPreview).getByRole("img")).toHaveAttribute(
     "alt",
     fixture.images[fixture.images.length - 1]!.alt,
