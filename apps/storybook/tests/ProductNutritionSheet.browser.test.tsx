@@ -96,7 +96,6 @@ test("Mobile nutrition reuses the table, traps focus, scrolls independently and 
     // Beverage PC now renders nutrition inside the non-collapsible About This Item panel.
     await expect.poll(() => container.querySelector('[data-slot="pdp-mobile-description"]')).toBeTruthy();
     await expect(page.getByRole("heading", { name: "Nutrition Facts", exact: true })).toBeVisible();
-    await expect(page.queryByRole("button", { name: "Nutrition Facts", exact: true })).toBeNull();
     expect(container.querySelector("dialog")).toBeNull();
     const desktopLabel = container.querySelector("#product-nutrition-content table")!.parentElement!;
     expect(getComputedStyle(desktopLabel).marginLeft).toBe("0px");

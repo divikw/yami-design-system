@@ -140,7 +140,8 @@ const verifyBeveragePage: Story["play"] = async ({ canvasElement, globals }) => 
   } else {
     // PC：About This Item 中的规格模块默认收起，点击后展开
     await expect(disclosure).toHaveAttribute("aria-expanded", "true");
-    await expect(canvas.getByText(locale === "zh" ? "开封后冷藏" : "Refrigerate after opening", { exact: true })).toBeVisible();
+    const about = canvasElement.querySelector<HTMLElement>('[data-slot="pdp-mobile-description"]')!;
+    await expect(within(about).getByText(locale === "zh" ? "开封后冷藏" : "Refrigerate after opening", { exact: true })).toBeVisible();
   }
 
   const root = canvasElement.ownerDocument.documentElement;
