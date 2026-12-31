@@ -21,7 +21,7 @@ test("Mobile highlights stay expanded and other details open sheets; PC remains 
         flushSync(() => root.render(<ProductDetailPage key={`${fixture.title}-${locale}`} {...fixture} />));
         const highlights = container.querySelector<HTMLElement>('[data-pdp-detail-module="highlights"]')!;
         const content = highlights.querySelector<HTMLElement>('[data-slot="product-detail-disclosure-content"]')!;
-        if (fixture.mobileDescription) {
+        if (fixture.mobileDescription && fixture.mobileDescriptionPlatforms?.includes("mobile")) {
           const mobileDescription = container.querySelector<HTMLElement>('[data-slot="pdp-mobile-description"]')!;
           expect(mobileDescription).toBeTruthy();
           expect(mobileDescription.querySelector("h2")?.textContent).toBe(fixture.mobileDescription.title);

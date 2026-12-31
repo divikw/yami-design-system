@@ -668,7 +668,8 @@ export function ProductDetailPage({
                     aria-labelledby="product-highlights"
                     data-slot="product-detail-details"
                   >
-                    {!desktopHidden?.detailSections?.includes("highlights") && <DetailDisclosure
+                    <DetailDisclosure
+                      className={desktopHidden?.detailSections?.includes("highlights") ? styles.hideOnDesktop : undefined}
                       id="highlights"
                       label={copy.productHighlights}
                       defaultExpanded
@@ -678,9 +679,10 @@ export function ProductDetailPage({
                           <li key={highlight}>{highlight}</li>
                         ))}
                       </ul>
-                    </DetailDisclosure>}
+                    </DetailDisclosure>
 
-                    {!desktopHidden?.detailSections?.includes("specifications") && <DetailDisclosure
+                    <DetailDisclosure
+                      className={desktopHidden?.detailSections?.includes("specifications") ? styles.hideOnDesktop : undefined}
                       id="specifications"
                       label={copy.specifications}
                       locale={rest.lang?.startsWith("zh") ? "zh" : "en"}
@@ -694,10 +696,15 @@ export function ProductDetailPage({
                           </div>
                         ))}
                       </dl>
-                    </DetailDisclosure>}
+                    </DetailDisclosure>
 
-                    {nutrition && !desktopHidden?.detailSections?.includes("nutrition") && (
-                      <DetailDisclosure id="nutrition" label={nutrition.title} defaultExpanded className={styles.desktopNutrition}>
+                    {nutrition && (
+                      <DetailDisclosure
+                        id="nutrition"
+                        label={nutrition.title}
+                        defaultExpanded
+                        className={cx(styles.desktopNutrition, desktopHidden?.detailSections?.includes("nutrition") && styles.hideOnDesktop)}
+                      >
                         <div className={styles.nutritionContent}>
                           <ProductNutritionTable nutrition={nutrition} />
                           <p className={styles.disclaimer}>{nutrition.note}</p>
@@ -732,8 +739,14 @@ export function ProductDetailPage({
                       </div>
                     )}
 
-                    {ingredients && !desktopHidden?.detailSections?.includes("ingredients") && (
-                      <DetailDisclosure id="ingredients" label={ingredients.title} locale={rest.lang?.startsWith("zh") ? "zh" : "en"} defaultExpanded>
+                    {ingredients && (
+                      <DetailDisclosure
+                        id="ingredients"
+                        label={ingredients.title}
+                        locale={rest.lang?.startsWith("zh") ? "zh" : "en"}
+                        defaultExpanded
+                        className={desktopHidden?.detailSections?.includes("ingredients") ? styles.hideOnDesktop : undefined}
+                      >
                         <div className={styles.ingredientsContent}>
                           <p>{ingredients.body}</p>
                           <p><strong>{ingredients.allergenLabel}</strong> {ingredients.allergens}</p>
@@ -748,14 +761,15 @@ export function ProductDetailPage({
                       </DetailDisclosure>
                     )}
 
-                    {!desktopHidden?.detailSections?.includes("disclaimer") && <DetailDisclosure
+                    <DetailDisclosure
+                      className={desktopHidden?.detailSections?.includes("disclaimer") ? styles.hideOnDesktop : undefined}
                       id="disclaimer"
                       label={copy.disclaimer}
                       locale={rest.lang?.startsWith("zh") ? "zh" : "en"}
                       headingLevel={3}
                     >
                       <p className={styles.disclaimer}>{copy.disclaimerBody}</p>
-                    </DetailDisclosure>}
+                    </DetailDisclosure>
                     <FrequentlyBoughtTogether
                       zh={rest.lang?.startsWith("zh")}
                       products={[
