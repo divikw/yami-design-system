@@ -99,13 +99,13 @@ const verifyBeveragePage: Story["play"] = async ({ canvasElement, globals }) => 
   await expect(nutritionThumbnail).toHaveAttribute("data-pinned", "true");
   if (mobile) {
     await expect(nutritionThumbnail).not.toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: fixture.copy.openImagePreview, exact: true }));
+    await userEvent.click(canvas.getAllByRole("button", { name: fixture.copy.openImagePreview, exact: true }).at(-1)!);
   } else {
     await expect(within(nutritionThumbnail).getByText("Nutrition Facts", { exact: true })).toBeVisible();
     await userEvent.hover(nutritionThumbnail);
     await expect(nutritionThumbnail).toHaveAttribute("aria-pressed", "true");
     await expect(canvas.getByRole("img", { name: fixture.images.at(-1)!.alt })).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: fixture.copy.openImagePreview, exact: true }));
+    await userEvent.click(canvas.getAllByRole("button", { name: fixture.copy.openImagePreview, exact: true }).at(-1)!);
   }
   const nutritionPreview = Array.from(
     canvasElement.ownerDocument.body.querySelectorAll<HTMLDialogElement>("dialog[data-slot='product-media-preview']"),
