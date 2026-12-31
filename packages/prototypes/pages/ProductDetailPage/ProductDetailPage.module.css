@@ -115,6 +115,18 @@
   display: none;
 }
 
+/* PC share actions moved next to the brand (Beauty); Mobile keeps its own icons. */
+.brandRowShareActions {
+  display: flex;
+  margin-left: auto;
+}
+
+@media (max-width: 1023.98px) {
+  .brandRowShareActions {
+    display: none;
+  }
+}
+
 .brand {
   color: var(--text-primary);
   font-size: var(--font-size-body-md);
@@ -1379,6 +1391,58 @@
     margin-top: 0;
   }
 
+  /* Buy Now (Beauty only) sits left of Add to Cart. Tighter padding keeps
+     both five-character Chinese labels from truncating on 390px screens. */
+  .purchaseCheckoutGroup[data-buy-now="true"] {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--space-150);
+  }
+
+  .purchaseCheckoutGroup[data-buy-now="true"] > [data-pdp-buy-now="true"],
+  .purchaseCheckoutGroup[data-buy-now="true"] > [data-pdp-add-to-cart="true"] {
+    grid-row: 1;
+    padding-inline: var(--space-100);
+  }
+
+  .purchaseCheckoutGroup[data-buy-now="true"] > [data-pdp-buy-now="true"] {
+    grid-column: 2;
+  }
+
+  .purchaseCheckoutGroup[data-buy-now="true"] > [data-pdp-add-to-cart="true"] {
+    grid-column: 3;
+  }
+
+  /* Beauty: the stock notice hangs below the select, so pin rows to the top. */
+  .purchaseCheckoutGroup[data-quantity-picker="beauty"] {
+    align-items: start;
+    column-gap: var(--space-100);
+  }
+
+}
+
+/* PC Beauty: checkout sits at the top of the bordered purchase card,
+   and the card's inner padding grows to 16px. */
+@media (min-width: 1024px) {
+  .purchaseSecondaryGroup[data-checkout-inside="true"] {
+    border-width: var(--stroke-default);
+    border-color: var(--border-default);
+  }
+
+  .purchaseSecondaryGroup[data-checkout-inside="true"] > .purchaseCheckoutGroup {
+    gap: var(--space-100);
+    padding: var(--space-200) var(--space-200) 0;
+  }
+
+  .purchaseSecondaryGroup[data-checkout-inside="true"] .purchaseFulfillmentGroup > div,
+  .purchaseSecondaryGroup[data-checkout-inside="true"] .purchaseTagsBlock,
+  .purchaseSecondaryGroup[data-checkout-inside="true"] .purchaseRegionBlock {
+    padding: var(--space-200);
+  }
+
+  .purchaseSecondaryGroup[data-checkout-inside="true"] .purchaseFulfillmentDivider,
+  .purchaseSecondaryGroup[data-checkout-inside="true"] .purchaseMetadataDivider {
+    margin-inline: var(--space-200);
+  }
 }
 
 /* Mobile-only "About This Item" module. */
