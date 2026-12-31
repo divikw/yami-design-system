@@ -107,9 +107,11 @@ const verifyBeveragePage: Story["play"] = async ({ canvasElement, globals }) => 
     await expect(canvas.getByRole("img", { name: fixture.images.at(-1)!.alt })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: fixture.copy.openImagePreview, exact: true }));
   }
-  const nutritionPreview = within(canvasElement.ownerDocument.body)
-    .getAllByRole("dialog", { name: fixture.copy.galleryLabel })
-    .find((dialog) => !dialog.hasAttribute("hidden") && dialog.getAttribute("aria-hidden") !== "true");
+  const nutritionPreview = Array.from(
+    canvasElement.ownerDocument.body.querySelectorAll<HTMLElement>("[data-dialog][role='dialog']"),
+  )
+    .filter((dialog) => dialog.getAttribute("aria-label") === fixture.copy.galleryLabel)
+    .at(-1);
   if (!nutritionPreview) throw new Error("Nutrition gallery dialog was not rendered");
   await expect(nutritionPreview).toBeVisible();
   if (mobile) {
