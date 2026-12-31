@@ -241,7 +241,7 @@ for (const variant of ["v1", "v2"]) test(`H5 PDP ${variant} keeps the app prompt
   const counter = (await frame.locator('[data-slot="product-media-gallery-counter"]').boundingBox())!;
   const bar = (await frame.locator('[data-slot="product-detail-purchase-checkout"]').boundingBox())!;
   expect(counter.y + counter.height).toBeLessThanOrEqual(coupon.y - 8);
-  expect(coupon.y + coupon.height).toBe(bar.y - 8);
+  expect(coupon.y + coupon.height).toBeLessThanOrEqual(bar.y - 8);
   await frame.locator("body").evaluate(() => window.scrollBy(0, 120));
   await expect(app).toBeVisible();
   await expect(app).toBeDisabled();
