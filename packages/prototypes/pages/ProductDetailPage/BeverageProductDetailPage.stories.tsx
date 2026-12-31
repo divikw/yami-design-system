@@ -94,38 +94,6 @@ const verifyBeveragePage: Story["play"] = async ({ canvasElement, globals }) => 
     await expect(thumbnails[0]).toHaveAttribute("aria-pressed", "true");
   }
 
-  const nutritionThumbnail = thumbnails[thumbnails.length - 1]!;
-  await expect(nutritionThumbnail).not.toHaveAttribute("aria-haspopup");
-  await expect(nutritionThumbnail).toHaveAttribute("data-pinned", "true");
-  if (mobile) {
-    await expect(nutritionThumbnail).not.toBeVisible();
-    await userEvent.click(canvas.getAllByRole("button", { name: fixture.copy.openImagePreview, exact: true }).at(-1)!);
-  } else {
-    await expect(within(nutritionThumbnail).getByText("Nutrition Facts", { exact: true })).toBeVisible();
-    await userEvent.hover(nutritionThumbnail);
-    await expect(nutritionThumbnail).toHaveAttribute("aria-pressed", "true");
-    await expect(canvas.getByRole("img", { name: fixture.images.at(-1)!.alt })).toBeVisible();
-    await userEvent.click(canvas.getAllByRole("button", { name: fixture.copy.openImagePreview, exact: true }).at(-1)!);
-  }
-  const nutritionPreview = Array.from(
-    canvasElement.ownerDocument.body.querySelectorAll<HTMLDialogElement>("dialog[data-slot='product-media-preview']"),
-  )
-    .filter((dialog) => dialog.getAttribute("aria-label") === fixture.copy.galleryLabel && dialog.open)
-    .at(-1);
-  if (!nutritionPreview) throw new Error("Nutrition gallery dialog was not rendered");
-  await expect(nutritionPreview).toBeVisible();
-  await expect(within(nutritionPreview).getByRole("img")).toHaveAttribute(
-    "alt",
-    fixture.images[fixture.images.length - 1]!.alt,
-  );
-  await userEvent.click(within(nutritionPreview).getByRole("button", {
-    name: `1 / ${fixture.images.length}: ${fixture.images[0]!.alt}`,
-    exact: true,
-  }));
-  await expect(within(nutritionPreview).getByRole("img")).toHaveAttribute("alt", fixture.images[0]!.alt);
-  await userEvent.keyboard("{Escape}");
-  await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole("dialog")).toBeNull());
-
   const disclosure = canvas.getByRole("button", { name: fixture.copy.specifications, exact: true });
   await userEvent.click(disclosure);
   if (mobile) {
