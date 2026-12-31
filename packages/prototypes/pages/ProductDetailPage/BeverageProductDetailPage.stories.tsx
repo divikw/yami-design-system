@@ -79,7 +79,7 @@ const verifyBeveragePage: Story["play"] = async ({ canvasElement, globals }) => 
   await expect(canvasElement.querySelector('[data-pdp-module="brand-products"]')).toBeNull();
   await expect(canvasElement.querySelector('[data-pdp-module="recently-viewed"]')).toBeNull();
   if (!mobile) {
-    await expect(canvas.getByText(locale === "zh" ? /含牛奶。/ : /Contains milk\./)).toBeVisible();
+    await expect(canvas.getAllByText(locale === "zh" ? /含牛奶。/ : /Contains milk\./)[0]).toBeVisible();
   }
 
   await userEvent.click(canvas.getByRole("button", { name: fixture.copy.increaseQuantity, exact: true }));
