@@ -680,7 +680,7 @@
       "sourceSha256": "5b66c99a250c9e188e3b9f330ecb172c08db3a9dcc103f4eabbde14bebfed502",
       "disposition": "migrated",
       "destination": "packages/design-system/assets/icons/icons.meta.json",
-      "destinationSha256": "909e987bce6076b888e29912154622534a1b28b86e9319e0f032cb69300c4472"
+      "destinationSha256": "94e26455ed4608109bbde5dedb6476a279abe799b224d55317d2b26c9c81a57e"
     },
     {
       "source": "assets/icons/social-monochrome/facebook.svg",
