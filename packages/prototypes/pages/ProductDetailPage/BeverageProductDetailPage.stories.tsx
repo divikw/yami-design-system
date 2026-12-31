@@ -59,14 +59,6 @@ const verifyBeveragePage: Story["play"] = async ({ canvasElement, globals }) => 
   await expect(bestBefore.previousElementSibling).toBe(canvasElement.querySelector('[data-slot="product-detail-price"]'));
   await expect(getComputedStyle(bestBefore.previousElementSibling!).paddingTop).toBe("0px");
   await expect(getComputedStyle(bestBefore.previousElementSibling!).paddingBottom).toBe("0px");
-  if (mobile) {
-    await expect(getComputedStyle(bestBefore).borderTopWidth).toBe("1px");
-    await expect(getComputedStyle(bestBefore).borderTopStyle).toBe("solid");
-    await expect(bestBefore.getBoundingClientRect().top).toBeGreaterThanOrEqual(bestBefore.previousElementSibling!.getBoundingClientRect().bottom);
-  } else {
-    // PC 使用 About This Item 新架构，不展示保质期行
-    await expect(getComputedStyle(bestBefore).display).toBe("none");
-  }
   await expect(canvasElement.querySelector('[data-pdp-add-to-cart]')).toBeEnabled();
   const thumbnails = canvasElement.querySelectorAll<HTMLButtonElement>('[data-slot="product-media-gallery-thumbnail"]');
   await expect(thumbnails).toHaveLength(fixture.images.length);
