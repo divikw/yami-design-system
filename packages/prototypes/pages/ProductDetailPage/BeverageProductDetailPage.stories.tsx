@@ -108,9 +108,9 @@ const verifyBeveragePage: Story["play"] = async ({ canvasElement, globals }) => 
     await userEvent.click(canvas.getByRole("button", { name: fixture.copy.openImagePreview, exact: true }));
   }
   const nutritionPreview = Array.from(
-    canvasElement.ownerDocument.body.querySelectorAll<HTMLElement>("[data-dialog][role='dialog']"),
+    canvasElement.ownerDocument.body.querySelectorAll<HTMLDialogElement>("dialog[data-slot='product-media-preview']"),
   )
-    .filter((dialog) => dialog.getAttribute("aria-label") === fixture.copy.galleryLabel)
+    .filter((dialog) => dialog.getAttribute("aria-label") === fixture.copy.galleryLabel && dialog.open)
     .at(-1);
   if (!nutritionPreview) throw new Error("Nutrition gallery dialog was not rendered");
   await expect(nutritionPreview).toBeVisible();
