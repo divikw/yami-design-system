@@ -146,7 +146,7 @@ export interface ProductDetailPageProps
   discountLabel: string;
   giftCardPrice?: Pick<GiftCardPriceProps, "label" | "price" | "detailsLabel" | "description">;
   vvipPrice?: Pick<VVIPPriceProps, "label" | "price" | "endsTodayLabel" | "actionLabel">;
-  promotions?: Pick<PDPPromotionProps, "coupon" | "discountCode" | "gifts">;
+  promotions?: Pick<PDPPromotionProps, "coupon" | "discountCode" | "gifts" | "divided">;
   optionGroups: readonly ProductDetailOptionGroup[];
   onAddToCart?: (quantity: number, options: Record<string, string>) => void;
   /** Complete SKU inventory; omitted combinations are unavailable. Overrides option.unavailable. */
@@ -155,14 +155,23 @@ export interface ProductDetailPageProps
     available: boolean;
   }[];
   bestBefore: string;
+  /** PC 端隐藏的内容；Mobile 不受影响。 */
+  desktopHidden?: {
+    bestBefore?: boolean;
+    /** 购买框中的 Tags 与 Region。 */
+    purchaseMetadata?: boolean;
+    detailSections?: readonly ("highlights" | "specifications" | "nutrition" | "ingredients" | "disclaimer")[];
+  };
   highlights: readonly string[];
   specifications: readonly ProductDetailSpecification[];
   nutrition?: ProductDetailNutrition;
   /** Existing label translations available to the Mobile nutrition sheet. */
   nutritionTranslations?: Partial<Record<"en" | "zh", ProductDetailNutrition>>;
   ingredients?: ProductDetailIngredients;
-  /** Mobile "About This Item" module. When set, it replaces the detail disclosures on Mobile. */
+  /** "About This Item" module. On Mobile it replaces the detail disclosures. */
   mobileDescription?: PDPMobileDescriptionData;
+  /** Where "About This Item" is shown. Default `["mobile"]`. */
+  mobileDescriptionPlatforms?: readonly ("desktop" | "mobile")[];
   serviceDetailsHref?: string;
   purchaseTags?: readonly string[];
   region?: ProductDetailRegion;

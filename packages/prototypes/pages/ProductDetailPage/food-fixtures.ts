@@ -183,6 +183,7 @@ export function createFoodProductDetailPageFixture(
       actionLabel: zh ? "立即解锁" : "Unlock Now",
     },
     promotions: {
+      divided: false,
       coupon: {
         offers: zh
           ? ["满 $50 享 95 折", "满 $30 减 $3"]
@@ -220,6 +221,10 @@ export function createFoodProductDetailPageFixture(
     },
     optionGroups: [],
     bestBefore: zh ? "2026年11月30日" : "Nov 30, 2026",
+    desktopHidden: {
+      bestBefore: true,
+      detailSections: ["highlights", "specifications", "disclaimer"],
+    },
     highlights: zh ? [
       "来自创立于1860年的京都茶铺 TSUJIRI 辻利。",
       "选用初摘茶叶，以传统石磨工艺研磨。",
@@ -282,12 +287,16 @@ export function createFoodProductDetailPageFixture(
     },
     copy: {
       ...copy,
-      bestBefore: zh ? "赏味期限至" : "Best before",
+      bestBefore: zh ? "有效期至" : "Best before",
       deliveryEstimate: zh ? "具体送达时间以结账页为准。" : "Delivery timing is confirmed at checkout.",
       disclaimerBody: zh
         ? "商品包装、规格和价格可能调整。食用前请阅读包装上的配料、营养信息、过敏原提示及食用说明。"
         : "Packaging, specifications and prices may change. Read the pack for ingredients, nutrition, allergen information and preparation instructions before consuming.",
     },
   };
-  return { ...fixture, mobileDescription: createFoodMobileDescription(locale, fixture) };
+  return {
+    ...fixture,
+    mobileDescription: createFoodMobileDescription(locale, fixture),
+    mobileDescriptionPlatforms: ["desktop", "mobile"],
+  };
 }

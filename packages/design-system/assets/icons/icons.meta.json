@@ -35,7 +35,7 @@
       "count": 11,
       "canvas": 24
     },
-   "social-monochrome": {
+    "social-monochrome": {
       "count": 8,
       "canvas": 24
     },
@@ -530,6 +530,22 @@
       "sha1": "67f35da13d"
     },
     {
+      "name": "promotion",
+      "category": "base",
+      "path": "assets/icons/base/promotion.svg",
+      "width": 20,
+      "height": 20,
+      "sha1": "da3c7b8de7"
+    },
+    {
+      "name": "promotion-gift",
+      "category": "base",
+      "path": "assets/icons/base/promotion-gift.svg",
+      "width": 20,
+      "height": 20,
+      "sha1": "0538922aad"
+    },
+    {
       "name": "protection-fill",
       "category": "base",
       "path": "assets/icons/base/protection-fill.svg",
@@ -900,9 +916,9 @@
     {
       "name": "youtube",
       "category": "social",
-     "path": "assets/icons/social/youtube.svg",
-     "width": 24,
-     "height": 24,
+      "path": "assets/icons/social/youtube.svg",
+      "width": 24,
+      "height": 24,
       "sha1": "c88dc23c2d"
     },
     {

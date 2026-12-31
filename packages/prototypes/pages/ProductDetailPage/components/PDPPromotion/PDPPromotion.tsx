@@ -12,11 +12,11 @@ const giftCardIcon = new URL(
   import.meta.url,
 ).href;
 const codeIcon = new URL(
-  "../../../../../design-system/assets/icons/discount/code.svg",
+  "../../../../../design-system/assets/icons/base/promotion.svg",
   import.meta.url,
 ).href;
 const giftIcon = new URL(
-  "../../../../../design-system/assets/icons/discount/gift.svg",
+  "../../../../../design-system/assets/icons/base/promotion-gift.svg",
   import.meta.url,
 ).href;
 
@@ -72,7 +72,7 @@ function normalizeActivities(gifts: NonNullable<PDPPromotionProps["gifts"]>): re
   }));
 }
 
-export function PDPPromotion({ giftCard, coupon, discountCode, gifts, className, ...rest }: PDPPromotionProps) {
+export function PDPPromotion({ giftCard, coupon, discountCode, gifts, divided = true, className, ...rest }: PDPPromotionProps) {
   const [copied, setCopied] = useState(false);
   const [visibleActivityCount, setVisibleActivityCount] = useState(Number.POSITIVE_INFINITY);
   const copiedTimer = useRef<number | undefined>(undefined);
@@ -132,7 +132,7 @@ export function PDPPromotion({ giftCard, coupon, discountCode, gifts, className,
   if (!giftCard && !coupon && !discountCode && activities.length === 0) return null;
 
   return (
-    <section {...rest} className={cx(styles.root, className)} data-slot="product-pricing-promotions">
+    <section {...rest} className={cx(styles.root, !divided && styles.undivided, className)} data-slot="product-pricing-promotions">
       {giftCard ? (
         <div className={styles.row} data-slot="product-pricing-gift-card">
           <img className={styles.icon} src={giftCardIcon} alt="" aria-hidden="true" />

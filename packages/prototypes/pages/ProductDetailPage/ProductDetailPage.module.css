@@ -1406,3 +1406,31 @@
     display: none;
   }
 }
+
+@media (min-width: 1024px) {
+  .hideOnDesktop {
+    display: none;
+  }
+}
+
+/* "About This Item" platform switches (compound selectors beat the module's own display). */
+@media (max-width: 1023.98px) {
+  .mobileDescription.descriptionHiddenOnMobile {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  .mobileDescription.descriptionOnDesktop {
+    display: grid;
+    /* Cancel the summary's 16px bottom padding so Key Info sits 16px below the
+       promotions divider, matching the 16px above the divider under it. */
+    margin-block-start: calc(-1 * var(--space-200));
+  }
+  .mobileDescription:not(.descriptionOnDesktop) {
+    display: none;
+  }
+  /* Only Frequently Bought Together is left, which has its own top divider. */
+  .details.detailsWithoutDisclosures {
+    border-block-start: 0;
+  }
+}

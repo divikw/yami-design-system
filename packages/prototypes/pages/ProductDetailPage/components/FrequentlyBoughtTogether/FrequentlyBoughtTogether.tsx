@@ -63,7 +63,7 @@ export function FrequentlyBoughtTogether({ products, zh = false, onAddToCart }: 
   return (
     <section ref={sectionRef} className={styles.section} data-stacked={layout.stacked} data-compact={layout.compact} data-prices-wrapped={pricesWrapped} style={{ "--fbt-count": items.length } as CSSProperties} data-pdp-module="frequently-bought-together">
       <div className={styles.heading}>
-        <h3>{zh ? "经常一起购买" : "Frequently Bought Together"}</h3>
+        <h3>{zh ? "搭配购买" : "Frequently Bought Together"}</h3>
         {layout.compact && <button type="button" className={styles.detailsLink} onClick={() => setDetailsOpen(true)}>{zh ? "查看详情" : "View Details"}</button>}
       </div>
       <div className={styles.layout}>

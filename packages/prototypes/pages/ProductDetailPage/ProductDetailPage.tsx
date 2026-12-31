@@ -212,12 +212,14 @@ export function ProductDetailPage({
   onAddToCart,
   skus,
   bestBefore,
+  desktopHidden,
   highlights,
   specifications,
   nutrition,
   nutritionTranslations,
   ingredients,
   mobileDescription,
+  mobileDescriptionPlatforms = ["mobile"],
   serviceDetailsHref,
   purchaseTags = [],
   region,
@@ -236,6 +238,15 @@ export function ProductDetailPage({
   const productInfoColumnRef = useRef<HTMLDivElement>(null);
   const addToCartRef = useRef<HTMLButtonElement>(null);
   const [zoomPaneSize, setZoomPaneSize] = useState<{ width: number; height: number }>();
+  const descriptionOnMobile = Boolean(mobileDescription) && mobileDescriptionPlatforms.includes("mobile");
+  const descriptionOnDesktop = Boolean(mobileDescription) && mobileDescriptionPlatforms.includes("desktop");
+  const hiddenDetailSections = desktopHidden?.detailSections ?? [];
+  const hasDesktopDisclosures =
+    !hiddenDetailSections.includes("highlights") ||
+    !hiddenDetailSections.includes("specifications") ||
+    !hiddenDetailSections.includes("disclaimer") ||
+    (Boolean(nutrition) && !hiddenDetailSections.includes("nutrition")) ||
+    (Boolean(ingredients) && !hiddenDetailSections.includes("ingredients"));
   const [nutritionOpen, setNutritionOpen] = useState(false);
   const [stickyPurchaseVisible, setStickyPurchaseVisible] = useState(false);
 
@@ -541,7 +552,7 @@ export function ProductDetailPage({
                     />
                     {optionGroups.length === 0 && (
                       <p
-                        className={styles.bestBefore}
+                        className={cx(styles.bestBefore, desktopHidden?.bestBefore && styles.hideOnDesktop)}
                         data-slot="product-detail-best-before"
                       >
                         <span>{copy.bestBefore}</span> {bestBefore}
@@ -635,7 +646,7 @@ export function ProductDetailPage({
                     </div>
 
                     <p
-                      className={styles.bestBefore}
+                      className={cx(styles.bestBefore, desktopHidden?.bestBefore && styles.hideOnDesktop)}
                       data-slot="product-detail-best-before"
                     >
                       <span>{copy.bestBefore}</span> {bestBefore}
@@ -644,14 +655,20 @@ export function ProductDetailPage({
                   </section>
 
                   {mobileDescription ? (
-                    <PDPMobileDescription className={styles.mobileDescription} data={mobileDescription} onOpenImage={(imageId) => { galleryRef.current?.openPreview(imageId); }} />
+                    <PDPMobileDescription
+                      className={cx(
+                        styles.mobileDescription,
+                        !descriptionOnMobile && styles.descriptionHiddenOnMobile,
+                        descriptionOnDesktop && styles.descriptionOnDesktop,
+                      )}
+                      data={mobileDescription} onOpenImage={(imageId) => { galleryRef.current?.openPreview(imageId); }} />
                   ) : null}
                   <section
-                    className={cx(styles.details, mobileDescription && styles.desktopOnlyDetails)}
+                    className={cx(styles.details, descriptionOnMobile && styles.desktopOnlyDetails, !hasDesktopDisclosures && styles.detailsWithoutDisclosures)}
                     aria-labelledby="product-highlights"
                     data-slot="product-detail-details"
                   >
-                    <DetailDisclosure
+                    {!desktopHidden?.detailSections?.includes("highlights") && <DetailDisclosure
                       id="highlights"
                       label={copy.productHighlights}
                       defaultExpanded
@@ -661,9 +678,9 @@ export function ProductDetailPage({
                           <li key={highlight}>{highlight}</li>
                         ))}
                       </ul>
-                    </DetailDisclosure>
+                    </DetailDisclosure>}
 
-                    <DetailDisclosure
+                    {!desktopHidden?.detailSections?.includes("specifications") && <DetailDisclosure
                       id="specifications"
                       label={copy.specifications}
                       locale={rest.lang?.startsWith("zh") ? "zh" : "en"}
@@ -677,9 +694,9 @@ export function ProductDetailPage({
                           </div>
                         ))}
                       </dl>
-                    </DetailDisclosure>
+                    </DetailDisclosure>}
 
-                    {nutrition && (
+                    {nutrition && !desktopHidden?.detailSections?.includes("nutrition") && (
                       <DetailDisclosure id="nutrition" label={nutrition.title} defaultExpanded className={styles.desktopNutrition}>
                         <div className={styles.nutritionContent}>
                           <ProductNutritionTable nutrition={nutrition} />
@@ -715,7 +732,7 @@ export function ProductDetailPage({
                       </div>
                     )}
 
-                    {ingredients && (
+                    {ingredients && !desktopHidden?.detailSections?.includes("ingredients") && (
                       <DetailDisclosure id="ingredients" label={ingredients.title} locale={rest.lang?.startsWith("zh") ? "zh" : "en"} defaultExpanded>
                         <div className={styles.ingredientsContent}>
                           <p>{ingredients.body}</p>
@@ -731,14 +748,14 @@ export function ProductDetailPage({
                       </DetailDisclosure>
                     )}
 
-                    <DetailDisclosure
+                    {!desktopHidden?.detailSections?.includes("disclaimer") && <DetailDisclosure
                       id="disclaimer"
                       label={copy.disclaimer}
                       locale={rest.lang?.startsWith("zh") ? "zh" : "en"}
                       headingLevel={3}
                     >
                       <p className={styles.disclaimer}>{copy.disclaimerBody}</p>
-                    </DetailDisclosure>
+                    </DetailDisclosure>}
                     <FrequentlyBoughtTogether
                       zh={rest.lang?.startsWith("zh")}
                       products={[
@@ -946,7 +963,7 @@ export function ProductDetailPage({
                       </div>
                       {purchaseTags.length > 0 || region ? (
                         <div
-                          className={cx(styles.purchaseMetadataGroup, mobileDescription && styles.desktopOnlyMetadata)}
+                          className={cx(styles.purchaseMetadataGroup, descriptionOnMobile && styles.desktopOnlyMetadata, desktopHidden?.purchaseMetadata && styles.hideOnDesktop)}
                           data-slot="product-detail-purchase-metadata"
                         >
                           {purchaseTags.length > 0 ? (

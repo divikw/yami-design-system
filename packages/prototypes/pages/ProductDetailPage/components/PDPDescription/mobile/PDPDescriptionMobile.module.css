@@ -226,6 +226,9 @@
 .sectionTitle {
   display: flex;
   width: 100%;
+  /* 56px min height for accordion titles */
+  min-height: calc(var(--space-500) + var(--space-200));
+  box-sizing: border-box;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-100);
@@ -235,9 +238,9 @@
 .sectionTitleText {
   color: var(--text-primary);
   font-family: var(--font-family-ios);
-  font-size: var(--font-size-heading-sm);
+  font-size: var(--font-size-heading-md);
   font-weight: var(--font-weight-emphasize);
-  line-height: var(--line-height-heading-sm);
+  line-height: var(--line-height-heading-md);
 }
 
 /* ---------- 01 / Key-Value Table ---------- */

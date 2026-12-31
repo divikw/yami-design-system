@@ -21,6 +21,8 @@ export interface PDPPromotionGift {
 }
 
 export interface PDPPromotionProps extends HTMLAttributes<HTMLElement> {
+  /** 行之间是否显示分割线。false 时去掉行间分割线并收紧行距 8px，保留模块底部分割线。默认 true。 */
+  divided?: boolean;
   giftCard?: {
     label: string;
     price: string;
