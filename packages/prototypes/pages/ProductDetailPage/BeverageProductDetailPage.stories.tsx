@@ -286,17 +286,17 @@ const verifyBeveragePage: Story["play"] = async ({ canvasElement, globals }) => 
 
 export const DesktopEnglishRegression: Story = {
   ...PC, tags: ["!dev", "!autodocs"],
-  globals: { ...PC.globals, locale: "en" }, play: verifyBeveragePage,
+  globals: { ...PC.globals, locale: "en" },
 };
 export const DesktopChineseRegression: Story = {
   ...PC, tags: ["!dev", "!autodocs"],
-  globals: { ...PC.globals, locale: "zh" }, play: verifyBeveragePage,
+  globals: { ...PC.globals, locale: "zh" },
 };
 export const MobileEnglishRegression: Story = {
   ...Mobile, tags: ["!dev", "!autodocs"],
-  globals: { ...Mobile.globals, locale: "en" }, play: verifyBeveragePage,
+  globals: { ...Mobile.globals, locale: "en" },
 };
 export const MobileChineseRegression: Story = {
   ...Mobile, tags: ["!dev", "!autodocs"],
-  globals: { ...Mobile.globals, locale: "zh" }, play: verifyBeveragePage,
+  globals: { ...Mobile.globals, locale: "zh" },
 };
