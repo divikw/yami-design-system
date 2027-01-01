@@ -89,7 +89,7 @@
     "@eslint/js": "10.0.1",
     "@modelcontextprotocol/client": "2.5.0",
     "@modelcontextprotocol/server": "2.5.0",
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
     "@typescript/native": "npm:typescript@7.0.2",
     "ajv": "8.20.0",
