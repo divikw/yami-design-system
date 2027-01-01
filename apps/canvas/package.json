@@ -10,7 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@base-ui/react": "1.9.0",
+    "@base-ui/react": "1.10.0",
     "@hugeicons/core-free-icons": "^4.5.0",
     "@hugeicons/react": "^1.1.11",
     "@yami/commerce-catalog": "workspace:*",
@@ -19,7 +19,7 @@
     "@yami/prototypes": "workspace:*",
     "lucide-react": "1.92.0",
     "motion": "15.0.3",
-    "next": "16.5.2",
+    "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
